@@ -11,13 +11,13 @@ import {SbLocale} from '../providers';
   },
 })
 export class SbLocaleProviderComponent {
-  public readonly sbLocale = input.required<SbLocale>();
+  public readonly sbToolbarLocale = input.required<SbLocale>();
 
   private readonly translate = inject(TranslateService);
 
   constructor() {
     effect(() => {
-      const locale = this.sbLocale();
+      const locale = this.sbToolbarLocale();
 
       untracked(() => this.translate.use(locale));
     });

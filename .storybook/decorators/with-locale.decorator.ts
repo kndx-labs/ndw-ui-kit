@@ -1,8 +1,10 @@
 import {Decorator, Preview, applicationConfig, componentWrapperDecorator, moduleMetadata} from '@storybook/angular';
-import {SB_DEFAULT_LOCALE, isSbLocale, localizationProviders} from '../providers';
+import {SB_DEFAULT_LOCALE, SB_LOCALES, SbLocale, isSbLocale, localizationProviders} from '../providers';
 import {SbLocaleProviderComponent} from './locale-provider.component';
 
 const NO_LOCALIZATION = 'none';
+
+const LOCALE_NAMES: Record<SbLocale, string> = {en: 'English', de: 'Deutsch'};
 
 export const localeGlobalType: Preview['globalTypes'] = {
   locale: {
@@ -11,8 +13,7 @@ export const localeGlobalType: Preview['globalTypes'] = {
       title: 'Locale',
       icon: 'globe',
       items: [
-        {value: 'en', title: 'Locale: English'},
-        {value: 'de', title: 'Locale: Deutsch'},
+        ...SB_LOCALES.map((locale) => ({value: locale, title: `Locale: ${LOCALE_NAMES[locale]}`})),
         {value: NO_LOCALIZATION, title: 'Locale: no localization'},
       ],
       dynamicTitle: true,
@@ -24,6 +25,10 @@ export const localeInitialGlobal: Preview['initialGlobals'] = {
   locale: SB_DEFAULT_LOCALE,
 };
 
+const withLocaleProviderImport = moduleMetadata({
+  imports: [SbLocaleProviderComponent],
+});
+
 export const withLocale: Decorator = (storyFn, context) => {
   const value: unknown = context.globals['locale'];
 
@@ -33,8 +38,7 @@ export const withLocale: Decorator = (storyFn, context) => {
 
   const locale = isSbLocale(value) ? value : SB_DEFAULT_LOCALE;
   const withProviders = applicationConfig({providers: localizationProviders(locale)});
-  const withImport = moduleMetadata({imports: [SbLocaleProviderComponent]});
-  const withWrapper = componentWrapperDecorator(SbLocaleProviderComponent, {sbLocale: locale});
+  const withWrapper = componentWrapperDecorator(SbLocaleProviderComponent, {sbToolbarLocale: locale});
 
-  return withWrapper(() => withImport(() => withProviders(storyFn, context), context), context);
+  return withWrapper(() => withLocaleProviderImport(() => withProviders(storyFn, context), context), context);
 };

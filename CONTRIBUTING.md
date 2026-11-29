@@ -77,9 +77,9 @@ Component showcases live in `src/playground/app/lib-component-showcase/<name>/`,
 - `localization/<name>-showcase.json`: English source strings;
 - `localization/de/<name>-showcase.json`: German translations.
 
-`yarn test` and every playground script except `yarn playground:no-l10n` merge the localization files into
-`src/playground/assets/i18n/` through `scripts/merge-playground-i18n.mjs`. Edit the per-showcase files, not the
-merged output.
+`yarn test` and every playground script except `yarn playground:no-l10n` merge the localization files and the kit keys
+from `src/storybook/localization/` into `src/playground/assets/i18n/` through `scripts/merge-playground-i18n.ts`. Edit
+the per-showcase files, not the merged output.
 
 A new component gets [Storybook](#storybook) stories instead of a showcase. Existing showcases stay until the
 playground is removed. An existing showcase is registered in `lib-component-showcase/showcase-registry.ts`;
@@ -215,8 +215,9 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
   `DEFAULT_FORM_CONTROL_ARGS`) go to `setStoryFormControlState(control, {disabled, touched})`, which calls
   `disable()` / `enable()` and `markAsTouched()` / `markAsUntouched()` + `markAsPristine()` when they change. Keep
   them out of the template: `argsToTemplate(args, {exclude: FORM_CONTROL_ARGS})`.
-- Validators get an English `errorLabel` (`NdwuValidators.required('Enter your email')`): Storybook has no
-  translations, so a default label shows its key.
+- Validators get an English `errorLabel` (`NdwuValidators.required('Enter your email')`). Without one the label is a
+  kit key (`ndwu.validation.required`), shown by the Locale toolbar in English or German from
+  `src/storybook/localization/` and as the key with no localization (`Form Field/Input Field`, `DefaultErrorLabels`).
 - A `*-field` over a core component (`ndwu-textarea-field` over `ndwu-textarea`) gets a short file: meta
   `parameters.controls.include` and `parameters.docs.controls.include` (one shared const; the docs Controls table
   reads only the second) limited to the inputs the wrapper adds (`label`, `hint`, `ndwuRequired`) and `disabled` /
@@ -254,6 +255,12 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
 - **Size** (component default, S, L, XL, XXL) provides `NDWU_SIZE_TOKEN` around the story, like
   `ndwu-form-container`. Component default provides nothing; an explicit `size` arg wins. Modal dialogs and drawers
   get it only through `config.injector` (see above).
+- **Locale** (English, Deutsch, no localization): a language provides `@ngx-translate/core` with the kit keys from
+  `src/storybook/localization/` and switches the language in the running story; no localization runs the story
+  without translation providers, as `yarn playground:no-l10n`, so the kit shows keys and its English default texts.
+  Switching between a language and no localization recreates the story. The providers are app-level, so dialogs and
+  drawers from `NdwuModalService` follow it too. Story texts are English literals and don't change; a story's
+  `withTranslations` wins over the toolbar.
 - **Viewport** (Storybook's own) resizes the canvas. Components that switch layout at `Breakpoints.Handset`
   (`Widgets/Schedule Editor` with `forceLayout` unset) follow it. A story opens in a viewport with
   `globals: {viewport: {value: '<key>', isRotated: false}}`. It does not apply on the docs page.

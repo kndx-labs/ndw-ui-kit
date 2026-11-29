@@ -9,7 +9,7 @@ How the Storybook setup of the kit is built. How to write stories: [CONTRIBUTING
 ├── main.ts                           Storybook config: story globs, addons, framework, static assets
 ├── manager.ts                        Storybook UI branding: logo, title, brand colour; registers the CSS tokens panel
 ├── preview.ts                        Wires everything for every story: providers, decorators, toolbar globals, parameters
-├── providers.ts                      Root providers of every story (icons, HttpClient)
+├── providers.ts                      Root providers of every story (icons, HttpClient); localization providers of the Locale toolbar
 ├── styles.scss                       Global styles: kit theme and fonts, Storybook fixes, layout classes for stories
 ├── tsconfig.json                     TS project of .storybook/ and all stories; entry-point aliases and @sb/*
 ├── typings.d.ts                      Type of the generated documentation.json
@@ -17,7 +17,9 @@ How the Storybook setup of the kit is built. How to write stories: [CONTRIBUTING
 ├── decorators/
 │   ├── with-theme.decorator.ts       Theme toolbar: puts ndwu-theme-light / ndwu-theme-dark on body
 │   ├── with-size.decorator.ts        Size toolbar: its items and the wrapper around the story
+│   ├── with-locale.decorator.ts      Locale toolbar: ngx-translate providers and the wrapper, or nothing
 │   ├── with-css-tokens.decorator.ts  CSS tokens panel, preview side: hands the rendered story to addons/css-tokens/preview.ts
+│   ├── locale-provider.component.ts  Wrapper component that calls TranslateService.use() with the toolbar language
 │   └── size-provider.component.ts    Wrapper component that provides NDWU_SIZE_TOKEN from the toolbar
 ├── demos/
 │   └── tooltip-strip.component.ts    Core/Tooltip strip: one tooltip for 48 cells; exports its template
@@ -52,9 +54,9 @@ home page, live in `src/storybook/` (see [Home page](#home-page)).
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `main.ts` | Story globs `src/storybook/**/*.mdx`, `src/storybook/**/*.stories.ts`, `src/lib/**/*.stories.ts`; addons docs, a11y, themes (a11y runs [axe](https://github.com/dequelabs/axe-core), an automated accessibility checker, on every story and lists the violations, such as low text contrast, in the Accessibility panel); serves `src/lib/assets` at `/assets` and `src/storybook/assets` at `/sb-assets`; telemetry off; `angularFilterNonInputControls` | Icons, pictograms and fonts use `assets/...` URLs, so the assets folder must be served at `/assets`. The filter keeps Compodoc's public non-input members out of the controls |
-| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size global, the `surface` background, `controls.expanded`, `docs.source.excludeDecorators`, a11y defaults, `storySort` with `Introduction` first | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/` and `helpers/` |
+| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Locale and Size globals, the `surface` background, `controls.expanded`, `docs.source.excludeDecorators`, a11y defaults, `storySort` with `Introduction` first | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/` and `helpers/` |
 | `manager.ts` | `addons.setConfig` with a light theme: `brandTitle`, `brandImage: 'sb-assets/logo.svg'`, `colorSecondary` `#007bbe` (`--ndwu-color-brand-50`); imports `./addons/css-tokens/register` | The manager UI is outside the preview iframe and doesn't load kit styles, so the brand colour is a literal. A relative image path keeps a sub-path deploy working |
-| `providers.ts` | `provideHttpClient()`, `provideNdwuAllIcons()` | Separate, so later providers (e.g. localization) are added here without touching `preview.ts`. Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
+| `providers.ts` | `STORYBOOK_PROVIDERS`: `provideHttpClient()`, `provideNdwuAllIcons()`. `localizationProviders(locale)`: `provideTranslateService` with a loader that returns the dictionary imported from `src/storybook/localization/`, `fallbackLang: 'en'`, `lang: locale`, plus `provideNdwuNgxTranslate()` | Separate, so providers are added here without touching `preview.ts`. Localization is a function because the Locale toolbar decides whether and with which language it is added; the static loader has the translations before the first render, without HTTP or a merge step. Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
 | `styles.scss` | Kit theme with font faces, Storybook fixes and layout classes for stories; see [styles.scss](#stylesscss) | The theme as the playground uses it |
 | `tsconfig.json` | Own TS project for `.storybook/**`, `src/lib/**/*.stories.ts`, `src/storybook/**`; kit entry-point aliases; `@sb/*` → `.storybook/*` | `tsconfig.lib.json` excludes stories, so they don't reach the package; this project lets ESLint (`projectService`) and the Storybook builder still type-check them |
 | `typings.d.ts` | Declares `*/documentation.json` | The file exists only after Compodoc ran; the declaration keeps `yarn lint:ts` green on a fresh clone |
@@ -77,13 +79,16 @@ The layout classes keep inline styles out of "Show code".
 
 ### Decorators
 
-The order in `preview.ts` is `applicationConfig`, `withSizeProviderImport`, `withSize`, `withCssTokens`, `withTheme`.
+The order in `preview.ts` is `applicationConfig`, `withLocale`, `withSizeProviderImport`, `withSize`, `withCssTokens`,
+`withTheme`.
 
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `with-theme.decorator.ts` | Reads the `theme` global (addon-themes toolbar) and sets the `ndwu-theme-*` class on `body` before the story renders; unknown values fall back to light | Popovers look up the theme on ancestors of the trigger, modals read `body`. The addon's own `withThemeByClassName` sets the class after render, so a dialog opened on story load had no theme |
 | `with-size.decorator.ts` | Size toolbar (`component default`, S, L, XL, XXL); for a size from the story's `parameters.sizes` wraps the story in `sb-size-provider`, for any other size shows a "not supported" note instead | Components read size through `NDWU_SIZE_TOKEN` (as inside `ndwu-form-container`), not through a class. `component default` adds no wrapper, so the component falls back to its own default (XL). Toolbar items are global and can't be hidden per story, so an unsupported size falls back to the default with a note |
+| `with-locale.decorator.ts` | Locale toolbar (`English`, `Deutsch`, `no localization`). For a language adds `localizationProviders(locale)` through `applicationConfig`, imports `sb-locale-provider` and wraps the story in it; for `no localization` adds nothing, so the kit uses its no-op translation service, as `yarn playground:no-l10n`. An unknown value falls back to English | A toolbar change re-renders the story without remount; Storybook bootstraps a new story app only when the template changes (always on the docs page). en <-> de keeps the template and only passes the new language. Between a language and `no localization` the wrapper appears or disappears, the template changes, and the app is recreated with the other providers. Global, so a story-level `applicationConfig` (`withTranslations`) still overrides it |
 | `with-css-tokens.decorator.ts` | On every render passes the story id, its `parameters.cssTokens` groups, args and view mode to `addons/css-tokens/preview.ts` | The preview module keeps the last overrides from the panel, so a re-render (arg change, theme switch) re-applies them at once; the decorator only reports what is rendered |
+| `locale-provider.component.ts` | `display: contents` component; an `effect` calls `TranslateService.use(sbLocale())` | The decorator runs outside Angular and can't inject `TranslateService`. `use()` fires the kit pipes' `onLangChange$`, so the running story re-renders its texts; it runs in `untracked`, because `use()` reads and writes ngx-translate signals |
 | `size-provider.component.ts` | `display: contents` component that provides `NDWU_SIZE_TOKEN` as `() => sbToolbarSize()` | The token is a signal getter, so S → L → XXL updates the running story without re-render. Dialogs from `NdwuModalService` use the root injector and get the size only with `{injector}` (CONTRIBUTING) |
 
 ### Helpers
@@ -101,7 +106,7 @@ Imported by stories as `@sb/helpers/<file>`.
 | `story-form-control.ts` | `getStoryFormControl(key, {value, validators})` returns one `FormControl` per key (the story id from the render context in the meta `render`, a literal `'<component>-<story-kebab>[-<part>]'` in a fixed story), created on the first call. `setStoryFormControlState(control, {disabled, touched})` calls `disable()` / `enable()` and `markAsTouched()` / `markAsUntouched()` + `markAsPristine()` only when they differ from the last call for that control. `FormControlArgs`, `formControlArgTypes` (category `form control`), `DEFAULT_FORM_CONTROL_ARGS`, `FORM_CONTROL_ARGS` (for `argsToTemplate(args, {exclude})`), `withFormControl` (`ReactiveFormsModule` import) | A `-field` takes its value, disabled state and errors from a form control. `render` runs again on every arg change and the docs page remounts the story, so a control created in `render` would lose the typed value; the map keeps it. Getting the control and changing its state are separate, so a story without `disabled` / `touched` args only gets the control. Applying `touched` only on change keeps an error the user caused by blurring when another arg changes. The template binds `[formControl]="control"`: `argsSourceTransform` would drop `[formControl]="formControl"` from "Show code". The map also survives HMR: reload the page after changing a control's initial value or validators. `ReactiveFormsModule` adds `novalidate` to every `<form>`, so a file with a native-form story puts `withFormControl` on the stories that need it, not on the meta |
 | `story-router.ts` | Adds story-level in-memory Router providers, imports `RouterLink` and wraps the story in `sb-router-url`; `withRouter` is an array of three decorators (`applicationConfig`, `moduleMetadata`, `componentWrapperDecorator`), spread with `decorators: [...withRouter]` | Router setup stays local to stories that need it; the wrapper is excluded from "Show code" |
 | `story-template.ts` | `lines(items)` joins templates of a fixed story, one element per line; `group(items)` wraps them in a `<div>` row for `withStackLayout`; `dedent(template)` removes the common indentation of the lines after the first one of a multiline template literal | One shared helper replaces a copy in every story file |
-| `story-translations.ts` | `withTranslations(map)`: story-level `applicationConfig` that provides `NdwuTranslationService`; `instant` returns the map value or the key | Storybook has no translation service, so the default no-op one returns keys, `localizeHtml` passes every plain string on untrusted and `[innerHTML]` sanitizes it (inline `style` is removed). A story that shows trusted translated HTML needs a key that resolves. Story-level, so other stories keep raw keys |
+| `story-translations.ts` | `withTranslations(map)`: story-level `applicationConfig` that provides `NdwuTranslationService`; `instant` returns the map value or the key | The Locale toolbar resolves only kit keys, and the no-op service of `no localization` returns keys, `localizeHtml` passes every plain string on untrusted and `[innerHTML]` sanitizes it (inline `style` is removed). A story that shows trusted translated HTML needs a key that resolves. Story-level, so other stories keep raw keys |
 | `router-url.component.ts` | Projects its content and shows the current Router URL in a `sb-note` paragraph | A router story makes navigation visible without changing the Storybook iframe URL |
 
 ### Demos
@@ -139,6 +144,8 @@ Story-only components for wiring a story template can't hold (handlers, state). 
 | `tsconfig.lib.json` | Includes only `src/lib/**`, excludes `**/*.stories.ts` |
 | `eslint.config.js` | `eslint-plugin-storybook` flat recommended config; the `sb-` selector override covers `.storybook/**/*.ts`, `src/**/*.stories.ts` and `src/storybook/**/*.ts` |
 | `.stylelintrc.js` | Stylelint override for `.storybook/**/*.scss`, the Storybook styles |
+| `src/storybook/localization/` | Kit keys (`ndwu.validation.*`): `kit.json` English, `de/kit.json` German, imported by `.storybook/providers.ts` |
+| `scripts/merge-playground-i18n.ts` | Also reads `src/storybook/localization/`, so the playground keeps the kit keys until it is removed |
 | `scripts/collect-base-icon-usage.ts` | Ignores `*.stories.ts`, so icons used only in stories don't enter the core sprite |
 | `.gitignore` | `.storybook/documentation.json`, `debug-storybook.log` |
 

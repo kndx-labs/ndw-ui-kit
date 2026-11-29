@@ -10,6 +10,7 @@
  *
  * Sources scanned (each may contain localization/ dirs):
  *   src/playground/localization/              — shared & orphaned keys
+ *   src/storybook/localization/               — kit keys (ndwu.*), shared with Storybook
  *   src/playground/app/lib-component-showcase/ ** /localization/
  *   src/playground/app/lib-widget-showcase/ ** /localization/
  *   src/playground/app/lib-example-showcase/ ** /localization/
@@ -146,9 +147,10 @@ const writeJson = (filePath: string, data: TranslationTree): void => {
 };
 
 const main = (): void => {
-  // src/playground/localization is itself a localization dir (not nested)
+  // The first two are localization dirs themselves (not nested)
   const locDirs = [
     join(PLAYGROUND_DIR, 'localization'),
+    join(SRC_DIR, 'storybook/localization'),
     ...findLocalizationDirs(join(PLAYGROUND_DIR, 'app/lib-component-showcase')),
     ...findLocalizationDirs(join(PLAYGROUND_DIR, 'app/lib-widget-showcase')),
     ...findLocalizationDirs(join(PLAYGROUND_DIR, 'app/lib-example-showcase')),

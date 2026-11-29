@@ -1,5 +1,6 @@
 import {setCompodocJson} from '@storybook/addon-docs/angular';
 import {Preview, applicationConfig} from '@storybook/angular';
+import {localeGlobalType, localeInitialGlobal, withLocale} from './decorators/with-locale.decorator';
 import {sizeGlobalType, sizeInitialGlobal, withSize, withSizeProviderImport} from './decorators/with-size.decorator';
 import {withTheme} from './decorators/with-theme.decorator';
 import {withCssTokens} from './decorators/with-css-tokens.decorator';
@@ -11,15 +12,18 @@ setCompodocJson(docJson);
 const preview: Preview = {
   decorators: [
     applicationConfig({providers: STORYBOOK_PROVIDERS}),
+    withLocale,
     withSizeProviderImport,
     withSize,
     withCssTokens,
     withTheme,
   ],
   globalTypes: {
+    ...localeGlobalType,
     ...sizeGlobalType,
   },
   initialGlobals: {
+    ...localeInitialGlobal,
     ...sizeInitialGlobal,
     backgrounds: {value: 'surface'},
   },

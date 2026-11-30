@@ -3,7 +3,7 @@ import {SbDebugPanelComponent} from './debug-panel.component';
 
 const FLAG_OFF = 'off';
 const FLAG_ON = 'on';
-const TAP_AREAS_CLASS = 'ndwu-debug-tap-areas';
+const TAP_AREAS_CLASS = 'sb-debug-tap-areas';
 
 export const debugGlobalTypes: Preview['globalTypes'] = {
   tapAreas: {
@@ -48,9 +48,12 @@ export const withTapAreas: Decorator = (storyFn, context) => {
 };
 
 export const withInteractionPanel: Decorator = (storyFn, context) => {
-  if (context.globals['interactionPanel'] !== FLAG_ON || context.viewMode !== 'story') {
+  if (context.viewMode !== 'story') {
     return storyFn();
   }
 
-  return componentWrapperDecorator((story) => `${story}<sb-debug-panel />`)(storyFn, context);
+  return componentWrapperDecorator(
+    (story) => `${story}@if (sbDebugPanel) {<sb-debug-panel />}`,
+    {sbDebugPanel: context.globals['interactionPanel'] === FLAG_ON},
+  )(storyFn, context);
 };

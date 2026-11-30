@@ -35,13 +35,13 @@ import {
         class="interaction-debug-panel__header"
         (pointerdown)="onDragStart($event)"
       >
-        <div class="interaction-debug-panel__title">Interaction debug</div>
+        <div class="interaction-debug-panel__title">Interaction panel</div>
 
         <button
           type="button"
           class="interaction-debug-panel__toggle"
           [attr.aria-expanded]="!isCollapsed()"
-          [attr.aria-label]="isCollapsed() ? 'Expand interaction debug panel' : 'Collapse interaction debug panel'"
+          [attr.aria-label]="isCollapsed() ? 'Expand interaction panel' : 'Collapse interaction panel'"
           (click)="toggle()"
         >
           <ndwu-icon [name]="isCollapsed() ? ICON_NAME.CHEVRON_UP_S : ICON_NAME.CHEVRON_DOWN_S"/>

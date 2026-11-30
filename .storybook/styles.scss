@@ -61,10 +61,12 @@
   max-width: none;
 }
 
-body.ndwu-debug-tap-areas {
+body.sb-debug-tap-areas {
   @include mixins.mobile() {
     .ndwu-button::after,
     .ndwu-icon-button::after,
+    .ndwu-chip::after,
+    .ndwu-tag::after,
     .ndwu-checkbox__input::before,
     .ndwu-radio__input-wrapper::after,
     .ndwu-toggle__track::after {

@@ -75,7 +75,7 @@ const meta: Meta<NdwuTableSkeletonComponent> = {
     },
     columns: {
       control: {type: 'number', min: 1},
-      description: 'Number of columns',
+      description: 'Number of columns; when `columnWidths` is set, keep it equal to the number of widths',
     },
     columnWidths: {
       control: 'object',

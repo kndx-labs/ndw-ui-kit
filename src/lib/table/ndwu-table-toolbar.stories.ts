@@ -66,7 +66,7 @@ export const Default: Story = {};
 export const Sizes: Story = {
   parameters: {
     ...FIXED_STORY_PARAMETERS,
-    docs: {description: {story: 'Padding and gaps grow with the size; the buttons inside follow it.'}},
+    docs: {description: {story: 'Padding grows with the size, the gap from L up; the buttons inside follow it.'}},
   },
   decorators: [withStackLayout],
   render: () => ({

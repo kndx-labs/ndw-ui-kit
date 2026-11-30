@@ -16,7 +16,7 @@ import {
   NdwuRowDefDirective,
   NdwuTableComponent,
 } from '@ndw-ui-kit/core/table';
-import {Meta, StoryObj, componentWrapperDecorator, moduleMetadata} from '@storybook/angular';
+import {Meta, StoryObj, moduleMetadata} from '@storybook/angular';
 import {CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {lines} from '@sb/helpers/story-template';
 
@@ -138,8 +138,6 @@ const STICKY_TABLE = lines([
   '</ndwu-table>',
 ]);
 
-const withTableScroll = componentWrapperDecorator((story) => `<div class="sb-table-scroll">${story}</div>`);
-
 const meta: Meta<NdwuTableComponent<Device>> = {
   title: 'Table/Table',
   component: NdwuTableComponent,
@@ -174,6 +172,8 @@ const meta: Meta<NdwuTableComponent<Device>> = {
           'Data table on top of the CDK table. Each column is an `ndwuColumnDef` with a `*ndwuHeaderCellDef` header cell',
           'and a `*ndwuCellDef` body cell; `*ndwuHeaderRowDef` and `*ndwuRowDef` list the columns to render, in order.',
           'Rows come from `dataSource`: an array, an Observable or a CDK `DataSource`.',
+          'The other inputs (`trackBy`, `fixedLayout`, `multiTemplateDataRows`) come from CDK `CdkTable`.',
+          'See `Table/Toolbar` and `Table/Skeleton` for the bar above the table and the loading placeholder.',
         ].join(' '),
       },
     },
@@ -233,7 +233,7 @@ export const StickyHeaderWithFooter: Story = {
         story: [
           '`sticky: true` on `*ndwuHeaderRowDef` (the `ndwuHeaderRowDefSticky` input) keeps the header row on top while',
           'the rows scroll. `ndwu-table` is the scroll container: give it a `max-height`',
-          '(the story sets 336 px through a wrapper class, which Show code leaves out),',
+          '(the story sets 336 px in its own styles, which Show code leaves out),',
           'and `tabindex="0"` when no cell holds a focusable element, so keyboard users can scroll it.',
           'The footer row comes from `*ndwuFooterRowDef` and needs an `ndwuFooterCell` with `*ndwuFooterCellDef`',
           'in every column it lists, empty where there is nothing to show; it follows the last row.',
@@ -241,9 +241,9 @@ export const StickyHeaderWithFooter: Story = {
       },
     },
   },
-  decorators: [withTableScroll],
   render: () => ({
     props: {devices: DEVICES},
     template: STICKY_TABLE,
+    styles: ['ndwu-table { max-height: 336px; }'],
   }),
 };

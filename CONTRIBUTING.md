@@ -77,8 +77,8 @@ Component showcases live in `src/playground/app/lib-component-showcase/<name>/`,
 - `localization/<name>-showcase.json`: English source strings;
 - `localization/de/<name>-showcase.json`: German translations.
 
-`yarn test` and every playground script except `yarn playground:no-l10n` merge the localization files into
-`src/playground/assets/i18n/` through `scripts/merge-playground-i18n.mjs`. Edit the per-showcase files, not the
+Every playground script except `yarn playground:no-l10n` merges the localization files into
+`src/playground/assets/i18n/` through `scripts/merge-playground-i18n.ts`. Edit the per-showcase files, not the
 merged output.
 
 A new component gets [Storybook](#storybook) stories instead of a showcase. Existing showcases stay until the
@@ -283,17 +283,18 @@ The Accessibility panel runs axe on every story. To turn off a rule for one stor
 yarn test
 ```
 
-This runs `ng test playground` with the Vitest runner. Specs are `*.spec.ts`
-files next to the source in `src/lib`. Add or update specs for
+This runs `ng test ndw-ui-kit` with the Vitest runner. Specs are `*.spec.ts`
+files next to the source in `src/lib` and `src/charts`. Add or update specs for
 new logic and bug fixes.
 
 To run only some specs, pass `--include`. Its paths are relative
-to `src/playground`, not to the repository root, and
-can be globs. Add `--watch` to rerun the specs on every change:
+to `src/lib` (a leading `src/lib/` also works) and can be globs.
+Charts specs start with `../charts/`. Add `--watch` to rerun the specs on every change:
 
 ```shell
-yarn test --include "../lib/widgets/schedule-editor/layout/schedule-blocks.utils.spec.ts"
-yarn test --include "../lib/widgets/schedule-editor/**/*.spec.ts" --watch
+yarn test --include "src/lib/widgets/schedule-editor/layout/schedule-blocks.utils.spec.ts"
+yarn test --include "src/lib/widgets/schedule-editor/**/*.spec.ts" --watch
+yarn test --include "../charts/heat-strip/*.spec.ts"
 ```
 
 ## Try the build in your app

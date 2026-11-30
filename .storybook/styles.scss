@@ -2,6 +2,7 @@
   $ndwu-emit-font-faces: true,
   $ndwu-roboto-font-base-path: '/assets/fonts/roboto'
 );
+@use 'styles/mixins';
 
 .sb-show-main,
 .docs-story {
@@ -58,4 +59,17 @@
 
 .sbdocs-content:has(sb-introduction) {
   max-width: none;
+}
+
+body.ndwu-debug-tap-areas {
+  @include mixins.mobile() {
+    .ndwu-button::after,
+    .ndwu-icon-button::after,
+    .ndwu-checkbox__input::before,
+    .ndwu-radio__input-wrapper::after,
+    .ndwu-toggle__track::after {
+      border: 1px dashed rgb(255 0 128 / 60%);
+      background-color: rgb(255 0 128 / 25%);
+    }
+  }
 }

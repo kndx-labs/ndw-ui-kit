@@ -3,6 +3,13 @@ import {Preview, applicationConfig} from '@storybook/angular';
 import {sizeGlobalType, sizeInitialGlobal, withSize, withSizeProviderImport} from './decorators/with-size.decorator';
 import {withTheme} from './decorators/with-theme.decorator';
 import {withCssTokens} from './decorators/with-css-tokens.decorator';
+import {
+  debugGlobalTypes,
+  debugInitialGlobals,
+  withDebugPanelImport,
+  withInteractionPanel,
+  withTapAreas,
+} from './decorators/with-debug.decorator';
 import docJson from './documentation.json';
 import {STORYBOOK_PROVIDERS} from './providers';
 
@@ -12,15 +19,20 @@ const preview: Preview = {
   decorators: [
     applicationConfig({providers: STORYBOOK_PROVIDERS}),
     withSizeProviderImport,
+    withDebugPanelImport,
     withSize,
+    withInteractionPanel,
     withCssTokens,
     withTheme,
+    withTapAreas,
   ],
   globalTypes: {
     ...sizeGlobalType,
+    ...debugGlobalTypes,
   },
   initialGlobals: {
     ...sizeInitialGlobal,
+    ...debugInitialGlobals,
     backgrounds: {value: 'surface'},
   },
   parameters: {
@@ -43,6 +55,9 @@ const preview: Preview = {
     },
     a11y: {
       test: 'todo',
+      context: {
+        exclude: ['sb-debug-panel'],
+      },
     },
     backgrounds: {
       options: {

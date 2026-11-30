@@ -99,15 +99,15 @@ yarn build-storybook
 ```
 
 `yarn storybook` serves at <http://localhost:6006>; `yarn build-storybook` writes a static build to `dist/storybook`.
-Both prepare the Sass aliases and generate the icon and pictogram sprites first. Compodoc reads core and charts once
-at start: after changing a component's inputs, restart Storybook. After `prepare-icons`, check `git status`: a change
-to `src/lib/icon-names.base.ts` means a lib file changed the core icon set (stories are not scanned).
+Both generate the icon and pictogram sprites first. Compodoc reads the library once at start: after changing a
+component's inputs, restart Storybook. After `prepare-icons`, check `git status`: a change to
+`src/lib/icon-names.base.ts` means a lib file changed the core icon set (stories are not scanned).
 
 ### Where things go
 
 | What | Where |
 |---|---|
-| Stories of a component | `<component-file-name>.stories.ts` next to the component in `src/lib` or `src/charts`, e.g. `ndwu-button.stories.ts` |
+| Stories of a component | `<component-file-name>.stories.ts` next to the component in `src/lib`, e.g. `ndwu-button.stories.ts` |
 | Pages that don't belong to one component (`Introduction`, `Foundations`, `Examples`) | `src/storybook/` |
 | Storybook config, providers, decorators, shared helpers | `.storybook/`, described in [.storybook/README.md](.storybook/README.md) |
 
@@ -125,7 +125,6 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
 | `popover` | `Popover API/<Name>` | |
 | `table` | `Table/<Name>` | `Table/Paginator` |
 | `widgets` | `Widgets/<Name>` | `Widgets/Schedule Editor` |
-| `charts` | `Charts/<Name>` | `Charts/Heat Strip` |
 | `aria`, `schedule-actions`, `l10n` | `Aria/<Name>`, `Schedule Actions/<Name>`, `L10n/<Name>` | |
 | `src/storybook/` | `Introduction` (home page), `Foundations/<Page>`, `Examples/<Name>` | |
 | `src/storybook/`, stories only embedded in MDX | `Hidden/<Name>` with tag `!dev` | `Hidden/Introduction` |
@@ -138,9 +137,9 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
 - `component:` is the real component. Use `render` with `argsToTemplate` when the story binds the `size` host
   directive, a native DOM event or projected content: Storybook's generated template binds only the component's own
   inputs and outputs.
-- Import the kit through entry-point aliases (`@ndw-ui-kit/core`, `@ndw-ui-kit/core/form-field`,
-  `@ndw-ui-kit/charts`, ...), shared helpers through `@sb/*`. A new entry-point alias goes into `tsconfig.json`,
-  `tsconfig.playground.json` and `.storybook/tsconfig.json`.
+- Import the kit through entry-point aliases (`@ndw-ui-kit/core`, `@ndw-ui-kit/core/form-field`, ...), shared helpers
+  through `@sb/*`. A new entry-point alias goes into `tsconfig.json`, `tsconfig.playground.json` and
+  `.storybook/tsconfig.json`.
 - Type args as `Meta<Component & Extra>` / `StoryObj<Component & Extra>`. Storybook maps inputs, outputs and the
   `<name>Change` event of each `model()`. Story-only args and native events (`content`, `click`) go into `Extra`; add
   `SizeArg` from `@sb/helpers/story-args`, `sizeArgType(<sizes the component supports>)` and the same list in

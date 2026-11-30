@@ -63,7 +63,7 @@ const SEARCH_OPTIONS: readonly NdwuAutocompleteOption[] = [
 
 const COUNTRIES: readonly (NdwuAutocompleteOption & {icon: NdwuIconName})[] = [
   {value: 'de', label: 'Germany', icon: NDWU_ICON_NAME.ROUTER_S},
-  {value: 'fr', label: 'France', icon: NDWU_ICON_NAME.WARNING_S, variant: 'danger'},
+  {value: 'fr', label: 'France', icon: NDWU_ICON_NAME.WARNING_S},
   {value: 'it', label: 'Italy', icon: NDWU_ICON_NAME.INFO_S},
   {value: 'nl', label: 'Netherlands', icon: NDWU_ICON_NAME.ROUTER_S},
   {value: 'dk', label: 'Denmark', icon: NDWU_ICON_NAME.INFO_S},
@@ -94,15 +94,16 @@ const SEARCH_FOOTER = lines([
   '</ng-template>',
 ]);
 
+const SEARCH_ATTRIBUTES = [
+  'ariaLabel="Search"',
+  'placeholder="Search settings and articles"',
+  optionsBinding(SEARCH_OPTIONS),
+  groupsBinding(SEARCH_GROUPS),
+];
+
 const SEARCH_WITH_FOOTER = lines([
   SEARCH_FOOTER,
-  formField(autocompleteElement([
-    'ariaLabel="Search"',
-    'placeholder="Search settings and articles"',
-    optionsBinding(SEARCH_OPTIONS),
-    groupsBinding(SEARCH_GROUPS),
-    '[footer]="searchFooter"',
-  ])),
+  formField(autocompleteElement([...SEARCH_ATTRIBUTES, '[footer]="searchFooter"'])),
 ]);
 
 const COUNTRY_OPTION = lines([
@@ -184,7 +185,8 @@ const meta: Meta<AutocompleteStoryArgs> = {
     optionTemplate: {
       control: false,
       description: [
-        '`TemplateRef` for the option content; the context has `$implicit` (the option), `raw`, `label` and `query`.',
+        '`TemplateRef` for the option content; the context has `$implicit` (the option), `raw`, `label`, `selected`,',
+        '`disabled` and `query`.',
         'See Option Template',
       ].join(' '),
     },
@@ -245,12 +247,7 @@ export const Groups: Story = {
     },
   },
   render: () => ({
-    template: formField(autocompleteElement([
-      'ariaLabel="Search"',
-      'placeholder="Search settings and articles"',
-      optionsBinding(SEARCH_OPTIONS),
-      groupsBinding(SEARCH_GROUPS),
-    ])),
+    template: formField(autocompleteElement(SEARCH_ATTRIBUTES)),
   }),
 };
 
@@ -322,7 +319,7 @@ export const OptionTemplate: Story = {
         story: [
           '`optionTemplate` replaces the option content. `raw` is the option as passed in `options`, with its own fields',
           '(`icon` here); `query` is the trimmed text, so the template shows the matched part in bold.',
-          'France has `variant: \'danger\'`.',
+          'The options are declared with `@let`: an object literal with extra fields in `[options]` fails type checking.',
         ].join(' '),
       },
     },
@@ -330,11 +327,12 @@ export const OptionTemplate: Story = {
   decorators: [moduleMetadata({imports: [NdwuIconComponent, NdwuOptionLabelComponent]})],
   render: () => ({
     template: lines([
+      `@let countries = ${arrayLiteral(COUNTRIES)};`,
       COUNTRY_OPTION,
       formField(autocompleteElement([
         'ariaLabel="Country"',
         'placeholder="Search countries"',
-        optionsBinding(COUNTRIES),
+        '[options]="countries"',
         '[optionTemplate]="countryOption"',
       ])),
     ]),

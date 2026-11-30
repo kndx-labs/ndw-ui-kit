@@ -4,7 +4,7 @@ const quote = (value: string): string => {
   const escaped = value
     .replaceAll('\\', '\\\\')
     .replaceAll('\'', '\\\'')
-    .replaceAll('"', '&quot;');
+    .replaceAll('"', '\\u0022');
 
   return `'${escaped}'`;
 };

@@ -190,6 +190,7 @@ export const DefaultErrorLabels: Story = {
           '`NdwuValidators.required()` and `NdwuValidators.email()` without an `errorLabel` use the kit keys',
           '`ndwu.validation.required` and `ndwu.validation.email`, which the app translates.',
           'The Locale toolbar shows them in English, in German, or as keys with no localization.',
+          'Only the error messages follow it; the field labels are story text and stay English.',
         ].join(' '),
       },
     },

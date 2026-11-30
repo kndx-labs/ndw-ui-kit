@@ -34,8 +34,8 @@ export const SCROLLBAR_TOUCH_TEMPLATE = `<section class="sb-scrollbar-touch__sec
   <p class="sb-scrollbar-touch__note">
     The touch target (44px by default) follows the last pointer pressed inside the scroll box: it is on after a touch
     or pen press and off after a mouse press, when track clicks work. Auto-hide follows the primary pointer. The
-    controls below set the touch target size and the hide delay for both boxes. Check on a real phone or tablet through
-    the pull request preview: Storybook's Viewport toolbar only resizes the canvas and produces no touches.
+    controls below set the touch target size and the hide delay for both boxes. Check on a real phone or tablet:
+    Storybook's Viewport toolbar only resizes the canvas and produces no touches.
   </p>
 </section>
 
@@ -68,7 +68,10 @@ export const SCROLLBAR_TOUCH_TEMPLATE = `<section class="sb-scrollbar-touch__sec
   </div>
 
   <ol class="sb-scrollbar-touch__steps">
-    <li>Swipe the list. A tinted strip appears around the thumb and disappears about a second after scrolling stops.</li>
+    <li>
+      Swipe the list. With <b>Highlight touch target</b> on, a tinted strip appears around the thumb and disappears
+      about a second after scrolling stops.
+    </li>
     <li>Swipe again and, while the strip is visible, drag the thumb. The list follows the finger and the thumb gets wider.</li>
     <li>
       Wait for the strip to disappear, then tap a <b>Ping</b> button at the right edge. <i>Last tap</i> must update:
@@ -96,7 +99,7 @@ export const SCROLLBAR_TOUCH_TEMPLATE = `<section class="sb-scrollbar-touch__sec
     @for (row of rows; track row.id) {
       <div class="sb-scrollbar-touch__row">
         <span>Device {{ row.id }}</span>
-        <button type="button" (click)="registerTap('Ping ' + row.id)">Ping</button>
+        <button type="button" [attr.aria-label]="'Ping ' + row.id" (click)="registerTap('Ping ' + row.id)">Ping</button>
       </div>
     }
   </div>
@@ -105,8 +108,8 @@ export const SCROLLBAR_TOUCH_TEMPLATE = `<section class="sb-scrollbar-touch__sec
 <section class="sb-scrollbar-touch__section">
   <h4>Both axes · XL</h4>
   <p class="sb-scrollbar-touch__note">
-    Same checks for the horizontal thumb. The trailing buttons sit under the vertical track. Resize the box
-    horizontally to change the overflow.
+    Same checks for the horizontal thumb. Scroll right to reach the trailing buttons next to the vertical
+    track. Resize the box horizontally to change the overflow.
   </p>
   <div
     class="sb-scrollbar-touch__both"
@@ -120,7 +123,7 @@ export const SCROLLBAR_TOUCH_TEMPLATE = `<section class="sb-scrollbar-touch__sec
     @for (row of rows; track row.id) {
       <div class="sb-scrollbar-touch__row sb-scrollbar-touch__row--wide">
         <span>Wide row {{ row.id }}</span>
-        <button type="button" (click)="registerTap('Wide ' + row.id)">Ping</button>
+        <button type="button" [attr.aria-label]="'Ping wide row ' + row.id" (click)="registerTap('Wide ' + row.id)">Ping</button>
       </div>
     }
   </div>

@@ -272,7 +272,7 @@ const meta: Meta<NdwuScrollbarComponent> = {
       description: 'Scrolling axis; content overflowing on the other axis is clipped',
     },
     ndwuScrollbarAutoHide: booleanArgType(
-      'Hides the tracks until the content is scrolled on touch-first (coarse pointer) screens, where the tracks overlay the content instead of reserving space; no effect with a mouse',
+      'Hides the tracks until the content is scrolled on touch-first (coarse pointer) screens, where the tracks overlay the content instead of reserving space; no effect when the primary pointer is fine (mouse, trackpad), even after a touch',
     ),
     ndwuScrollbarHideDelay: {
       control: 'number',
@@ -409,7 +409,7 @@ export const FlexColumnStickyFooter: Story = {
 
 export const PaddingAndContentPadding: Story = {
   parameters: fixedParameters(
-    'Left: `ndwuScrollbarPadding` insets the track from the host edges. Right: `ndwuScrollbarContentPadding` pads the scroll box itself; top and left padding scroll away with the content, and the padding adds to the track gutter, so content never goes under the track. Both can also be set through the CSS custom properties `--ndwu-scrollbar-padding-*` and `--ndwu-scrollbar-content-padding-*`.',
+    'Left: `ndwuScrollbarPadding` insets the track from the host edges. Right: `ndwuScrollbarContentPadding` pads the scroll box itself; top and left padding scroll away with the content, and the padding adds to the track gutter, so content never goes under the track.',
   ),
   decorators: [withRowLayout],
   render: () =>
@@ -429,7 +429,7 @@ export const PaddingAndContentPadding: Story = {
 
 export const Disabled: Story = {
   parameters: fixedParameters(
-    'Left: enabled, the 180 px box scrolls. Right: `ndwuScrollbarDisabled` turns the box into a pass-through wrapper: the content grows on both axes, the tracks and their gutter go away, and nothing inside is destroyed. The call site still owns its height cap: here `list-box--grow` drops `height`; without it the box would stay 180 px high.',
+    'Left: enabled, the 180 px box scrolls. Right: `ndwuScrollbarDisabled` turns the box into a pass-through wrapper: the content grows on both axes, the tracks and their gutter go away. The call site still owns its height cap: here `list-box--grow` drops `height`; without it the box would stay 180 px high.',
   ),
   decorators: [withRowLayout],
   render: () =>
@@ -454,7 +454,7 @@ export const Touch: Story = {
       },
       description: {
         story:
-          `What the library detected for this device, and an area to try the touch target and auto-hide. Viewport emulation produces no touches: check on a real phone or tablet by opening the pull request's Cloudflare Pages preview. ${TOUCH_DEMO_NOTE}`,
+          `What the library detected for this device, and an area to try the touch target and auto-hide. Viewport emulation produces no touches: check on a real phone or tablet. ${TOUCH_DEMO_NOTE}`,
       },
     },
   },

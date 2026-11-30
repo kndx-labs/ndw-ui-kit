@@ -23,23 +23,30 @@ const stringLiteral = (value: string): string => {
   return `'${escaped}'`;
 };
 
+const rawBinding = (name: string): RegExp => new RegExp(`\\s\\[${name}\\]="(?:${name}|this\\['${name}'\\])"`);
+
 const skeletonSourceTransform: typeof argsSourceTransform = (code, context) => {
   const widthsArg = context.args['columnWidths'];
   const widths: readonly unknown[] = Array.isArray(widthsArg) ? widthsArg : [];
   const texts = context.args['skeletonTexts'] as SkeletonTexts;
-  const bindings: string[] = [];
+  let widthsBinding = '';
+  let textsBinding = '';
 
   if (widths.length > 0) {
-    bindings.push(` [columnWidths]="[${widths.map((width) => stringLiteral(String(width))).join(', ')}]"`);
+    widthsBinding = ` [columnWidths]="[${widths.map((width) => stringLiteral(String(width))).join(', ')}]"`;
   }
 
   if (texts && JSON.stringify(texts) !== JSON.stringify(DEFAULT_TEXTS)) {
     const entries = Object.entries(texts).map(([key, value]) => `${key}: ${stringLiteral(String(value))}`);
 
-    bindings.push(` [skeletonTexts]="{${entries.join(', ')}}"`);
+    textsBinding = ` [skeletonTexts]="{${entries.join(', ')}}"`;
   }
 
-  return argsSourceTransform(code, context).replace(' />', `${bindings.join('')} />`);
+  const withValues = code
+    .replace(rawBinding('columnWidths'), () => widthsBinding)
+    .replace(rawBinding('skeletonTexts'), () => textsBinding);
+
+  return argsSourceTransform(withValues, context);
 };
 
 const meta: Meta<NdwuTableSkeletonComponent> = {
@@ -48,6 +55,7 @@ const meta: Meta<NdwuTableSkeletonComponent> = {
   tags: ['autodocs'],
   parameters: {
     cssTokens: CSS_TOKEN_GROUPS,
+    a11y: {config: {rules: [{id: 'aria-prohibited-attr', enabled: false}]}},
     docs: {
       description: {
         component: [

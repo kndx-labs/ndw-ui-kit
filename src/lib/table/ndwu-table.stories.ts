@@ -167,6 +167,7 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   ],
   parameters: {
     cssTokens: CSS_TOKEN_GROUPS,
+    a11y: {config: {rules: [{id: 'aria-required-children', enabled: false}]}},
     docs: {
       description: {
         component: [

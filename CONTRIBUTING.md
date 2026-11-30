@@ -245,7 +245,15 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
   `!autodocs`: an open overlay would cover other stories on the docs page.
 - Widgets follow the same rules; they import from `@ndw-ui-kit/core/widgets` and use the title `Widgets/<Name>`
   (`Widgets/Schedule Editor`).
-- Families without a pattern yet (overlays, table): the first PR of the family adds its pattern to this section.
+- Table stories (`@ndw-ui-kit/core/table`) get one file per component: `Table/Table`, `Table/Toolbar`,
+  `Table/Skeleton`. The column and row defs, the cell directives and the row components go into
+  `moduleMetadata({imports: [...]})`; every cell takes its def and its cell directive
+  (`<td ndwuCell *ndwuCellDef="let device">`). Sample rows are the exception to "no props for constants": a prop bound
+  the way an app binds its data (`[dataSource]="devices"`), so "Show code" shows the column markup, not the data. The
+  `ndwuNoDataRow` template has a `<tr>` root, because CDK puts `role="row"` on the root. `ndwu-table` is its own scroll
+  container: a story that scrolls it (sticky header) wraps it in a decorator with `.sb-table-scroll`
+  (`.storybook/styles.scss`), which sets its `max-height`.
+- Families without a pattern yet (overlays): the first PR of the family adds its pattern to this section.
 
 ### Toolbar
 

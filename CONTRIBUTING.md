@@ -177,8 +177,6 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
     `withResizableLayout` puts the story into a 320 px high box the reader can resize, for a component whose size
     depends on its parent (`Widgets/Schedule Editor` with `sizing="fill"`, which needs the box's height).
     `withValueOutput(expression)` shows a JSON value under the story, outside Show code.
-  - a component that needs a sized host, such as a scroll box, gets its demo sizes from the story result's `styles`
-    (`render: () => ({template, styles: [...]})`); "Show code" keeps only the class (`Core/Scrollbar`).
 - Literal ids in fixed stories follow `<component>-<story-kebab>-<part>` (`toggle-external-label-input`): all stories
   render on one docs page, so an id must be unique there. `Default` uses generated ids.
 - Native DOM events: `eventArgType('<event>', '<description>')`. Outputs and `model()` change events:

@@ -140,7 +140,7 @@ Story-only components for wiring a story template can't hold (handlers, state). 
 | `tsconfig.json` | References `.storybook/tsconfig.json` |
 | `tsconfig.lib.json` | Includes only `src/lib/**`, excludes `**/*.stories.ts` |
 | `tsconfig.compodoc.json` | Compodoc's file list: `src/lib/**` and `src/charts/**` without specs and stories. In the root, because Compodoc matches its exclude globs against paths relative to the tsconfig's folder, where `**` doesn't match `../`; it ignores `extends` |
-| `tsconfig.charts.json`, `tsconfig.charts.lib.json` | Exclude `**/*.stories.ts`, so ESLint takes charts stories into `.storybook/tsconfig.json` |
+| `tsconfig.charts.json`, `tsconfig.charts.lib.json` | Exclude `**/*.stories.ts`: ESLint then takes charts stories into `.storybook/tsconfig.json` (the first is in the root references), and the charts package build leaves them out (the second) |
 | `eslint.config.js` | `eslint-plugin-storybook` flat recommended config; the `sb-` selector override covers `.storybook/**/*.ts`, `src/**/*.stories.ts` and `src/storybook/**/*.ts` |
 | `.stylelintrc.js` | Stylelint override for `.storybook/**/*.scss`, the Storybook styles |
 | `scripts/collect-base-icon-usage.ts` | Ignores `*.stories.ts`, so icons used only in stories don't enter the core sprite |

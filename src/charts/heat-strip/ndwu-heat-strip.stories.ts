@@ -80,7 +80,7 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
 ];
 
 const TOOLTIP_TEMPLATE = lines([
-  '  <ng-template ndwuHeatStripTooltip let-cell let-index="index">',
+  '  <ng-template [ndwuHeatStripTooltip]="loadByHour" let-cell let-index="index">',
   '    <strong>{{ cell.data?.from }}–{{ cell.data?.to }}</strong><br />',
   '    Value: {{ cell.data?.value }}, cell {{ index + 1 }}',
   '  </ng-template>',
@@ -92,13 +92,17 @@ const MARKER_TEMPLATE = lines([
   '  </ng-template>',
 ]);
 
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
 const literal = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `[${value.map(literal).join(', ')}]`;
   }
 
   if (typeof value === 'object' && value !== null) {
-    const entries = Object.entries(value).map(([key, item]) => `${key}: ${literal(item)}`);
+    const entries = Object.entries(value).map(([key, item]) => {
+      return `${IDENTIFIER.test(key) ? key : literal(key)}: ${literal(item)}`;
+    });
 
     return `{${entries.join(', ')}}`;
   }
@@ -145,10 +149,6 @@ const heatStripSourceTransform: typeof argsSourceTransform = (code, context) => 
       return '';
     }
 
-    if (name === 'cells') {
-      return ` [cells]="${cellsLiteral(value as HeatStripCell[])}"`;
-    }
-
     return LITERAL_BINDINGS.has(name) ? ` [${name}]="${literal(value)}"` : binding;
   });
 
@@ -170,7 +170,8 @@ const meta: Meta<NdwuHeatStripComponent<HeatStripDatum>> = {
       description: {
         component: [
           'Row of cells coloured by level (0–5, or no data), such as load per hour, with optional axis labels.',
-          'An `ng-template ndwuHeatStripTooltip` gives one shared tooltip for all cells,',
+          'An `ng-template [ndwuHeatStripTooltip]="cells"` gives one shared tooltip for all cells',
+          'and types its context by the cells,',
           '`ng-template ndwuHeatStripMarker` replaces the outline of marked cells.',
           'Arrow keys, Home and End move focus between cells.',
         ].join(' '),
@@ -215,8 +216,12 @@ const meta: Meta<NdwuHeatStripComponent<HeatStripDatum>> = {
     emptyLabel: NO_DATA_LABEL,
   },
   render: (args) => ({
-    props: args,
-    template: `<ndwu-heat-strip ${argsToTemplate(args)}>\n${TOOLTIP_TEMPLATE}\n</ndwu-heat-strip>`,
+    props: {...args, loadByHour: args.cells},
+    template: [
+      `<ndwu-heat-strip [cells]="loadByHour" ${argsToTemplate(args, {exclude: ['cells']})}>`,
+      TOOLTIP_TEMPLATE,
+      '</ndwu-heat-strip>',
+    ].join('\n'),
   }),
 };
 

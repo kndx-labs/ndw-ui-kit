@@ -8,5 +8,5 @@
     }
   },
   "include": ["src/charts/**/*.ts"],
-  "exclude": ["**/*.spec.ts"]
+  "exclude": ["**/*.spec.ts", "**/*.stories.ts"]
 }

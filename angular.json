@@ -49,14 +49,14 @@
             "open": false,
             "styles": [".storybook/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": ["src/lib"]
+              "includePaths": ["src/lib", ".sass-aliases/src"]
             },
             "experimentalZoneless": true,
             "compodoc": true,
             "compodocArgs": [
               "-e", "json",
               "-d", ".storybook",
-              "-p", "tsconfig.lib.json",
+              "-p", "tsconfig.compodoc.json",
               "--disablePrivate",
               "--disableProtected",
               "--disableInternal",
@@ -78,14 +78,14 @@
             "tsConfig": ".storybook/tsconfig.json",
             "styles": [".storybook/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": ["src/lib"]
+              "includePaths": ["src/lib", ".sass-aliases/src"]
             },
             "experimentalZoneless": true,
             "compodoc": true,
             "compodocArgs": [
               "-e", "json",
               "-d", ".storybook",
-              "-p", "tsconfig.lib.json",
+              "-p", "tsconfig.compodoc.json",
               "--disablePrivate",
               "--disableProtected",
               "--disableInternal",

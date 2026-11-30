@@ -134,6 +134,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Core',
+    name: 'Scrollbar',
+    docsId: 'core-scrollbar--docs',
+    description: 'Custom scroll box with thin tracks, auto-hide, track padding and a touch target.',
+    ready: false,
+  },
+  {
     group: 'Form Field',
     name: 'Input Field',
     docsId: 'form-field-input-field--docs',

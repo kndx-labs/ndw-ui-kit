@@ -110,8 +110,7 @@ export const FieldSize: Story = {
       description: {
         story: [
           'A field\'s own `size` wins over the container.',
-          'Order: the field `size`, then the nearest `ndwu-form-container`, then a parent `NDWU_SIZE_TOKEN` provider,',
-          'else `XL`.',
+          'Order: the field `size`, then the nearest `NDWU_SIZE_TOKEN` provider (here the `ndwu-form-container`), else `XL`.',
         ].join(' '),
       },
     },

@@ -164,8 +164,8 @@ export const Live: StoryObj = {
         story: [
           'One validator per field; each control starts invalid and touched.',
           'The JSON under a field is `control.errors`: Angular\'s error fields plus `errorLabel`.',
-          'Each validator gets an English label, because Storybook has no translations and a default key would show',
-          'as is. The checkbox field shows the invalid state but no message.',
+          'Each validator gets its own English message (the factory\'s last argument), so the field shows that text instead of the default key.',
+          'The checkbox field shows the invalid state but no message.',
           'The last field wraps a custom `noSpaces` validator with `ndwuWrapValidator`.',
           'The `<pre>` lines are part of the demo, not of a real form.',
         ].join(' '),

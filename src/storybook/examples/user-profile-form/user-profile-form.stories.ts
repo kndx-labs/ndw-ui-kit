@@ -152,7 +152,7 @@ const OVERVIEW_TEMPLATE = `<form [formGroup]="form" (ngSubmit)="save()">
       <ndwu-select-field formControlName="country" label="Country" [options]="countryOptions" ndwuRequired />
       <ndwu-multi-select-field formControlName="skills" label="Skills" placeholder="Choose skills" [options]="skillOptions" ndwuRequired />
     </section>
-    <section>
+    <section role="group" aria-label="Role">
       <h3>Role</h3>
       <ndwu-radio-field formControlName="role" [options]="roleOptions" />
     </section>
@@ -268,6 +268,7 @@ export const Overview: Story = {
         story: [
           'Save marks every control as touched and shows the errors; a valid form saves for 1.5 s',
           'and shows a success notification. Reset restores the initial values.',
+          'The terms checkbox shows only the invalid state, no message.',
         ].join(' '),
       },
     },
@@ -287,6 +288,7 @@ export const Overview: Story = {
         languageOptions: LANGUAGE_OPTIONS,
         timezoneOptions: TIMEZONE_OPTIONS,
         save: () => {
+          saved.set(false);
           form.markAllAsTouched();
 
           if (form.invalid) {

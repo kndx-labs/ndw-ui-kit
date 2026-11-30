@@ -53,9 +53,7 @@ const meta: Meta<NdwuPopoverDirective> = {
     ndwuPopover: textArgType('Body content: a string or a template'),
     popoverTitle: textArgType('Header title; a non-empty title shows the header'),
     popoverShowHeader: booleanArgType('Shows the header also without a title'),
-    popoverShowClose: booleanArgType(
-      'Shows the close button: in the header, or floating at the top right without one. "Show code" omits `false`; write `[popoverShowClose]="false"` yourself',
-    ),
+    popoverShowClose: booleanArgType('Shows the close button: in the header, or floating at the top right without one'),
     popoverCloseButtonAriaLabel: textArgType('Accessible name of the close button'),
     popoverButtons: {
       control: 'object',

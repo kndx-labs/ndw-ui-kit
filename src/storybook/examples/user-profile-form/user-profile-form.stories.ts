@@ -32,6 +32,10 @@ const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const SAVE_DELAY_MS = 1500;
 const WORKDAY: NdwuScheduleInterval[] = [[540, 1080]];
 
+const saving = signal(false);
+const saved = signal(false);
+let saveTimeout: ReturnType<typeof setTimeout> | undefined;
+
 const SCHEDULE: NdwuScheduleValue = {
   mon: WORKDAY,
   tue: WORKDAY,
@@ -270,8 +274,6 @@ export const Overview: Story = {
   },
   render: () => {
     const form = getStoryFormGroup('user-profile-form-overview', createProfileForm);
-    const saving = signal(false);
-    const saved = signal(false);
 
     return {
       props: {
@@ -293,13 +295,15 @@ export const Overview: Story = {
 
           saving.set(true);
 
-          setTimeout(() => {
+          saveTimeout = setTimeout(() => {
             saving.set(false);
             saved.set(true);
           }, SAVE_DELAY_MS);
         },
         reset: () => {
+          clearTimeout(saveTimeout);
           form.reset();
+          saving.set(false);
           saved.set(false);
         },
       },

@@ -78,6 +78,10 @@ const autocompleteElement = (attributes: readonly string[]): string => {
   return lines(['<ndwu-autocomplete', ...attributes.map(indent), '/>']);
 };
 
+const formField = (content: string, attributes: readonly string[] = []): string => {
+  return lines([`<ndwu-form-field${attributes.map((attribute) => ` ${attribute}`).join('')}>`, indent(content), '</ndwu-form-field>']);
+};
+
 const optionsBinding = (options: readonly object[]): string => `[options]="${arrayLiteral(options)}"`;
 
 const groupsBinding = (groups: readonly object[]): string => `[groups]="${arrayLiteral(groups)}"`;
@@ -92,13 +96,13 @@ const SEARCH_FOOTER = lines([
 
 const SEARCH_WITH_FOOTER = lines([
   SEARCH_FOOTER,
-  autocompleteElement([
+  formField(autocompleteElement([
     'ariaLabel="Search"',
     'placeholder="Search settings and articles"',
     optionsBinding(SEARCH_OPTIONS),
     groupsBinding(SEARCH_GROUPS),
     '[footer]="searchFooter"',
-  ]),
+  ])),
 ]);
 
 const COUNTRY_OPTION = lines([
@@ -130,7 +134,8 @@ const meta: Meta<AutocompleteStoryArgs> = {
           'Text input that suggests options from `options` as the user types; the user can also keep any typed text.',
           'Controlled through `value` and `valueChange`; `optionSelected` reports a picked option.',
           'On Handset screens the list opens as a full-screen sheet with its own search field.',
-          'For a label and hint put it in `ndwu-form-field`, or use `ndwu-autocomplete-field` with a reactive form.',
+          'The input takes its frame from `ndwu-form-field`, so put it inside one, with a label and hint if needed;',
+          'or use `ndwu-autocomplete-field` with a reactive form.',
         ].join(' '),
       },
       source: {
@@ -138,6 +143,7 @@ const meta: Meta<AutocompleteStoryArgs> = {
       },
     },
   },
+  decorators: [moduleMetadata({imports: [NdwuFormFieldComponent]})],
   argTypes: {
     value: textArgType('Text in the input; update it from `valueChange`'),
     options: {
@@ -212,11 +218,14 @@ const meta: Meta<AutocompleteStoryArgs> = {
   },
   render: (args) => ({
     props: args,
-    template: autocompleteElement([
-      optionsBinding(args.options),
-      ...(args.groups.length > 0 ? [groupsBinding(args.groups)] : []),
-      argsToTemplate(args, {exclude: ['options', 'groups']}),
-    ]),
+    template: formField(
+      autocompleteElement([
+        optionsBinding(args.options),
+        ...(args.groups.length > 0 ? [groupsBinding(args.groups)] : []),
+        argsToTemplate(args, {exclude: ['options', 'groups']}),
+      ]),
+      [...(args.size ? [`size="${args.size}"`] : []), ...(args.readonly ? ['readonly'] : [])],
+    ),
   }),
 };
 
@@ -236,12 +245,12 @@ export const Groups: Story = {
     },
   },
   render: () => ({
-    template: autocompleteElement([
+    template: formField(autocompleteElement([
       'ariaLabel="Search"',
       'placeholder="Search settings and articles"',
       optionsBinding(SEARCH_OPTIONS),
       groupsBinding(SEARCH_GROUPS),
-    ]),
+    ])),
   }),
 };
 
@@ -262,12 +271,12 @@ export const Filter: Story = {
   },
   render: () => ({
     props: {startsWith},
-    template: autocompleteElement([
+    template: formField(autocompleteElement([
       'ariaLabel="City"',
       'placeholder="Start typing a city"',
       optionsBinding(CITIES),
       '[filter]="startsWith"',
-    ]),
+    ])),
   }),
 };
 
@@ -281,12 +290,12 @@ export const MaxVisibleOptions: Story = {
     },
   },
   render: () => ({
-    template: autocompleteElement([
+    template: formField(autocompleteElement([
       'ariaLabel="City"',
       'placeholder="Start typing a city"',
       optionsBinding(CITIES),
       '[maxVisibleOptions]="4"',
-    ]),
+    ])),
   }),
 };
 
@@ -322,12 +331,12 @@ export const OptionTemplate: Story = {
   render: () => ({
     template: lines([
       COUNTRY_OPTION,
-      autocompleteElement([
+      formField(autocompleteElement([
         'ariaLabel="Country"',
         'placeholder="Search countries"',
         optionsBinding(COUNTRIES),
         '[optionTemplate]="countryOption"',
-      ]),
+      ])),
     ]),
   }),
 };
@@ -337,24 +346,27 @@ export const States: Story = {
   decorators: [withStackLayout],
   render: () => ({
     template: lines([
-      autocompleteElement([
+      formField(autocompleteElement([
         'ariaLabel="Disabled"',
         'value="Berlin"',
         '[disabled]="true"',
         optionsBinding(SHORT_CITIES),
-      ]),
-      autocompleteElement([
-        'ariaLabel="Read-only"',
-        'value="Berlin"',
-        '[readonly]="true"',
-        optionsBinding(SHORT_CITIES),
-      ]),
-      autocompleteElement([
+      ])),
+      formField(
+        autocompleteElement([
+          'ariaLabel="Read-only"',
+          'value="Berlin"',
+          '[readonly]="true"',
+          optionsBinding(SHORT_CITIES),
+        ]),
+        ['readonly'],
+      ),
+      formField(autocompleteElement([
         'ariaLabel="Invalid"',
         'placeholder="Start typing a city"',
         '[invalid]="true"',
         optionsBinding(SHORT_CITIES),
-      ]),
+      ])),
     ]),
   }),
 };
@@ -365,12 +377,15 @@ export const Sizes: Story = {
   render: () => ({
     template: lines(
       SIZES.map((size) =>
-        autocompleteElement([
-          `size="${size}"`,
-          `ariaLabel="Size ${size}"`,
-          `placeholder="Size ${size}"`,
-          optionsBinding(SHORT_CITIES),
-        ])
+        formField(
+          autocompleteElement([
+            `size="${size}"`,
+            `ariaLabel="Size ${size}"`,
+            `placeholder="Size ${size}"`,
+            optionsBinding(SHORT_CITIES),
+          ]),
+          [`size="${size}"`],
+        )
       ),
     ),
   }),
@@ -390,17 +405,15 @@ export const InFormField: Story = {
   },
   decorators: [
     moduleMetadata({
-      imports: [NdwuFormFieldComponent, NdwuFloatingLabelComponent, NdwuHintDirective, NdwuHelperMessageComponent],
+      imports: [NdwuFloatingLabelComponent, NdwuHintDirective, NdwuHelperMessageComponent],
     }),
   ],
   render: () => ({
-    template: lines([
-      '<ndwu-form-field>',
-      indent('<ndwu-floating-label label="City" />'),
-      indent(autocompleteElement(['placeholder="Start typing a city"', optionsBinding(CITIES)])),
-      indent('<ndwu-helper-message ndwuHint helperMessage="Pick a city from the list or type your own" />'),
-      '</ndwu-form-field>',
-    ]),
+    template: formField(lines([
+      '<ndwu-floating-label label="City" />',
+      autocompleteElement(['placeholder="Start typing a city"', optionsBinding(CITIES)]),
+      '<ndwu-helper-message ndwuHint helperMessage="Pick a city from the list or type your own" />',
+    ])),
   }),
 };
 

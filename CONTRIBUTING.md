@@ -172,8 +172,6 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
     which turns `argsToTemplate` bindings into literal attributes;
   - fixed stories build a literal template from typed data in TS (`VARIANTS.map(...)`), without `@for` over props,
     props for constants or inline styles;
-  - array inputs (`options`, `groups`) go into the template as literals with `arrayLiteral` from
-    `@sb/helpers/story-literal`, also in `Default` (from the args): `argsSourceTransform` drops a bound array;
   - layout goes into a story decorator, which "Show code" leaves out: `withRowLayout` for one row, `withStackLayout`
     for rows given as `<div>` groups (`@sb/helpers/story-layout`, `group` from `@sb/helpers/story-template`).
     `withResizableLayout` puts the story into a 320 px high box the reader can resize, for a component whose size

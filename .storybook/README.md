@@ -18,6 +18,9 @@ How the Storybook setup of the kit is built. How to write stories: [CONTRIBUTING
 │   ├── with-theme.decorator.ts       Theme toolbar: puts ndwu-theme-light / ndwu-theme-dark on body
 │   ├── with-size.decorator.ts        Size toolbar: its items and the wrapper around the story
 │   ├── with-css-tokens.decorator.ts  CSS tokens panel, preview side: hands the rendered story to addons/css-tokens/preview.ts
+│   ├── with-debug.decorator.ts       Tap areas and Interaction panel toolbars: body class, panel overlay in story view
+│   ├── debug-panel.component.ts      Interaction panel: interaction registry and modal service state, draggable
+│   ├── debug-panel.component.scss    Its styles (copy of the playground panel)
 │   └── size-provider.component.ts    Wrapper component that provides NDWU_SIZE_TOKEN from the toolbar
 ├── demos/
 │   └── tooltip-strip.component.ts    Core/Tooltip strip: one tooltip for 48 cells; exports its template
@@ -52,7 +55,7 @@ home page, live in `src/storybook/` (see [Home page](#home-page)).
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `main.ts` | Story globs `src/storybook/**/*.mdx`, `src/storybook/**/*.stories.ts`, `src/lib/**/*.stories.ts`; addons docs, a11y, themes (a11y runs [axe](https://github.com/dequelabs/axe-core), an automated accessibility checker, on every story and lists the violations, such as low text contrast, in the Accessibility panel); serves `src/lib/assets` at `/assets` and `src/storybook/assets` at `/sb-assets`; telemetry off; `angularFilterNonInputControls` | Icons, pictograms and fonts use `assets/...` URLs, so the assets folder must be served at `/assets`. The filter keeps Compodoc's public non-input members out of the controls |
-| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size global, the `surface` background, `controls.expanded`, `docs.source.excludeDecorators`, a11y defaults, `storySort` with `Introduction` first | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/` and `helpers/` |
+| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size, Tap areas and Interaction panel globals, the `surface` background, `controls.expanded`, `docs.source.excludeDecorators`, a11y defaults (the debug panel excluded from axe), `storySort` with `Introduction` first | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/` and `helpers/` |
 | `manager.ts` | `addons.setConfig` with a light theme: `brandTitle`, `brandImage: 'sb-assets/logo.svg'`, `colorSecondary` `#007bbe` (`--ndwu-color-brand-50`); imports `./addons/css-tokens/register` | The manager UI is outside the preview iframe and doesn't load kit styles, so the brand colour is a literal. A relative image path keeps a sub-path deploy working |
 | `providers.ts` | `provideHttpClient()`, `provideNdwuAllIcons()` | Separate, so later providers (e.g. localization) are added here without touching `preview.ts`. Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
 | `styles.scss` | Kit theme with font faces, Storybook fixes and layout classes for stories; see [styles.scss](#stylesscss) | The theme as the playground uses it |
@@ -73,17 +76,21 @@ The layout classes keep inline styles out of "Show code".
 | `.sb-stack > pre` | Colours the `withValueOutput` JSON | The themes set no text colour on `body` |
 | `.sb-resizable` | Gives a component that sizes itself from its parent a 320 px high box the reader can resize | `withResizableLayout` |
 | `.sb-note` | Grey note text | Notes in a story, such as the Router URL of `sb-router-url` |
+| `body.ndwu-debug-tap-areas` under `mixins.mobile()` | Pink dashed fill on the tap-area pseudo-elements of button, icon button, checkbox, radio, toggle | The Tap areas toolbar; at mobile width only, like the touch-target expansion itself. A copy of the playground rule until the playground is removed |
 | `.sbdocs-wrapper` / `.sbdocs-content` `:has(sb-introduction)` | Paints the home page's docs frame with the kit surface and drops its padding and max-width | The docs frame is React DOM outside the component; without the rule Dark doesn't cover the whole page |
 
 ### Decorators
 
-The order in `preview.ts` is `applicationConfig`, `withSizeProviderImport`, `withSize`, `withCssTokens`, `withTheme`.
+The order in `preview.ts` is `applicationConfig`, `withSizeProviderImport`, `withDebugPanelImport`, `withSize`,
+`withInteractionPanel`, `withCssTokens`, `withTheme`, `withTapAreas`. Later decorators wrap earlier ones.
 
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `with-theme.decorator.ts` | Reads the `theme` global (addon-themes toolbar) and sets the `ndwu-theme-*` class on `body` before the story renders; unknown values fall back to light | Popovers look up the theme on ancestors of the trigger, modals read `body`. The addon's own `withThemeByClassName` sets the class after render, so a dialog opened on story load had no theme |
 | `with-size.decorator.ts` | Size toolbar (`component default`, S, L, XL, XXL); for a size from the story's `parameters.sizes` wraps the story in `sb-size-provider`, for any other size shows a "not supported" note instead | Components read size through `NDWU_SIZE_TOKEN` (as inside `ndwu-form-container`), not through a class. `component default` adds no wrapper, so the component falls back to its own default (XL). Toolbar items are global and can't be hidden per story, so an unsupported size falls back to the default with a note |
 | `with-css-tokens.decorator.ts` | On every render passes the story id, its `parameters.cssTokens` groups, args and view mode to `addons/css-tokens/preview.ts` | The preview module keeps the last overrides from the panel, so a re-render (arg change, theme switch) re-applies them at once; the decorator only reports what is rendered |
+| `with-debug.decorator.ts` | Tap areas and Interaction panel toolbars (off / on). `withTapAreas` toggles `ndwu-debug-tap-areas` on `body`; `withInteractionPanel` adds `<sb-debug-panel />` after the story in story view only; `withDebugPanelImport` imports the panel | Replace the playground's debug settings dialog. The panel is part of the story's app, so it reads the same root `NdwuInteractionRegistry` and `NdwuModalService`. On a docs page every story is its own app, so the panel would appear once per story. After `withSize`, so the panel is outside `sb-size-provider`. Turning the panel on or off remounts the story |
+| `debug-panel.component.ts` | `sb-debug-panel`: fixed, draggable, collapsible panel with focused control types, blocking overlay and open modal count; position and collapsed state in `localStorage` | Copy of the playground panel: Storybook doesn't import from `src/playground`. `ndwu-theme-light` on the panel, because its background is a literal white and the Theme toolbar's dark class on `body` would turn its text white. `preview.ts` excludes it from axe, so the a11y panel reports the story, not the debug tool. No `backdrop-filter`: stylelint's browser-support rule rejects it for the Firefox target |
 | `size-provider.component.ts` | `display: contents` component that provides `NDWU_SIZE_TOKEN` as `() => sbToolbarSize()` | The token is a signal getter, so S → L → XXL updates the running story without re-render. Dialogs from `NdwuModalService` use the root injector and get the size only with `{injector}` (CONTRIBUTING) |
 
 ### Helpers

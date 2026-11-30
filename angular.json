@@ -103,6 +103,7 @@
         "build-tests": {
           "builder": "@angular/build:application",
           "options": {
+            "outputPath": "dist/ndw-ui-kit-tests",
             "tsConfig": "tsconfig.spec.json",
             "polyfills": [],
             "extractLicenses": false,

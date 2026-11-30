@@ -88,7 +88,7 @@ const TOOLTIP_TEMPLATE = lines([
 
 const MARKER_TEMPLATE = lines([
   '  <ng-template ndwuHeatStripMarker>',
-  '    <span aria-hidden="true">•</span>',
+  '    <span style="font-size: 20px; line-height: 1" aria-hidden="true">•</span>',
   '  </ng-template>',
 ]);
 
@@ -170,7 +170,7 @@ const meta: Meta<NdwuHeatStripComponent<HeatStripDatum>> = {
       description: {
         component: [
           'Row of cells coloured by level (0–5, or no data), such as load per hour, with optional axis labels.',
-          'An `ng-template [ndwuHeatStripTooltip]="cells"` gives one shared tooltip for all cells',
+          'An `ng-template` whose `[ndwuHeatStripTooltip]` gets the same array as `[cells]` gives one shared tooltip for all cells',
           'and types its context by the cells,',
           '`ng-template ndwuHeatStripMarker` replaces the outline of marked cells.',
           'Arrow keys, Home and End move focus between cells.',
@@ -190,7 +190,9 @@ const meta: Meta<NdwuHeatStripComponent<HeatStripDatum>> = {
       control: 'object',
       description: 'Labels under the strip, spread evenly from start to end; an empty list hides the axis',
     },
-    loading: booleanArgType('Dims the cells and makes them inert; the strip gets `aria-busy`'),
+    loading: booleanArgType(
+      'Dims the cells, takes them out of the tab order and ignores pointer and arrow keys; the strip gets `aria-busy`',
+    ),
     ariaLabel: textArgType('Accessible name of the strip, passed through the `localize` pipe'),
     cellLabel: {
       control: false,
@@ -231,7 +233,10 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Hover a cell, or Tab into the strip and use the arrow keys, to see the tooltip of that cell.',
+        story: [
+          'Hover a cell, or Tab into the strip and use the arrow keys, to see the tooltip of that cell.',
+          '`loadByHour` stands for your `cells` array; its shape is in the Controls panel.',
+        ].join(' '),
       },
     },
   },
@@ -288,7 +293,10 @@ export const Loading: Story = {
     ...FIXED_STORY_PARAMETERS,
     docs: {
       description: {
-        story: 'Loading with data dims the cells and takes them out of the tab order; loading while empty.',
+        story: [
+          'First strip: loading with data dims the cells and takes them out of the tab order.',
+          'Second strip: loading with no cells.',
+        ].join(' '),
       },
     },
   },
@@ -307,8 +315,10 @@ export const Markers: Story = {
     docs: {
       description: {
         story: [
-          'Cells 3 and 7 have `marker: true`: the default outline, then a projected `ndwuHeatStripMarker` template.',
-          'The cell name gets `markerLabel` either way, so the projected glyph is `aria-hidden`.',
+          'Cells 3 and 7 have `marker: true`.',
+          'First strip: the default outline.',
+          'Second strip: a projected `ndwuHeatStripMarker` template instead.',
+          'The cell name gets `markerLabel` either way, so the glyph is `aria-hidden`.',
         ].join(' '),
       },
     },
@@ -329,7 +339,7 @@ export const CustomCellLabel: Story = {
       description: {
         story: [
           '`cellLabel` names each cell instead of its level label.',
-          'Here `intervalLabel` returns the position and the level, such as `Interval 3, level 3`,',
+          'Here `intervalLabel`, a `(cell, index) => string` function in your component, returns the position and the level, such as `Interval 3, level 3`,',
           'or `Interval 3, no data` for a cell without data.',
         ].join(' '),
       },

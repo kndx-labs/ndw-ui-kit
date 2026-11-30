@@ -1,5 +1,4 @@
 {
-  "extends": "./tsconfig.json",
   "include": [
     "src/lib/**/*.ts",
     "src/charts/**/*.ts"

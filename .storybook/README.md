@@ -72,6 +72,7 @@ The layout classes keep inline styles out of "Show code".
 | `.sb-narrow` | A 200 px wide box | `withNarrowLayout`, for text that wraps |
 | `.sb-stack > pre` | Colours the `withValueOutput` JSON | The themes set no text colour on `body` |
 | `.sb-resizable` | Gives a component that sizes itself from its parent a 320 px high box the reader can resize | `withResizableLayout` |
+| `.sb-table-scroll ndwu-table` | Gives the table a 336 px `max-height`: the header and six rows | `ndwu-table` is its own scroll container (`overflow-x: auto`), so a sticky header needs the height on the table itself. The class goes on a story decorator's wrapper, which "Show code" leaves out |
 | `.sb-note` | Grey note text | Notes in a story, such as the Router URL of `sb-router-url` |
 | `.sbdocs-wrapper` / `.sbdocs-content` `:has(sb-introduction)` | Paints the home page's docs frame with the kit surface and drops its padding and max-width | The docs frame is React DOM outside the component; without the rule Dark doesn't cover the whole page |
 

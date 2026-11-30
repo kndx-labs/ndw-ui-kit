@@ -211,9 +211,6 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
   purpose, such as `ngModel` (`Form Field/Input Field`).
 - Put `withFormControl` on the meta only when every story of the file binds a form control. `ReactiveFormsModule` adds
   `novalidate` to every `<form>`, which turns off native validation in a `withNativeForm` story.
-- A whole form (`Examples/User Profile Form`) keeps its `FormGroup` in `getStoryFormGroup(key, create)`
-  (`@sb/helpers/story-form-control`) and uses `withFormLayout` (`@sb/helpers/story-layout`): `<section>`s with an
-  `<h3>` title and a `<div>` for the buttons. Example pages live in `src/storybook/examples/<name>/`.
 - In `Default` of a `*-field`, the story args `disabled` and `touched` (`formControlArgTypes`,
   `DEFAULT_FORM_CONTROL_ARGS`) go to `setStoryFormControlState(control, {disabled, touched})`, which calls
   `disable()` / `enable()` and `markAsTouched()` / `markAsUntouched()` + `markAsPristine()` when they change. Keep

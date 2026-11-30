@@ -168,4 +168,11 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     description: 'Weekly schedule grid with drag to add or remove time, full and thumbnail modes.',
     ready: false,
   },
+  {
+    group: 'Charts',
+    name: 'Heat Strip',
+    docsId: 'charts-heat-strip--docs',
+    description: 'Row of cells coloured by level with axis labels, a shared tooltip and markers.',
+    ready: false,
+  },
 ];

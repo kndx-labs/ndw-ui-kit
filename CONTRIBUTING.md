@@ -257,10 +257,6 @@ Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` i
 - **Viewport** (Storybook's own) resizes the canvas. Components that switch layout at `Breakpoints.Handset`
   (`Widgets/Schedule Editor` with `forceLayout` unset) follow it. A story opens in a viewport with
   `globals: {viewport: {value: '<key>', isRotated: false}}`. It does not apply on the docs page.
-- **Tap areas** (off, on) puts `ndwu-debug-tap-areas` on `body`: tap areas of buttons, checkboxes, radios and toggles
-  get a pink fill at mobile width only, so pick a mobile Viewport.
-- **Interaction panel** (off, on) shows a draggable panel over the story with the focused control types, blocking
-  overlay and open modal count. Story view only; the docs page shows none.
 
 ### CSS tokens
 

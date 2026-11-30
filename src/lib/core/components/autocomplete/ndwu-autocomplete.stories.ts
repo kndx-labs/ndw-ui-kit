@@ -59,6 +59,7 @@ const SEARCH_OPTIONS: readonly NdwuAutocompleteOption[] = [
   {value: 'wifi-password', label: 'Wi-Fi password', groupId: 'settings'},
   {value: 'port-forwarding', label: 'Port forwarding', groupId: 'settings'},
   {value: 'dns', label: 'DNS settings', groupId: 'settings'},
+  {value: 'factory-reset', label: 'Factory reset', groupId: 'settings', variant: 'danger'},
 ];
 
 const COUNTRIES: readonly (NdwuAutocompleteOption & {icon: NdwuIconName})[] = [
@@ -88,7 +89,7 @@ const groupsBinding = (groups: readonly object[]): string => `[groups]="${arrayL
 
 const SEARCH_FOOTER = lines([
   '<ng-template #searchFooter>',
-  '  <a ndwuLink external target="_blank" rel="noopener noreferrer" href="https://example.com/search">',
+  '  <a ndwuLink external target="_blank" href="https://example.com/search">',
   '    Search in the Knowledge base',
   '  </a>',
   '</ng-template>',
@@ -151,7 +152,7 @@ const meta: Meta<AutocompleteStoryArgs> = {
       control: 'object',
       description: [
         'Suggestions: `value`, `label` (passed through the translation service when `localizeLabels`),',
-        'optional `groupId`, `disabled`, `variant`',
+        'optional `groupId`, `disabled`, `hidden`, `variant`',
       ].join(' '),
     },
     groups: {
@@ -222,8 +223,8 @@ const meta: Meta<AutocompleteStoryArgs> = {
     props: args,
     template: formField(
       autocompleteElement([
-        optionsBinding(args.options),
-        ...(args.groups.length > 0 ? [groupsBinding(args.groups)] : []),
+        optionsBinding(args.options ?? []),
+        ...((args.groups?.length ?? 0) > 0 ? [groupsBinding(args.groups)] : []),
         argsToTemplate(args, {exclude: ['options', 'groups']}),
       ]),
       [...(args.size ? [`size="${args.size}"`] : []), ...(args.readonly ? ['readonly'] : [])],
@@ -242,7 +243,10 @@ export const Groups: Story = {
     ...FIXED_STORY_PARAMETERS,
     docs: {
       description: {
-        story: 'Options with a `groupId` are listed under the header of their group from `groups`. Type `wi` to filter both groups.',
+        story: [
+          'Options with a `groupId` are listed under the header of their group from `groups`. Type `wi` to filter both groups.',
+          '`Factory reset` has `variant: \'danger\'`; type `re` to see it.',
+        ].join(' '),
       },
     },
   },
@@ -319,7 +323,8 @@ export const OptionTemplate: Story = {
         story: [
           '`optionTemplate` replaces the option content. `raw` is the option as passed in `options`, with its own fields',
           '(`icon` here); `query` is the trimmed text, so the template shows the matched part in bold.',
-          'The options are declared with `@let`: an object literal with extra fields in `[options]` fails type checking.',
+          'The options are declared with `@let`: `[options]` takes `NdwuAutocompleteOption[]`,',
+          'and under `strictTemplates` an inline object literal with an extra field (`icon`) is an excess-property error.',
         ].join(' '),
       },
     },
@@ -340,7 +345,14 @@ export const OptionTemplate: Story = {
 };
 
 export const States: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: '`readonly` goes on `ndwu-form-field` and on the autocomplete, as `ndwu-autocomplete-field` does.',
+      },
+    },
+  },
   decorators: [withStackLayout],
   render: () => ({
     template: lines([
@@ -370,7 +382,14 @@ export const States: Story = {
 };
 
 export const Sizes: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: '`size` goes on `ndwu-form-field` and on the autocomplete, as `ndwu-autocomplete-field` does.',
+      },
+    },
+  },
   decorators: [withStackLayout],
   render: () => ({
     template: lines(
@@ -395,7 +414,7 @@ export const InFormField: Story = {
     docs: {
       description: {
         story: [
-          '`ndwu-form-field` adds a floating label and a hint around the autocomplete.',
+          'The other stories use `ariaLabel`; here `ndwu-form-field` carries a visible floating label and a hint.',
           'In a reactive form use `ndwu-autocomplete-field`.',
         ].join(' '),
       },
@@ -415,7 +434,7 @@ export const InFormField: Story = {
   }),
 };
 
-export const Opened: Story = {
+export const OpenedForAccessibility: Story = {
   tags: ['!autodocs'],
   parameters: FIXED_STORY_PARAMETERS,
   decorators: [moduleMetadata({imports: [NdwuLinkComponent]})],

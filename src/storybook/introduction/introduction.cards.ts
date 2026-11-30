@@ -79,16 +79,16 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Core',
-    name: 'Tooltip',
-    docsId: 'core-tooltip--docs',
-    description: 'Hint on hover or tap with text, HTML or template content.',
+    name: 'Autocomplete',
+    docsId: 'core-dropdown-autocomplete--docs',
+    description: 'Text input with filtered suggestions, groups, a footer and custom option templates.',
     ready: false,
   },
   {
     group: 'Core',
-    name: 'Autocomplete',
-    docsId: 'core-dropdown-autocomplete--docs',
-    description: 'Text input with filtered suggestions, groups, a footer and custom option templates.',
+    name: 'Tooltip',
+    docsId: 'core-tooltip--docs',
+    description: 'Hint on hover or tap with text, HTML or template content.',
     ready: false,
   },
   {

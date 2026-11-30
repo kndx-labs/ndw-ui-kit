@@ -57,7 +57,7 @@ export const SCROLLBAR_TOUCH_TEMPLATE = `<section class="sb-scrollbar-touch__sec
         min="32"
         max="80"
         step="4"
-        [value]="touchTargetSizePx()"
+        [value]="touchTargetSizePx() ?? defaultTouchTargetPx"
         (input)="updateTouchTargetSize($event)"
       />
     </label>
@@ -215,7 +215,7 @@ export const SCROLLBAR_TOUCH_TEMPLATE = `<section class="sb-scrollbar-touch__sec
       width: 680px;
     }
 
-    .sb-scrollbar-touch--show-target .ndwu-scrollbar__thumb::before {
+    .sb-scrollbar-touch--show-target .ndwu-scrollbar--touch.ndwu-scrollbar--active .ndwu-scrollbar__thumb::before {
       background: color-mix(in srgb, var(--ndwu-color-brand-50) 20%, transparent);
       outline: 1px dashed var(--ndwu-color-brand-50);
       outline-offset: -1px;
@@ -241,8 +241,13 @@ export class SbScrollbarTouchComponent {
 
   protected readonly isTargetHighlighted = signal(true);
   protected readonly isAutoHide = signal(false);
-  protected readonly touchTargetSizePx = signal(DEFAULT_TOUCH_TARGET_PX);
-  protected readonly touchTargetSize = computed(() => `${this.touchTargetSizePx()}px`);
+  protected readonly touchTargetSizePx = signal<number | null>(null);
+  protected readonly touchTargetSize = computed(() => {
+    const px = this.touchTargetSizePx();
+
+    return px === null ? undefined : `${px}px`;
+  });
+  protected readonly defaultTouchTargetPx = DEFAULT_TOUCH_TARGET_PX;
   protected readonly hideDelayMs = signal(DEFAULT_HIDE_DELAY_MS);
   protected readonly lastTap = signal('none yet');
   protected readonly tapCount = signal(0);
@@ -271,13 +276,17 @@ export class SbScrollbarTouchComponent {
   protected updateTouchTargetSize(event: Event): void {
     const value = (event.target as HTMLInputElement).valueAsNumber;
 
-    this.touchTargetSizePx.set(Number.isFinite(value) ? value : DEFAULT_TOUCH_TARGET_PX);
+    if (Number.isFinite(value)) {
+      this.touchTargetSizePx.set(value);
+    }
   }
 
   protected updateHideDelay(event: Event): void {
     const value = (event.target as HTMLInputElement).valueAsNumber;
 
-    this.hideDelayMs.set(Number.isFinite(value) ? value : DEFAULT_HIDE_DELAY_MS);
+    if (Number.isFinite(value)) {
+      this.hideDelayMs.set(value);
+    }
   }
 
   protected registerTap(label: string): void {

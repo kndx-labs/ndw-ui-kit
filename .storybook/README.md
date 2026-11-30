@@ -20,6 +20,7 @@ How the Storybook setup of the kit is built. How to write stories: [CONTRIBUTING
 │   ├── with-css-tokens.decorator.ts  CSS tokens panel, preview side: hands the rendered story to addons/css-tokens/preview.ts
 │   └── size-provider.component.ts    Wrapper component that provides NDWU_SIZE_TOKEN from the toolbar
 ├── demos/
+│   ├── scrollbar-touch.component.ts  Core/Scrollbar Touch: pointer info, in-page controls, two test boxes; exports its template
 │   └── tooltip-strip.component.ts    Core/Tooltip strip: one tooltip for 48 cells; exports its template
 ├── addons/
 │   └── css-tokens/
@@ -111,6 +112,7 @@ Story-only components for wiring a story template can't hold (handlers, state). 
 
 | File | What it does | Why it is built this way |
 |---|---|---|
+| `scrollbar-touch.component.ts` | `sb-scrollbar-touch`: the primary pointer, any fine pointer and hover from `matchMedia`, the last pointer type from a capture `pointerdown`; in-page controls (highlight touch target, auto-hide, touch target size, hide delay) drive a vertical box and a both-axes XL box. Exports `SCROLLBAR_TOUCH_TEMPLATE`, which the `Core/Scrollbar` `Touch` story shows in "Show code" | Media listeners and handlers can't live in a story template. In-page controls instead of Storybook controls: the story is checked on a phone, where the Controls panel is hard to reach. `ViewEncapsulation.None`, so the highlight can tint the scrollbar thumb's `::before`; every selector starts with `.sb-scrollbar-touch` |
 | `tooltip-strip.component.ts` | `sb-tooltip-strip`: 48 cells share one `ndwuTooltip` (`triggerOn="manual"`, `tooltipOrigin`, template content); `mode` `click` anchors it to the focused cell with arrow-key navigation, `pointer` follows the mouse. Exports `TOOLTIP_STRIP_TEMPLATE`, which the `Core/Tooltip` strip stories show in "Show code" | `src/lib` holds library code only: Compodoc and the core icon scan read every non-story `.ts` there, so the demo lives here. "Show code" of `<sb-tooltip-strip>` would show nothing useful; the exported template shows the bindings an app needs |
 
 ### Addons

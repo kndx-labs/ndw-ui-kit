@@ -43,6 +43,7 @@ export class SbModalOpenerComponent {
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.isDestroyed = true;
+
       this.openRefs.forEach((ref) => ref.close());
     });
   }

@@ -161,7 +161,7 @@ export const ContextMenu: Story = {
     docs: {
       description: {
         story: lines([
-          'Right-click a target, or focus it and press the ContextMenu key, to open a menu at the pointer: `triggerOn="manual"` and `open()` with `originPoint`.',
+          'Right-click a target, or focus it and press the ContextMenu key or Shift + F10 (Ctrl + Enter on a Mac, which has no ContextMenu key), to open a menu at the pointer: `triggerOn="manual"` and `open()` with `originPoint`.',
           '',
           '- **Factory input:** the first target passes the factory through `[popoverControllerFactory]`.',
           '- **Factory token:** the second target gets it from `NDWU_POPOVER_CONTROLLER_FACTORY` in the component `providers`, the path `hostDirectives` wrappers such as `ndwuTooltip` use, because a wrapper directive can\'t set an input of its own host directive. The token covers the whole template; where both are set, the input wins.',

@@ -78,8 +78,8 @@ const meta: Meta<DrawerStoryArgs> = {
   parameters: {
     docs: {
       description: {
-        component:
-          'Side panel that slides in from the right, opened from code with `NdwuModalService`: `openDrawer()` with a component or `openTemplate()` with `type: \'drawer\'`. `size` sets the panel width: `XL` (700px, default) or `XXL` (1200px); on phones the drawer takes the full screen. The config sets the title, description and footer buttons; `afterClosed$` emits the result. Content can replace the header and footer with `*ndwuModalHeader` / `*ndwuModalFooter`.',
+        // @dprint-ignore
+        component: 'Side panel that slides in from the right, opened from code with `NdwuModalService`: `openDrawer()` with a component or `openTemplate()` with `type: \'drawer\'`. `size` sets the panel width: `XL` (700px, default) or `XXL` (1200px); on phones the drawer takes the full screen. The config sets the title, description and footer buttons; `afterClosed$` emits the result. Content can replace the header and footer with `*ndwuModalHeader` / `*ndwuModalFooter`.',
       },
     },
   },
@@ -88,14 +88,14 @@ const meta: Meta<DrawerStoryArgs> = {
     description: {control: 'text', description: 'Text under the title; linked with `aria-describedby`'},
     buttons: {
       control: 'object',
-      description:
-        'Footer buttons: `label`, `variant`, `result` (closes with it) or `onClick(ref)` (does not close)',
+      // @dprint-ignore
+      description: 'Footer buttons: `label`, `variant`, `result` (closes with it) or `onClick(ref)` (does not close)',
     },
     size: {
       control: 'select',
       options: DRAWER_SIZES,
-      description:
-        'Panel width: `XL` 700px (default), `XXL` 1200px. Not the size of the controls inside: they get it from `config.injector` (Size toolbar)',
+      // @dprint-ignore
+      description: 'Panel width: `XL` 700px (default), `XXL` 1200px. Not the size of the controls inside: they get it from `config.injector` (Size toolbar)',
       table: kitDefault('size'),
     },
     hasCloseButton: {
@@ -122,8 +122,8 @@ const meta: Meta<DrawerStoryArgs> = {
     autoFocus: {
       control: {type: 'select', labels: {true: 'true', false: 'false'}},
       options: AUTO_FOCUS_OPTIONS,
-      description:
-        'Initial focus: `first-heading` (title), `first-tabbable`, `dialog` (the drawer element), `true` (`cdkFocusInitial` element, else first tabbable), `false` (drawer element)',
+      // @dprint-ignore
+      description: 'Initial focus: `first-heading` (title), `first-tabbable`, `dialog` (the drawer element), `true` (`cdkFocusInitial` element, else first tabbable), `false` (drawer element)',
       table: kitDefault('autoFocus'),
     },
     closeButtonAriaLabel: {

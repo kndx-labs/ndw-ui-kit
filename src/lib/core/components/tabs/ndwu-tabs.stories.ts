@@ -158,8 +158,11 @@ const meta: Meta<TabsStoryArgs> = {
   parameters: {
     docs: {
       description: {
-        component:
-          'Tab bar: `ndwu-tabs` renders a `button[ndwu-tab-item]` for each entry of `tabs`. The app keeps the selection in its own state: bind `selectedTabId` to it and update it from `tabChange`.',
+        component: [
+          'Tab bar: `ndwu-tabs` renders a `button[ndwu-tab-item]` for each entry of `tabs`.',
+          'The app keeps the selection in its own state:',
+          'bind `selectedTabId` to it and update it from `tabChange`.',
+        ].join(' '),
       },
       source: {
         transform: selectionSourceTransform,
@@ -169,8 +172,11 @@ const meta: Meta<TabsStoryArgs> = {
   argTypes: {
     tabs: {
       control: 'object',
-      description:
-        'Tabs to show: `id`, `label` (passed through `localize`) and optional `icon`, `badge`, `badgeTone`, `disabled`, `widthMode`. The item inputs below replace these fields of the first tab',
+      description: [
+        'Tabs to show: `id`, `label` (passed through `localize`)',
+        'and optional `icon`, `badge`, `badgeTone`, `disabled`, `widthMode`.',
+        'The item inputs below replace these fields of the first tab',
+      ].join(' '),
     },
     selectedTabId: {
       control: {
@@ -188,23 +194,31 @@ const meta: Meta<TabsStoryArgs> = {
     variant: {
       control: 'select',
       options: VARIANTS,
-      description:
-        '`default`: tabs in a bar with a border and background; `bordered`: joined tab buttons, the selected one with a top accent line',
+      description: [
+        '`default`: tabs in a bar with a border and background;',
+        '`bordered`: joined tab buttons, the selected one with a top accent line',
+      ].join(' '),
     },
     scrollMode: {
       control: 'select',
       options: SCROLL_MODES,
-      description:
-        '`auto`: the bar fits its tabs; `scrollable`: the bar is `scrollContainerWidth` wide and scrolls horizontally with a hidden scrollbar',
+      description: [
+        '`auto`: the bar fits its tabs;',
+        '`scrollable`: the bar is `scrollContainerWidth` wide and scrolls horizontally with a hidden scrollbar',
+      ].join(' '),
     },
-    scrollContainerWidth: textArgType(
-      'CSS width of the bar in `scrollable` mode, e.g. `368px`; not used in `auto` mode',
-    ),
+    scrollContainerWidth: textArgType([
+      'CSS width of the bar in `scrollable` mode, e.g. `368px`;',
+      'not used in `auto` mode',
+    ].join(' ')),
     tabWidthMode: {
       control: 'select',
       options: TAB_WIDTH_MODES,
-      description:
-        '`content`: each tab fits its label; `fixed`: 64 px at L, 160 px at XL and XXL, long labels end with an ellipsis. A tab\'s own `widthMode` overrides it',
+      description: [
+        '`content`: each tab fits its label;',
+        '`fixed`: 64 px at L, 160 px at XL and XXL, long labels end with an ellipsis.',
+        'A tab\'s own `widthMode` overrides it',
+      ].join(' '),
     },
     icon: {
       ...iconArgType,
@@ -279,8 +293,10 @@ export const DefaultVariant: Story = {
     ...FIXED_STORY_PARAMETERS,
     docs: {
       description: {
-        story:
-          'The default variant: tabs in a bar with a border and background. A tab can show a badge (gray when the tab is disabled) or an icon.',
+        story: [
+          'The default variant: tabs in a bar with a border and background.',
+          'A tab can show a badge (gray when the tab is disabled) or an icon.',
+        ].join(' '),
       },
     },
   },
@@ -295,8 +311,11 @@ export const ScrollModes: Story = {
     ...FIXED_STORY_PARAMETERS,
     docs: {
       description: {
-        story:
-          '`auto` (default) sizes the bar to its tabs. `scrollable` makes the bar `scrollContainerWidth` wide (here 368 px) and scrolls it horizontally; the scrollbar is hidden.',
+        story: [
+          '`auto` (default) sizes the bar to its tabs.',
+          '`scrollable` makes the bar `scrollContainerWidth` wide (here 368 px) and scrolls it horizontally;',
+          'the scrollbar is hidden.',
+        ].join(' '),
       },
     },
   },
@@ -314,8 +333,11 @@ export const TabWidthModes: Story = {
     ...FIXED_STORY_PARAMETERS,
     docs: {
       description: {
-        story:
-          '`content` (default) fits each tab to its label. `fixed` gives every tab the same width: 64 px at L, 160 px at XL and XXL. A tab\'s own `widthMode` overrides `tabWidthMode`: in the third row the second and fourth tabs are fixed.',
+        story: [
+          '`content` (default) fits each tab to its label.',
+          '`fixed` gives every tab the same width: 64 px at L, 160 px at XL and XXL.',
+          'A tab\'s own `widthMode` overrides `tabWidthMode`: in the third row the second and fourth tabs are fixed.',
+        ].join(' '),
       },
     },
   },
@@ -332,8 +354,11 @@ export const BorderedVariant: Story = {
     ...FIXED_STORY_PARAMETERS,
     docs: {
       description: {
-        story:
-          '`variant="bordered"` shows joined tab buttons without the bar background; the selected tab gets a top accent line. Shown at size XXL.',
+        story: [
+          '`variant="bordered"` shows joined tab buttons without the bar background;',
+          'the selected tab gets a top accent line.',
+          'Shown at size XXL.',
+        ].join(' '),
       },
     },
   },

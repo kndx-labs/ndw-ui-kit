@@ -7,6 +7,7 @@ import {
   ndwuCreateTooltipController,
 } from '@ndw-ui-kit/core/popover';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
+import {expect, screen} from 'storybook/test';
 import {SbContextMenuComponent} from '@sb/demos/context-menu.component';
 import contextMenuTemplate from '@sb/demos/context-menu.component.html?raw';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
@@ -182,5 +183,15 @@ export const ContextMenu: Story = {
     return {
       template: '<sb-context-menu />',
     };
+  },
+};
+
+export const OpenedContextMenuForAccessibility: Story = {
+  ...ContextMenu,
+  tags: ['!autodocs'],
+  parameters: FIXED_STORY_PARAMETERS,
+  play: async ({canvas, userEvent}) => {
+    await userEvent.click(canvas.getByRole('button', {name: 'Open menu'}));
+    await expect(await screen.findByRole('menu')).toBeVisible();
   },
 };

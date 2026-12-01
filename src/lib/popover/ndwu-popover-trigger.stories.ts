@@ -66,7 +66,8 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
         labels: {undefined: 'default (click)'},
       },
       options: [undefined, 'click', 'hover', 'focus'],
-      description: 'What opens the overlay; `manual` opens it only through `open()` or `toggle()` (see `ContextMenu`)',
+      description:
+        'What opens the overlay; `manual` opens it only through `open()` or `toggle()` (see `ContextMenu`). With the dropdown controller a hover trigger needs `popoverCloseOnOriginClick` `false`, otherwise the backdrop makes the overlay flicker',
       table: {defaultValue: {summary: '\'click\''}},
     },
     showDelay: {
@@ -89,7 +90,7 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
       table: {defaultValue: {summary: 'false'}},
     },
     popoverCloseOnOriginClick: booleanArgType(
-      'Click trigger: a pointer click on the host closes the overlay; Enter and Space still toggle. With the dropdown controller on desktop `false` also removes the backdrop. "Show code" omits `false`; write `[popoverCloseOnOriginClick]="false"` yourself',
+      'Click trigger: a pointer click on the host closes the overlay; Enter and Space still toggle. With the dropdown controller on desktop `false` also removes the backdrop. With a hover trigger the story forces `false`, so the control has no effect there',
     ),
     showOnTap: booleanArgType('Hover trigger: lets the hover that a tap emulates on touch devices open the overlay'),
     disabled: booleanArgType('Blocks opening; on `ndwu-button` the same binding also disables the button'),
@@ -126,6 +127,12 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
     disabled: false,
   },
   render: (args) => {
+    const hoverTrigger = Array.isArray(args.triggerOn) ? args.triggerOn.includes('hover') : args.triggerOn === 'hover';
+    const closeOnOriginClickBinding = hoverTrigger ? '\n  [popoverCloseOnOriginClick]="false"' : '';
+    const exclude: (keyof PopoverTriggerStoryArgs)[] = hoverTrigger
+      ? ['popoverControllerFactory', 'popoverCloseOnOriginClick']
+      : ['popoverControllerFactory'];
+
     return {
       props: {...args, ...CONTROLLER_FACTORIES},
       template: lines([
@@ -134,8 +141,8 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
   variant="secondary"
   label="Open popover"
   [ndwuPopoverTrigger]="content"
-  [popoverControllerFactory]="${args.popoverControllerFactory}"
-  ${argsToTemplate(args, {exclude: ['popoverControllerFactory']})}
+  [popoverControllerFactory]="${args.popoverControllerFactory}"${closeOnOriginClickBinding}
+  ${argsToTemplate(args, {exclude})}
 ></button>`,
         CONTENT_TEMPLATE,
       ]),

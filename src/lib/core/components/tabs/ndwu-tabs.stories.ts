@@ -1,4 +1,4 @@
-import {signal} from '@angular/core';
+import {WritableSignal, signal} from '@angular/core';
 import {
   NDWU_ICON_NAME,
   NDWU_SIZE,
@@ -22,6 +22,11 @@ type TabsStoryArgs = NdwuTabsComponent & TabItemArgs;
 
 type Story = StoryObj<TabsStoryArgs>;
 
+interface SelectionProps {
+  selection: WritableSignal<string | null>[];
+  select: (index: number, tabId: string) => void;
+}
+
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const VARIANTS: readonly NdwuTabVariant[] = ['default', 'bordered'];
 const SCROLL_MODES: readonly NdwuTabsScrollMode[] = ['auto', 'scrollable'];
@@ -30,7 +35,7 @@ const TONES: readonly NdwuBadgeTone[] = ['gray', 'negative', 'positive', 'warnin
 const TAB_FIELDS = ['id', 'label', 'icon', 'badge', 'badgeTone', 'disabled', 'widthMode'] as const;
 const SELECTED_TAB_ID = 'tab2';
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
-const WIRED_SELECTION: readonly string[] = ['[selectedTabId]="activeTabId()"', '(tabChange)="activeTabId.set($event)"'];
+const SELECTION_PREFIX = '[selectedTabId]="selection[';
 const ITEM_INPUTS_TABLE = {category: 'item inputs'};
 
 const PLAIN_TABS: readonly NdwuTabItem[] = [
@@ -86,18 +91,10 @@ const quote = (value: string): string => {
 };
 
 const tabLiteral = (tab: NdwuTabItem): string => {
-  const fields = TAB_FIELDS.flatMap((key) => {
-    const value = tab[key];
-
-    if (
-      value === undefined || value === null || value === false || value === ''
-      || (key === 'badgeTone' && !tab.badge)
-    ) {
-      return [];
-    }
-
-    return [`${key}: ${typeof value === 'string' ? quote(value) : String(value)}`];
-  });
+  const fields = TAB_FIELDS
+    .filter((key) => tab[key] !== undefined && tab[key] !== null && tab[key] !== false && tab[key] !== '')
+    .filter((key) => key !== 'badgeTone' || Boolean(tab.badge))
+    .map((key) => `${key}: ${tab[key] === true ? 'true' : quote(String(tab[key]))}`);
 
   return `{${fields.join(', ')}}`;
 };
@@ -117,10 +114,40 @@ const withFirstTab = (tabs: readonly NdwuTabItem[], {icon, badge, badgeTone, dis
   return tabs.map((tab, index) => (index === 0 ? {...tab, icon, badge, badgeTone, disabled} : tab));
 };
 
-const wiredRender = (template: string): NonNullable<Story['render']> => {
+const selectionBindings = (index: number): string => {
+  return `${SELECTION_PREFIX}${index}]()" (tabChange)="select(${index}, $event)"`;
+};
+
+const selectionProps = (
+  selectedTabId: string | null,
+  bars: number,
+  tabChange?: (tabId: string) => void,
+): SelectionProps => {
+  const selection = Array.from({length: bars}, () => signal(selectedTabId));
+
+  return {
+    selection,
+    select: (index, tabId) => {
+      selection[index]?.set(tabId);
+      tabChange?.(tabId);
+    },
+  };
+};
+
+const selectionSourceTransform: typeof argsSourceTransform = (code, context) => {
+  const selectedTabId = context.args['selectedTabId'] as string | null;
+  const literal = selectedTabId === null ? [] : [`  selectedTabId="${selectedTabId}"`];
+
+  return argsSourceTransform(code, context)
+    .split('\n')
+    .flatMap((line) => (line.includes(SELECTION_PREFIX) ? literal : [line]))
+    .join('\n');
+};
+
+const wiredRender = (bars: readonly string[]): NonNullable<Story['render']> => {
   return () => ({
-    props: {activeTabId: signal(SELECTED_TAB_ID)},
-    template,
+    props: selectionProps(SELECTED_TAB_ID, bars.length),
+    template: lines(bars),
   });
 };
 
@@ -132,10 +159,10 @@ const meta: Meta<TabsStoryArgs> = {
     docs: {
       description: {
         component:
-          'Tab bar: `ndwu-tabs` renders a `button[ndwu-tab-item]` for each entry of `tabs`. The app keeps the selection: bind `selectedTabId` and update it from `tabChange`; in the examples below `activeTabId` is a `signal` in the host component.',
+          'Tab bar: `ndwu-tabs` renders a `button[ndwu-tab-item]` for each entry of `tabs`. The app keeps the selection in its own state: bind `selectedTabId` to it and update it from `tabChange`.',
       },
       source: {
-        transform: argsSourceTransform,
+        transform: selectionSourceTransform,
       },
     },
   },
@@ -191,7 +218,7 @@ const meta: Meta<TabsStoryArgs> = {
     badgeTone: {
       control: 'select',
       options: TONES,
-      description: 'First tab: badge colour; a disabled tab shows a gray badge',
+      description: 'First tab: badge colour, `blue` by default; a disabled tab shows a gray badge',
       table: ITEM_INPUTS_TABLE,
     },
     disabled: {
@@ -218,13 +245,13 @@ const meta: Meta<TabsStoryArgs> = {
   },
   render: (args) => {
     const scrollKeys: (keyof TabsStoryArgs)[] = args.scrollMode === 'scrollable' ? ['scrollContainerWidth'] : [];
+    const layoutKeys: (keyof TabsStoryArgs)[] = ['size', 'variant', 'scrollMode', ...scrollKeys, 'tabWidthMode'];
 
     return {
-      props: args,
+      props: {...args, ...selectionProps(args.selectedTabId, 1, args.tabChange)},
       template: tabsElement(withFirstTab(args.tabs, args), [
-        argsToTemplate(args, {
-          include: ['selectedTabId', 'size', 'variant', 'scrollMode', ...scrollKeys, 'tabWidthMode', 'tabChange'],
-        }),
+        argsToTemplate(args, {include: layoutKeys}),
+        selectionBindings(0),
       ]),
     };
   },
@@ -233,6 +260,17 @@ const meta: Meta<TabsStoryArgs> = {
 export default meta;
 
 export const Default: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: [
+          'On this story\'s own page a click writes `tabChange` back into `selectedTabId`, as an app does;',
+          'on the docs page the selection stays until you change a control,',
+          'which remounts the story from the `selectedTabId` arg.',
+        ].join(' '),
+      },
+    },
+  },
   decorators: [withControlledArgs('tabChange', (selectedTabId) => ({selectedTabId}))],
 };
 
@@ -248,7 +286,7 @@ export const DefaultVariant: Story = {
   },
   decorators: [withStackLayout],
   render: wiredRender(
-    lines([PLAIN_TABS, BADGE_TABS, ICON_TABS].map((tabs) => group([tabsElement(tabs, WIRED_SELECTION)]))),
+    [PLAIN_TABS, BADGE_TABS, ICON_TABS].map((tabs, index) => group([tabsElement(tabs, [selectionBindings(index)])])),
   ),
 };
 
@@ -263,14 +301,12 @@ export const ScrollModes: Story = {
     },
   },
   decorators: [withStackLayout],
-  render: wiredRender(
-    lines([
-      group([tabsElement(SHORT_NETWORK_TABS, ['scrollMode="auto"', ...WIRED_SELECTION])]),
-      group([
-        tabsElement(NETWORK_TABS, ['scrollMode="scrollable"', 'scrollContainerWidth="368px"', ...WIRED_SELECTION]),
-      ]),
+  render: wiredRender([
+    group([tabsElement(SHORT_NETWORK_TABS, ['scrollMode="auto"', selectionBindings(0)])]),
+    group([
+      tabsElement(NETWORK_TABS, ['scrollMode="scrollable"', 'scrollContainerWidth="368px"', selectionBindings(1)]),
     ]),
-  ),
+  ]),
 };
 
 export const TabWidthModes: Story = {
@@ -284,13 +320,11 @@ export const TabWidthModes: Story = {
     },
   },
   decorators: [withStackLayout],
-  render: wiredRender(
-    lines([
-      group([tabsElement(PLAIN_TABS, ['tabWidthMode="content"', ...WIRED_SELECTION])]),
-      group([tabsElement(PLAIN_TABS, ['tabWidthMode="fixed"', ...WIRED_SELECTION])]),
-      group([tabsElement(MIXED_WIDTH_TABS, WIRED_SELECTION)]),
-    ]),
-  ),
+  render: wiredRender([
+    group([tabsElement(PLAIN_TABS, ['tabWidthMode="content"', selectionBindings(0)])]),
+    group([tabsElement(PLAIN_TABS, ['tabWidthMode="fixed"', selectionBindings(1)])]),
+    group([tabsElement(MIXED_WIDTH_TABS, [selectionBindings(2)])]),
+  ]),
 };
 
 export const BorderedVariant: Story = {
@@ -303,5 +337,5 @@ export const BorderedVariant: Story = {
       },
     },
   },
-  render: wiredRender(tabsElement(PLAIN_TABS, ['variant="bordered"', 'size="XXL"', ...WIRED_SELECTION])),
+  render: wiredRender([tabsElement(PLAIN_TABS, ['variant="bordered"', 'size="XXL"', selectionBindings(0)])]),
 };

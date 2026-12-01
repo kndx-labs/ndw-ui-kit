@@ -83,7 +83,7 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
     popoverMinWidth: {
       control: 'number',
       description:
-        'Minimum width of the overlay pane on desktop, in px; dropdown controller only (never below the host width). The popover-panel and tooltip controllers ignore it. The pane lays its content out in a row, so content keeps its own width unless it sets one (the context menu sets `min-width` in CSS)',
+        'Minimum width of the overlay pane on desktop, in px; dropdown controller only (never below the host width). The popover-panel and tooltip controllers ignore it. For content to follow it, give the pane a class with `> ndwu-popover-host { flex: 1 1 auto; }` or give the content its own `min-width`',
     },
     popoverTrapFocus: {
       ...booleanArgType('Keeps Tab inside the overlay and focuses its first focusable element'),
@@ -140,6 +140,7 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
   ndwu-button
   variant="secondary"
   label="Open popover"
+  popoverClass="sb-overlay-pane"
   [ndwuPopoverTrigger]="content"
   [popoverControllerFactory]="${args.popoverControllerFactory}"${closeOnOriginClickBinding}
   ${argsToTemplate(args, {exclude})}

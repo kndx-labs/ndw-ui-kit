@@ -61,6 +61,10 @@
   font: 14px / 20px Roboto, sans-serif;
 }
 
+.sb-overlay-pane > ndwu-popover-host {
+  flex: 1 1 auto;
+}
+
 .sbdocs-wrapper:has(sb-introduction) {
   padding: 0;
   background: var(--ndwu-color-gray-5);

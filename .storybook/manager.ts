@@ -2,10 +2,10 @@ import {GLOBALS_UPDATED, SET_GLOBALS} from 'storybook/internal/core-events';
 import type {Globals} from 'storybook/internal/types';
 import {addons} from 'storybook/manager-api';
 import './addons/css-tokens/register';
-import {storybookTheme} from './theming/storybook-themes';
+import {storybookTheme, urlGlobals} from './theming/storybook-themes';
 
 addons.setConfig({
-  theme: storybookTheme(undefined),
+  theme: storybookTheme(urlGlobals(window.location.search)),
 });
 
 addons.register('ndwu/storybook-theme', (api) => {

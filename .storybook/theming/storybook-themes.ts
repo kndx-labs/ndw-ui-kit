@@ -11,6 +11,18 @@ const STORYBOOK_THEMES: Record<'light' | 'dark', ThemeVars> = {
   dark: create({base: 'dark', ...BRAND, brandImage: 'sb-assets/logo-dark.svg'}),
 };
 
+export const urlGlobals = (search: string): Globals => {
+  const entries = (new URLSearchParams(search).get('globals') ?? '').split(';');
+
+  const pairs = entries.map((entry): [string, string] => {
+    const [name = '', value = ''] = entry.split(':');
+
+    return [name, value];
+  });
+
+  return Object.fromEntries<string>(pairs.filter(([name, value]) => name && value));
+};
+
 export const storybookTheme = (globals: Globals | undefined): ThemeVars => {
   return globals?.['theme'] === 'dark' ? STORYBOOK_THEMES.dark : STORYBOOK_THEMES.light;
 };

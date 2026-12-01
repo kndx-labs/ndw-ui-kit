@@ -1,8 +1,18 @@
 import {DocsContainer, type DocsContainerProps} from '@storybook/addon-docs/blocks';
 import {type FC, type PropsWithChildren, createElement, useEffect, useState} from 'react';
-import {GLOBALS_UPDATED} from 'storybook/internal/core-events';
+import {GLOBALS_UPDATED, SET_GLOBALS} from 'storybook/internal/core-events';
 import type {Globals} from 'storybook/internal/types';
-import {storybookTheme} from './storybook-themes';
+import {addons} from 'storybook/preview-api';
+import {storybookTheme, urlGlobals} from './storybook-themes';
+
+let currentGlobals: Globals = urlGlobals(window.location.search);
+
+const rememberGlobals = ({globals}: {globals: Globals}): void => {
+  currentGlobals = globals;
+};
+
+addons.getChannel().on(SET_GLOBALS, rememberGlobals);
+addons.getChannel().on(GLOBALS_UPDATED, rememberGlobals);
 
 const primaryStoryGlobals = (context: DocsContainerProps['context']): Globals | undefined => {
   try {
@@ -15,7 +25,7 @@ const primaryStoryGlobals = (context: DocsContainerProps['context']): Globals | 
 };
 
 export const ThemedDocsContainer: FC<PropsWithChildren<DocsContainerProps>> = ({context, children}) => {
-  const [globals, setGlobals] = useState(() => primaryStoryGlobals(context));
+  const [globals, setGlobals] = useState(() => primaryStoryGlobals(context) ?? currentGlobals);
 
   useEffect(() => {
     const update = (event: {globals: Globals}): void => setGlobals(event.globals);

@@ -8,6 +8,13 @@
   transition: none !important;
 }
 
+.sb-no-transitions,
+.sb-no-transitions *,
+.sb-no-transitions *::before,
+.sb-no-transitions *::after {
+  transition: none !important;
+}
+
 .sb-row,
 .sb-stack > div {
   display: flex;

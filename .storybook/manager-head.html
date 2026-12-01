@@ -1,0 +1,40 @@
+<style>
+  html.sb-boot-dark,
+  html.sb-boot-dark #storybook-preview-wrapper,
+  html.sb-boot-dark #storybook-preview-iframe,
+  html.sb-boot-dark *:has(> #preview-loader) {
+    background-color: #1e2533 !important;
+  }
+</style>
+<script>
+  (function () {
+    var globals = (new URLSearchParams(window.location.search).get('globals') || '').split(';');
+
+    if (globals.indexOf('theme:dark') === -1) {
+      return;
+    }
+
+    var root = document.documentElement;
+    var loaderSeen = false;
+
+    root.style.backgroundColor = '#222425';
+    root.classList.add('sb-boot-dark');
+
+    var observer = new MutationObserver(function () {
+      var loader = document.getElementById('preview-loader');
+
+      if (loader) {
+        loaderSeen = true;
+      } else if (loaderSeen) {
+        root.classList.remove('sb-boot-dark');
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(root, {childList: true, subtree: true});
+    window.setTimeout(function () {
+      root.classList.remove('sb-boot-dark');
+      observer.disconnect();
+    }, 20000);
+  })();
+</script>

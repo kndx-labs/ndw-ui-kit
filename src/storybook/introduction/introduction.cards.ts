@@ -142,6 +142,20 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Core',
+    name: 'Drawer',
+    docsId: 'core-modal-drawer--docs',
+    description: 'Side panel opened through NdwuModalService: component or template content, XL or XXL width.',
+    ready: false,
+  },
+  {
+    group: 'Core',
+    name: 'Tabs',
+    docsId: 'core-tabs--docs',
+    description: 'Tab bar in default and bordered variants with icons, badges and horizontal scrolling.',
+    ready: false,
+  },
+  {
+    group: 'Core',
     name: 'Popover',
     docsId: 'core-popover--docs',
     description: 'Panel opened on click with a title, text or template content and action buttons.',

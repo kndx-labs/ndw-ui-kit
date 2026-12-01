@@ -148,6 +148,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Core',
+    name: 'Tabs',
+    docsId: 'core-tabs--docs',
+    description: 'Tab bar in default and bordered variants with icons, badges and horizontal scrolling.',
+    ready: false,
+  },
+  {
     group: 'Form Field',
     name: 'Input Field',
     docsId: 'form-field-input-field--docs',

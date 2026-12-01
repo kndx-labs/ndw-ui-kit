@@ -203,11 +203,20 @@ const PRIMARY_XL_SPEC = {
     'column-gap': '8px',
   },
   colors: {
-    'background-color': '#007bbe',
-    'border-top-color': '#007bbe',
-    'border-top-width': '1px',
-    'border-top-style': 'solid',
-    'color': '#ffffff',
+    light: {
+      'background-color': '#007bbe',
+      'border-top-color': '#007bbe',
+      'border-top-width': '1px',
+      'border-top-style': 'solid',
+      'color': '#ffffff',
+    },
+    dark: {
+      'background-color': '#1db9ff',
+      'border-top-color': '#1db9ff',
+      'border-top-width': '1px',
+      'border-top-style': 'solid',
+      'color': '#1e2533',
+    },
   },
   typography: {
     'font-size': '16px',
@@ -219,12 +228,13 @@ const PRIMARY_XL_SPEC = {
 export const DesignSpec: Story = {
   tags: ['!autodocs'],
   parameters: FIXED_STORY_PARAMETERS,
-  globals: {theme: 'light', size: NDWU_SIZE.XL},
+  globals: {size: NDWU_SIZE.XL},
   render: () => ({
     template: `<button ndwu-button variant="primary" size="XL" label="Button"></button>`,
   }),
-  play: async ({canvas, step}) => {
+  play: async ({canvas, step, globals}) => {
     const button = canvas.getByRole('button', {name: 'Button'});
+    const theme = globals['theme'] === 'dark' ? 'dark' : 'light';
     const expectStyles = async (styles: Record<string, string>): Promise<void> => {
       for (const [property, value] of Object.entries(styles)) {
         await expect(button).toHaveStyle({[property]: value});
@@ -240,7 +250,7 @@ export const DesignSpec: Story = {
     });
 
     await step('Colors (background, border, text)', async () => {
-      await expectStyles(PRIMARY_XL_SPEC.colors);
+      await expectStyles(PRIMARY_XL_SPEC.colors[theme]);
     });
   },
 };

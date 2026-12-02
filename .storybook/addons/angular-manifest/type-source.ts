@@ -17,6 +17,11 @@ const unwrapExport = (statement: t.Statement): t.Statement => {
   return statement;
 };
 
+/**
+ * Reads interface / type alias declarations and class type parameters verbatim from the library sources: Compodoc's
+ * JSON merges generic arguments (`Record<K | V>`), turns object types into `literal type` and has no component type
+ * parameters. `files` lists the files read, for the manifest cache.
+ */
 export class TypeSources {
   public readonly files = new Set<string>();
   private readonly sources = new Map<string, SourceFile | null>();

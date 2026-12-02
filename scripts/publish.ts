@@ -18,7 +18,9 @@ import {
   SRC_CHARTS_PACKAGE_JSON,
   SRC_CORE_PACKAGE_JSON,
 } from './conf';
-import {type PackageInfo, type ReleaseCommands, runRelease} from './utils/release-pipeline';
+import {type PackageInfo, type ReleaseCommands, ReleasePublishError, runRelease} from './utils/release-pipeline';
+import {buildFailureMessage, buildPublishedMessage, extractChangelogBlock} from './utils/release-notes';
+import {postSlackText} from './utils/post-to-webhook';
 
 const DIST_CORE_PACKAGE_JSON = resolve(DIST_DIR, 'package.json');
 const DIST_CHARTS_PACKAGE_JSON = resolve(DIST_CHARTS_DIR, 'package.json');
@@ -215,6 +217,50 @@ const createReleaseCommands = (): ReleaseCommands => {
   };
 };
 
+const readReleaseChangelog = (pkg: PackageInfo): string | undefined => {
+  try {
+    const changelogPath = resolve(dirname(pkg.sourcePath), 'CHANGELOG.md');
+
+    return extractChangelogBlock(readFileSync(changelogPath, 'utf8'), pkg.version);
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return undefined;
+    }
+
+    throw error;
+  }
+};
+
+const buildPublishedMessages = (packages: PackageInfo[]): string[] => {
+  return packages.map((pkg) => {
+    return buildPublishedMessage(pkg, readReleaseChangelog(pkg));
+  });
+};
+
+const notifySlack = async (messages: string[], dryRun: boolean): Promise<void> => {
+  if (messages.length === 0) {
+    return;
+  }
+
+  if (dryRun) {
+    process.stdout.write(`--- Slack preview (not sent) ---\n${messages.join('\n\n---\n\n')}\n`);
+
+    return;
+  }
+
+  const webhookUrl = process.env.RELEASE_WEBHOOK_URL;
+
+  if (webhookUrl === undefined || webhookUrl === '') {
+    process.stderr.write('Warning: Slack was not notified (RELEASE_WEBHOOK_URL is unset).\n');
+
+    return;
+  }
+
+  for (const message of messages) {
+    await postSlackText(webhookUrl, message);
+  }
+};
+
 const main = async (): Promise<void> => {
   const argv = await yargs(hideBin(process.argv))
     .usage('Usage: $0 [core] [charts] [--dry-run] [--allow-dirty]')
@@ -257,7 +303,22 @@ const main = async (): Promise<void> => {
 
   const peerRange = assertPeerCompatibility(packages, selectedPackages);
 
-  runRelease(selected, packages, peerRange, argv['dry-run'], createReleaseCommands());
+  try {
+    const outcome = runRelease(selected, packages, peerRange, argv['dry-run'], createReleaseCommands());
+
+    await notifySlack(buildPublishedMessages(outcome.published), argv['dry-run']);
+  } catch (error) {
+    if (error instanceof ReleasePublishError) {
+      const messages = [
+        ...buildPublishedMessages(error.published),
+        buildFailureMessage(error.failed, error.message, error.published, error.notAttempted),
+      ];
+
+      await notifySlack(messages, argv['dry-run']);
+    }
+
+    throw error;
+  }
 };
 
 main().catch((error: unknown) => {

@@ -1,7 +1,7 @@
 /**
  * Post plain text to an incoming webhook.
  */
-export const postSlackText = async (webhookUrl: string, text: string): Promise<boolean> => {
+export const postWebhookText = async (webhookUrl: string, text: string): Promise<void> => {
   try {
     const response = await fetch(webhookUrl, {
       method: 'POST',
@@ -12,18 +12,14 @@ export const postSlackText = async (webhookUrl: string, text: string): Promise<b
     if (!response.ok) {
       console.error(`\n❌ Failed to send notification (HTTP ${response.status}).`);
 
-      return false;
+      return;
     }
 
     process.stdout.write('\n📤 Notification sent.\n');
-
-    return true;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
 
     console.error(`\n❌ Failed to send notification: ${message}`);
-
-    return false;
   }
 };
 
@@ -45,5 +41,5 @@ export const postToWebhook = async (
     ...skipped.map(({name, reason}) => `• \`${name}\` — ${reason}`),
   ].join('\n');
 
-  await postSlackText(webhookUrl, text);
+  await postWebhookText(webhookUrl, text);
 };

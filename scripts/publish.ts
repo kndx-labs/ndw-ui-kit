@@ -20,7 +20,7 @@ import {
 } from './conf';
 import {type PackageInfo, type ReleaseCommands, ReleasePublishError, runRelease} from './utils/release-pipeline';
 import {buildFailureMessage, buildPublishedMessage, extractChangelogBlock} from './utils/release-notes';
-import {postSlackText} from './utils/post-to-webhook';
+import {postWebhookText} from './utils/post-to-webhook';
 
 const DIST_CORE_PACKAGE_JSON = resolve(DIST_DIR, 'package.json');
 const DIST_CHARTS_PACKAGE_JSON = resolve(DIST_CHARTS_DIR, 'package.json');
@@ -231,13 +231,38 @@ const readReleaseChangelog = (pkg: PackageInfo): string | undefined => {
   }
 };
 
-const buildPublishedMessages = (packages: PackageInfo[]): string[] => {
+const readReleaseChangelogs = (packages: PackageInfo[]): Map<PackageKey, string | undefined> => {
+  const changelogBlocks = new Map<PackageKey, string | undefined>();
+
+  for (const pkg of packages) {
+    const block = readReleaseChangelog(pkg);
+
+    changelogBlocks.set(pkg.key, block);
+
+    if (block === undefined) {
+      process.stderr.write(
+        `Warning: no CHANGELOG.md block for ${pkg.name}@${pkg.version}; the Slack message will have no changelog.\n`,
+      );
+    }
+  }
+
+  return changelogBlocks;
+};
+
+const buildPublishedMessages = (
+  packages: PackageInfo[],
+  changelogBlocks: Map<PackageKey, string | undefined>,
+): string[] => {
   return packages.map((pkg) => {
-    return buildPublishedMessage(pkg, readReleaseChangelog(pkg));
+    return buildPublishedMessage(pkg, changelogBlocks.get(pkg.key));
   });
 };
 
-const notifySlack = async (messages: string[], dryRun: boolean): Promise<void> => {
+const notifySlack = async (
+  messages: string[],
+  dryRun: boolean,
+  webhookUrl: string | undefined,
+): Promise<void> => {
   if (messages.length === 0) {
     return;
   }
@@ -248,16 +273,12 @@ const notifySlack = async (messages: string[], dryRun: boolean): Promise<void> =
     return;
   }
 
-  const webhookUrl = process.env.RELEASE_WEBHOOK_URL;
-
-  if (webhookUrl === undefined || webhookUrl === '') {
-    process.stderr.write('Warning: Slack was not notified (RELEASE_WEBHOOK_URL is unset).\n');
-
+  if (!webhookUrl) {
     return;
   }
 
   for (const message of messages) {
-    await postSlackText(webhookUrl, message);
+    await postWebhookText(webhookUrl, message);
   }
 };
 
@@ -302,19 +323,26 @@ const main = async (): Promise<void> => {
   assertGitState(argv.allowDirty);
 
   const peerRange = assertPeerCompatibility(packages, selectedPackages);
+  const changelogBlocks = readReleaseChangelogs(selectedPackages);
+
+  const webhookUrl = process.env.RELEASE_WEBHOOK_URL;
+
+  if (!argv['dry-run'] && !webhookUrl) {
+    process.stderr.write('Warning: RELEASE_WEBHOOK_URL is unset; Slack will not be notified.\n');
+  }
 
   try {
     const outcome = runRelease(selected, packages, peerRange, argv['dry-run'], createReleaseCommands());
 
-    await notifySlack(buildPublishedMessages(outcome.published), argv['dry-run']);
+    await notifySlack(buildPublishedMessages(outcome.published, changelogBlocks), argv['dry-run'], webhookUrl);
   } catch (error) {
     if (error instanceof ReleasePublishError) {
       const messages = [
-        ...buildPublishedMessages(error.published),
-        buildFailureMessage(error.failed, error.message, error.published, error.notAttempted),
+        ...buildPublishedMessages(error.published, changelogBlocks),
+        buildFailureMessage(error),
       ];
 
-      await notifySlack(messages, argv['dry-run']);
+      await notifySlack(messages, argv['dry-run'], webhookUrl);
     }
 
     throw error;

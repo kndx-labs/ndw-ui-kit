@@ -1,6 +1,7 @@
-import type {PackageInfo} from './release-pipeline';
+import {type PackageInfo, ReleasePublishError} from './release-pipeline';
 
 const CHANGELOG_SPLIT_MARKER = '<!-- CHANGELOG SPLIT MARKER -->';
+const REFERENCE_DEFINITION_RE = /^\[([^\]]+)\]:\s*(\S+)\s*$/;
 
 export const extractChangelogBlock = (markdown: string, version: string): string | undefined => {
   const markerIndex = markdown.indexOf(CHANGELOG_SPLIT_MARKER);
@@ -90,7 +91,7 @@ const parseReferences = (lines: string[]): Map<string, string> => {
   const references = new Map<string, string>();
 
   for (const line of lines) {
-    const definition = /^\[([^\]]+)\]:\s*(\S+)\s*$/.exec(line.trim());
+    const definition = REFERENCE_DEFINITION_RE.exec(line.trim());
 
     if (definition !== null) {
       const url = definition[2].replace(/^<|>$/g, '');
@@ -106,15 +107,29 @@ const isChangelogMetadata = (line: string): boolean => {
   return /^\s*<a name=.*<\/a>\s*$/.test(line) || /^# .+$/.test(line);
 };
 
-const convertTableRow = (headers: string[], cells: string[], references: Map<string, string>): string => {
-  const commitIndex = headers.findIndex((header) => header.toLowerCase() === 'commit');
-  const typeIndex = headers.findIndex((header) => header.toLowerCase() === 'type');
-  const descriptionIndex = headers.findIndex((header) => header.toLowerCase() === 'description');
+interface TableColumns {
+  commit: number;
+  type: number;
+  description: number;
+}
 
-  if (commitIndex !== -1 && typeIndex !== -1 && descriptionIndex !== -1) {
-    const commit = transformInline(cells[commitIndex] ?? '', references);
-    const type = transformInline(cells[typeIndex] ?? '', references);
-    const description = transformInline(cells[descriptionIndex] ?? '', references);
+const findTableColumns = (headers: string[]): TableColumns => {
+  return {
+    commit: headers.findIndex((header) => header.toLowerCase() === 'commit'),
+    type: headers.findIndex((header) => header.toLowerCase() === 'type'),
+    description: headers.findIndex((header) => header.toLowerCase() === 'description'),
+  };
+};
+
+const convertTableRow = (
+  cells: string[],
+  columns: TableColumns,
+  references: Map<string, string>,
+): string => {
+  if (columns.commit !== -1 && columns.type !== -1 && columns.description !== -1) {
+    const commit = transformInline(cells[columns.commit] ?? '', references);
+    const type = transformInline(cells[columns.type] ?? '', references);
+    const description = transformInline(cells[columns.description] ?? '', references);
 
     return `• \`${type}\` ${description} (${commit})`;
   }
@@ -143,6 +158,8 @@ const appendTableRows = (
   references: Map<string, string>,
   output: string[],
 ): number => {
+  const columns = findTableColumns(headers);
+
   while (index < lines.length) {
     const row = parseTableRow(lines[index]);
 
@@ -150,7 +167,7 @@ const appendTableRows = (
       break;
     }
 
-    output.push(convertTableRow(headers, row, references));
+    output.push(convertTableRow(row, columns, references));
     index += 1;
   }
 
@@ -163,6 +180,10 @@ export const toSlackMarkdown = (block: string): string => {
   const output: string[] = [];
   const paragraph: string[] = [];
   const listItem: string[] = [];
+  const flush = (): void => {
+    appendJoinedLines(paragraph, output, references);
+    appendJoinedLines(listItem, output, references, '• ');
+  };
 
   for (let index = 0; index < lines.length;) {
     const line = lines[index];
@@ -170,8 +191,7 @@ export const toSlackMarkdown = (block: string): string => {
     const nextCells = lines[index + 1] === undefined ? undefined : parseTableRow(lines[index + 1]);
 
     if (cells !== undefined && nextCells !== undefined && isSeparatorRow(nextCells)) {
-      appendJoinedLines(paragraph, output, references);
-      appendJoinedLines(listItem, output, references, '• ');
+      flush();
       index = appendTableRows(lines, index + 2, cells, references, output);
 
       continue;
@@ -179,9 +199,8 @@ export const toSlackMarkdown = (block: string): string => {
 
     index += 1;
 
-    if (line.trim() === '' || isChangelogMetadata(line) || /^\[[^\]]+\]:\s*\S+\s*$/.test(line.trim())) {
-      appendJoinedLines(paragraph, output, references);
-      appendJoinedLines(listItem, output, references, '• ');
+    if (line.trim() === '' || isChangelogMetadata(line) || REFERENCE_DEFINITION_RE.test(line.trim())) {
+      flush();
       output.push('');
 
       continue;
@@ -190,8 +209,7 @@ export const toSlackMarkdown = (block: string): string => {
     const scope = /^### (.+)$/.exec(line);
 
     if (scope !== null) {
-      appendJoinedLines(paragraph, output, references);
-      appendJoinedLines(listItem, output, references, '• ');
+      flush();
       output.push(`*${transformInline(scope[1], references)}*`);
 
       continue;
@@ -200,8 +218,7 @@ export const toSlackMarkdown = (block: string): string => {
     const listStart = /^[-*] (.*)$/.exec(line);
 
     if (listStart !== null) {
-      appendJoinedLines(paragraph, output, references);
-      appendJoinedLines(listItem, output, references, '• ');
+      flush();
       listItem.push(listStart[1]);
 
       continue;
@@ -217,8 +234,7 @@ export const toSlackMarkdown = (block: string): string => {
     paragraph.push(line.trim());
   }
 
-  appendJoinedLines(paragraph, output, references);
-  appendJoinedLines(listItem, output, references, '• ');
+  flush();
 
   return output
     .join('\n')
@@ -226,32 +242,34 @@ export const toSlackMarkdown = (block: string): string => {
     .trim();
 };
 
+const formatPackageVersion = (pkg: PackageInfo): string => {
+  return `${pkg.name}@${pkg.version}`;
+};
+
 export const buildPublishedMessage = (pkg: PackageInfo, block?: string): string => {
   const converted = block === undefined ? '' : toSlackMarkdown(block);
-  const title = `📦 *${pkg.name}@${pkg.version}* published`;
+  const title = `📦 *${formatPackageVersion(pkg)}* published`;
 
   return converted === '' ? title : `${title}\n\n${converted}`;
 };
 
 const formatPackageList = (packages: PackageInfo[]): string => {
-  return packages.map((pkg) => `${pkg.name}@${pkg.version}`).join(', ');
+  return packages.map(formatPackageVersion).join(', ');
 };
 
-export const buildFailureMessage = (
-  failed: PackageInfo,
-  errorMessage: string,
-  published: PackageInfo[],
-  notAttempted: PackageInfo[],
-): string => {
-  const firstErrorLine = errorMessage.split(/\r?\n/, 1)[0].replace(/`/g, '\'');
-  const lines = [`❌ *${failed.name}@${failed.version}* failed to publish`, `\`${firstErrorLine}\``];
+export const buildFailureMessage = (error: ReleasePublishError): string => {
+  const firstErrorLine = error.message.split(/\r?\n/, 1)[0].replace(/`/g, '\'');
+  const lines = [
+    `❌ *${formatPackageVersion(error.failed)}* failed to publish`,
+    `\`${firstErrorLine}\``,
+  ];
 
-  if (published.length > 0) {
-    lines.push(`Published: ${formatPackageList(published)}`);
+  if (error.published.length > 0) {
+    lines.push(`Published: ${formatPackageList(error.published)}`);
   }
 
-  if (notAttempted.length > 0) {
-    lines.push(`Not attempted: ${formatPackageList(notAttempted)}`);
+  if (error.notAttempted.length > 0) {
+    lines.push(`Not attempted: ${formatPackageList(error.notAttempted)}`);
   }
 
   return lines.join('\n');

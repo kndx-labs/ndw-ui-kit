@@ -48,6 +48,14 @@ const escapeText = (text: string): string => {
     .replace(/>/g, '&gt;');
 };
 
+const transformBold = (text: string): string => {
+  return text.replace(/\*\*(.+?)\*\*/g, '*$1*');
+};
+
+const slackLinkToken = (index: number): string => {
+  return `\u0000SLACK_LINK_${index}\u0000`;
+};
+
 const transformInline = (text: string, references: Map<string, string>): string => {
   return text
     .split(/(`[^`]*`)/g)
@@ -58,9 +66,9 @@ const transformInline = (text: string, references: Map<string, string>): string 
 
       const links: string[] = [];
       const linkToken = (url: string, label: string): string => {
-        const token = `\u0000SLACK_LINK_${links.length}\u0000`;
+        const token = slackLinkToken(links.length);
 
-        const escapedLabel = escapeText(label).replace(/\*\*(.+?)\*\*/g, '*$1*');
+        const escapedLabel = transformBold(escapeText(label));
 
         links.push(`<${url}|${escapedLabel}>`);
 
@@ -76,10 +84,10 @@ const transformInline = (text: string, references: Map<string, string>): string 
         return url === undefined ? match : linkToken(url, label);
       });
       transformed = escapeText(transformed);
-      transformed = transformed.replace(/\*\*(.+?)\*\*/g, '*$1*');
+      transformed = transformBold(transformed);
 
       for (const [index, link] of links.entries()) {
-        transformed = transformed.replace(`\u0000SLACK_LINK_${index}\u0000`, link);
+        transformed = transformed.replace(slackLinkToken(index), link);
       }
 
       return transformed;
@@ -137,7 +145,7 @@ const convertTableRow = (
   return `• ${cells.map((cell) => transformInline(cell, references)).join(' — ')}`;
 };
 
-const appendJoinedLines = (
+const drainJoinedLines = (
   lines: string[],
   output: string[],
   references: Map<string, string>,
@@ -181,8 +189,8 @@ export const toSlackMarkdown = (block: string): string => {
   const paragraph: string[] = [];
   const listItem: string[] = [];
   const flush = (): void => {
-    appendJoinedLines(paragraph, output, references);
-    appendJoinedLines(listItem, output, references, '• ');
+    drainJoinedLines(paragraph, output, references);
+    drainJoinedLines(listItem, output, references, '• ');
   };
 
   for (let index = 0; index < lines.length;) {
@@ -230,7 +238,7 @@ export const toSlackMarkdown = (block: string): string => {
       continue;
     }
 
-    appendJoinedLines(listItem, output, references, '• ');
+    drainJoinedLines(listItem, output, references, '• ');
     paragraph.push(line.trim());
   }
 
@@ -242,7 +250,7 @@ export const toSlackMarkdown = (block: string): string => {
     .trim();
 };
 
-const formatPackageVersion = (pkg: PackageInfo): string => {
+export const formatPackageVersion = (pkg: PackageInfo): string => {
   return `${pkg.name}@${pkg.version}`;
 };
 

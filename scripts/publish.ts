@@ -19,7 +19,12 @@ import {
   SRC_CORE_PACKAGE_JSON,
 } from './conf';
 import {type PackageInfo, type ReleaseCommands, ReleasePublishError, runRelease} from './utils/release-pipeline';
-import {buildFailureMessage, buildPublishedMessage, extractChangelogBlock} from './utils/release-notes';
+import {
+  buildFailureMessage,
+  buildPublishedMessage,
+  extractChangelogBlock,
+  formatPackageVersion,
+} from './utils/release-notes';
 import {postWebhookText} from './utils/post-to-webhook';
 
 const DIST_CORE_PACKAGE_JSON = resolve(DIST_DIR, 'package.json');
@@ -241,7 +246,7 @@ const readReleaseChangelogs = (packages: PackageInfo[]): Map<PackageKey, string 
 
     if (block === undefined) {
       process.stderr.write(
-        `Warning: no CHANGELOG.md block for ${pkg.name}@${pkg.version}; the Slack message will have no changelog.\n`,
+        `Warning: no CHANGELOG.md block for ${formatPackageVersion(pkg)}; the Slack message will have no changelog.\n`,
       );
     }
   }

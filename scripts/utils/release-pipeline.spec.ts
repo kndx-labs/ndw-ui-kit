@@ -249,6 +249,31 @@ describe('release pipeline failure handling', () => {
       calls.indexOf('npmPublish charts false'),
     );
   });
+
+  it('reports charts as not attempted when core publish fails', () => {
+    const {calls, commands} = createCommands({failPublish: 'core'});
+
+    let caught: unknown;
+
+    try {
+      runRelease(['core', 'charts'], packages, '^0.3.1', false, commands);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(ReleasePublishError);
+
+    if (!(caught instanceof ReleasePublishError)) {
+      return;
+    }
+
+    expect(caught.published).toEqual([]);
+    expect(caught.failed).toEqual(corePackage);
+    expect(caught.notAttempted).toEqual([chartsPackage]);
+    expect(calls.filter((call) => {
+      return call.startsWith('npmPublish ');
+    })).toEqual(['npmPublish core false']);
+  });
 });
 
 describe('release pipeline output', () => {

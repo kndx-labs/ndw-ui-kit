@@ -20,6 +20,9 @@ interface ModuleRecord {
   reexports: string[];
 }
 
+/**
+ * Thrown for anything outside the supported subset. Callers fall back or drop the snippet.
+ */
 export class Unresolvable extends Error {
   constructor(reason: string) {
     super(reason);
@@ -34,6 +37,10 @@ const SHORT_CIRCUIT = Symbol('short-circuit');
 const CALLABLES = new WeakSet<object>();
 const PARSER_PLUGINS: parser.ParserPlugin[] = ['typescript', 'decorators-legacy'];
 
+/**
+ * Marks a function as callable by the evaluator. Only functions wrapped by it (the evaluator's closures, whitelisted
+ * methods, the globals, `BUILTIN_PACKAGES`) can be invoked.
+ */
 export const callable = <F extends Callable>(fn: F): F => {
   CALLABLES.add(fn);
 
@@ -254,6 +261,9 @@ export class Scope {
   }
 }
 
+/**
+ * Evaluates story modules without running them, for a small subset of TypeScript. See `README.md` next to this file.
+ */
 export class StaticEvaluator {
   public readonly files = new Set<string>();
 

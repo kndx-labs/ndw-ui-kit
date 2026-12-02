@@ -325,10 +325,10 @@ const main = async (): Promise<void> => {
   const peerRange = assertPeerCompatibility(packages, selectedPackages);
   const changelogBlocks = readReleaseChangelogs(selectedPackages);
 
-  const webhookUrl = process.env.RELEASE_WEBHOOK_URL;
+  const webhookUrl = process.env.RELEASE_SLACK_WEBHOOK_URL;
 
   if (!argv['dry-run'] && !webhookUrl) {
-    process.stderr.write('Warning: RELEASE_WEBHOOK_URL is unset; Slack will not be notified.\n');
+    process.stderr.write('Warning: RELEASE_SLACK_WEBHOOK_URL is unset; Slack will not be notified.\n');
   }
 
   try {

@@ -98,185 +98,42 @@ yarn storybook
 yarn build-storybook
 ```
 
-`yarn storybook` serves at <http://localhost:6006>; `yarn build-storybook` writes a static build to `dist/storybook`.
-Both generate the icon and pictogram sprites first. Compodoc reads the library once at start: after changing a
-component's inputs, restart Storybook. After `prepare-icons`, check `git status`: a change to
-`src/lib/icon-names.base.ts` means a lib file changed the core icon set (stories are not scanned).
+`yarn storybook` serves at <http://localhost:6006>, `yarn build-storybook` writes `dist/storybook`. Compodoc reads the
+library once at start: after changing a component's inputs, restart Storybook. The dev server also runs an MCP server
+for AI agents; how to connect one: the `Guides/AI Agents` page.
 
 ### Where things go
 
 | What | Where |
 |---|---|
 | Stories of a component | `<component-file-name>.stories.ts` next to the component in `src/lib`, e.g. `ndwu-button.stories.ts` |
-| Pages that don't belong to one component (`Introduction`, `Foundations`, `Examples`) | `src/storybook/` |
+| Pages that don't belong to one component (`Introduction`, `Guides`) | `src/storybook/` |
 | Storybook config, providers, decorators, shared helpers | `.storybook/`, described in [.storybook/README.md](.storybook/README.md) |
 
 Stories get no `.scss` files: `ng-package.json` copies `*.scss` from `src/lib` into the package.
 
-### Titles
-
-| Entry point / folder | Title | Examples |
-|---|---|---|
-| `core` components | `Core/<Name>` | `Core/Badge`, `Core/Popover` |
-| `core` families | `Core/<Group>/<Name>` | `Core/Button/Button`, `Core/Modal/Dialog`, `Core/Dropdown/Autocomplete` |
-| `core` families documented on one page | `Core/<Group>` | `Core/Radio` (radio group with its radio buttons) |
-| `core/components/field-frame` | `Core/Form Field Frame` | |
-| `form-field` | `Form Field/<Name>` | `Form Field/Input Field` |
-| `popover` | `Popover API/<Name>` | |
-| `table` | `Table/<Name>` | `Table/Paginator` |
-| `widgets` | `Widgets/<Name>` | `Widgets/Schedule Editor` |
-| `aria`, `schedule-actions`, `l10n` | `Aria/<Name>`, `Schedule Actions/<Name>`, `L10n/<Name>` | |
-| `src/storybook/` | `Introduction` (home page), `Foundations/<Page>`, `Examples/<Name>` | |
-| `src/storybook/`, stories only embedded in MDX | `Hidden/<Name>` with tag `!dev` | `Hidden/Introduction` |
+Titles follow the entry point: `Core/<Name>`, `Core/<Group>/<Name>` for families (`Core/Button/Button`),
+`Form Field/<Name>`, `Widgets/<Name>`; pages in `src/storybook/` use `Introduction` and `Guides/<Page>`. Full table:
+[Story titles](.storybook/README.md#story-titles).
 
 ### Writing stories
 
-- Exports are PascalCase. `Default` has a control for every input. Each other story shows one aspect of the
-  component, such as the values of one input, its states or its content forms, with
-  `parameters: {controls: {disable: true}}`.
+- Exports are PascalCase. `Default` has a control for every input; each other story shows one aspect of the
+  component with `parameters: {controls: {disable: true}}`.
 - `component:` is the real component. Use `render` with `argsToTemplate` when the story binds the `size` host
-  directive, a native DOM event or projected content: Storybook's generated template binds only the component's own
-  inputs and outputs.
-- Import the kit through entry-point aliases (`@ndw-ui-kit/core`, `@ndw-ui-kit/core/form-field`, ...), shared helpers
-  through `@sb/*`. A new entry-point alias goes into `tsconfig.json`, `tsconfig.playground.json` and
-  `.storybook/tsconfig.json`.
-- Type args as `Meta<Component & Extra>` / `StoryObj<Component & Extra>`. Storybook maps inputs, outputs and the
-  `<name>Change` event of each `model()`. Story-only args and native events (`content`, `click`) go into `Extra`; add
-  `SizeArg` from `@sb/helpers/story-args`, `sizeArgType(<sizes the component supports>)` and the same list in
-  `parameters.sizes` for components with the `NdwuSizeDirective` host directive (`inputs: ['ndwuSize: size']`), not for
-  components with their own `size` input. A Size toolbar value outside `parameters.sizes` leaves the component at its
-  default size and shows a "not supported" note.
-- Compodoc names aliased inputs by their alias (`aria-label` for `ariaLabel`, `id` for `idInput`). Key their args by
-  the alias in `Extra`: `AriaArgs` from `@sb/helpers/story-args` when the component aliases `aria-label`,
-  `aria-labelledby` and `aria-describedby`, `Pick<AriaArgs, ...>` for a subset. Inputs without an alias keep their
-  property name (`ariaLabel`). In fixed stories write the alias as a plain attribute. Once a key is not an identifier
-  (`aria-*`), quote every key of `argTypes` / `args` (`quote-props`).
-- Shared argTypes live in `@sb/helpers/arg-types`: `sizeArgType`, `iconArgType`, `textArgType`, `booleanArgType`,
-  `outputArgType`, `eventArgType`; the form-only `submitArgType` lives in `@sb/helpers/story-form`.
-- CSS tokens: list the component's public tokens as `CssTokenGroup`s (`@sb/addons/css-tokens/shared`) of Sass map
-  keys without `--ndwu-` (`{title: 'primary', keys: ['button-primary-bg', ...], if: {arg: 'variant', eq: 'primary'}}`)
-  and set `cssTokens: groups` in `meta.parameters`. The "CSS tokens" tab shows them on stories with Controls only.
-  Copy the keys from `<component>.tokens.scss`, leave out keys marked `// TODO: remove legacy alias at next minor bump`,
-  and add by hand variables the component reads that no map defines.
-- A story that needs the router spreads `withRouter` from `@sb/helpers/story-router` in its `decorators` array:
-  `decorators: [...withRouter]`. It adds story-level `provideRouter` and `provideLocationMocks`; `sb-router-url` shows
-  the current URL.
-- Descriptions go into `argTypes.<name>.description` in the story file, a one-sentence component intro into
-  `parameters.docs.description.component`. Compodoc adds types and defaults of inputs. A story's explanation goes into
-  `parameters.docs.description.story`, not into rendered text such as `secondaryText`, which "Show code" copies.
-- Set every control's starting value in `meta.args` (e.g. `variant`, booleans `false`, `icon: null`), so the Controls
-  panel shows the current value instead of "Choose option...".
-- An arg reaches the template only if its argType has a `control` or an `action`; `control: false` removes it.
-- "Show code" is what app developers copy, so it must be plain markup:
-  - stories with controls set `parameters.docs.source.transform: argsSourceTransform` (`@sb/helpers/args-to-source`),
-    which turns `argsToTemplate` bindings into literal attributes;
-  - fixed stories build a literal template from typed data in TS (`VARIANTS.map(...)`), without `@for` over props,
-    props for constants or inline styles;
-  - layout goes into a story decorator, which "Show code" leaves out: `withRowLayout` for one row, `withStackLayout`
-    for rows given as `<div>` groups (`@sb/helpers/story-layout`, `group` from `@sb/helpers/story-template`).
-    `withResizableLayout` puts the story into a 320 px high box the reader can resize, for a component whose size
-    depends on its parent (`Widgets/Schedule Editor` with `sizing="fill"`, which needs the box's height).
-    `withValueOutput(expression)` shows a JSON value under the story, outside Show code.
-- Literal ids in fixed stories follow `<component>-<story-kebab>-<part>` (`toggle-external-label-input`): all stories
-  render on one docs page, so an id must be unique there. `Default` uses generated ids.
-- Native DOM events: `eventArgType('<event>', '<description>')`. Outputs and `model()` change events:
-  `outputArgType('<name>', '<description>')`. Compodoc's output docs are filtered out, so outputs are listed by hand.
-- Controlled inputs, whose new value the component reports through an output or a `model()` (`checked` /
-  `checkedChange`, `value` / `valueChange`, `selectedTabId` / `tabChange`): `Default` gets
-  `decorators: [withControlledArgs('<name>Change', (value) => ({...}))]` (`@sb/helpers/story-controlled`), so a user
-  change updates the arg and the Controls panel. On the docs page the decorator does nothing: Storybook's Angular docs
-  renderer remounts the story on every args update, and the focused control would lose focus. Hooks such as `useArgs`
-  go in decorators, never in `render` (see [.storybook/README.md](.storybook/README.md)). `toArgs` returns only keys
-  that are in `meta.args` and never `undefined`: either one changes the template and remounts the story. Fixed stories
-  stay uncontrolled literals. A component controlled only through its output (`Widgets/Schedule Editor`) also keeps
-  the value in a `signal` in `render`, in `Default` and in the fixed stories that take input, so a drag stays on the
-  docs page (in `Default` until a control changes); a source transform puts the literal value back into "Show code".
-- Components the template uses besides `component:` (radio buttons in a group, a submit button) go into
-  `moduleMetadata({imports: [...]})`; `subcomponents` only adds their ArgTypes tab. Their inputs get no controls, so
-  fixed stories show them.
-- Native form stories: `decorators: [...withNativeForm]`, `argTypes: {submit: submitArgType}`,
-  `props: submitProps(args)` and `template: nativeFormTemplate([...fields])` (`@sb/helpers/story-form`), which wraps the
-  fields in `<form (submit)="submit($event)">` and adds the submit button. The handler keeps the page from navigating and
-  logs the form entries to Actions; native `required` validation still runs.
-- `*-field` CVA wrappers are always bound to a `FormControl`: `decorators: [withFormControl]` (imports
-  `ReactiveFormsModule`), the control from `getStoryFormControl(key, {value, validators})` in `props`, and
-  `[formControl]="control"` in the template (`@sb/helpers/story-form-control`). In the meta `render` the key is
-  the story id from the render context (`render: (args, {id}) => ...`); fixed stories take no render parameters and
-  use a literal key, `'<component>-<story-kebab>'` or `'<component>-<story-kebab>-<part>'` for several fields (the
-  same names as literal ids above), e.g. `'input-field-states-error'`. The helper creates the control once per key,
-  so a typed value survives arg changes (reload the page after changing a control's initial value or validators: the
-  control survives HMR too). Don't name the prop `formControl`: `argsSourceTransform` would turn
-  `[formControl]="formControl"` into an attribute and drop it from "Show code". With several fields in one story,
-  name the props `<part>Control` (`errorControl`, `xlControl`). Exceptions are stories that show another binding on
-  purpose, such as `ngModel` (`Form Field/Input Field`).
-- Put `withFormControl` on the meta only when every story of the file binds a form control. `ReactiveFormsModule` adds
-  `novalidate` to every `<form>`, which turns off native validation in a `withNativeForm` story.
-- In `Default` of a `*-field`, the story args `disabled` and `touched` (`formControlArgTypes`,
-  `DEFAULT_FORM_CONTROL_ARGS`) go to `setStoryFormControlState(control, {disabled, touched})`, which calls
-  `disable()` / `enable()` and `markAsTouched()` / `markAsUntouched()` + `markAsPristine()` when they change. Keep
-  them out of the template: `argsToTemplate(args, {exclude: FORM_CONTROL_ARGS})`.
-- Validators get an English `errorLabel` (`NdwuValidators.required('Enter your email')`): Storybook has no
-  translations, so a default label shows its key.
-- A `*-field` over a core component (`ndwu-textarea-field` over `ndwu-textarea`) gets a short file: meta
-  `parameters.controls.include` and `parameters.docs.controls.include` (one shared const; the docs Controls table
-  reads only the second) limited to the inputs the wrapper adds (`label`, `hint`, `ndwuRequired`) and `disabled` /
-  `touched`, so `Default` shows only those controls, plus fixed stories for an error after touched and disabled
-  through the control. Its description links to the core page. A `*-field` without a core component
-  (`ndwu-input-field`, `ndwu-password-input-field`) gets full stories.
-- A `*-field` over a widget that adds no inputs (`ndwu-schedule-editor-field` over `ndwu-schedule-editor`) gets a
-  short file with the widget's inputs as controls; when the control's disabled and error states have no visible
-  effect, it leaves out `disabled` / `touched` and the error and disabled stories.
-- A story that shows wiring between components (`Core/Checkbox` `Indeterminate`) may keep state in `props` as signals.
-  Their names must not match any arg, so `argsSourceTransform` leaves them alone.
-- Leave `size` unset so the toolbar applies. Don't pin a theme (no `globals.theme`; `parameters.themes.themeOverride`
-  is not supported).
-- Dialogs and drawers open from a button: `modalOpener` from `@sb/helpers/story-modal` (see
-  [.storybook/README.md](.storybook/README.md)). Pass its `injector` into the config: modals are created from the
-  root injector, so the Size toolbar reaches them only through it.
-- A component that is ready for review gets the `ready` tag: `tags: ['autodocs', 'ready']`. The sidebar tag filter
-  can include or exclude it.
-- A new component docs page gets a card in `src/storybook/introduction/introduction.cards.ts`: group (first title
-  segment), name, docs id (`<title in kebab case>--docs`, e.g. `core-button-button--docs`), a short plain-text summary
-  for the card (no markdown) and `ready` matching the tag.
-- Storybook-only components and directives use the `sb-` prefix.
-- Overlay content is not in the DOM until it opens, and it renders in the CDK overlay container on `body`, outside the
-  story root. Add one story whose `play` opens it with `userEvent`, waits with `screen.findByRole(...)` (`screen`, not
-  `canvas`: the overlay is outside the canvas) and checks it with `expect(...).toBeVisible()`, all three from
-  `storybook/test`. The a11y addon runs axe on `body` after `play`, so the open content is checked. Tag the story
-  `!autodocs`: an open overlay would cover other stories on the docs page.
-- Widgets follow the same rules; they import from `@ndw-ui-kit/core/widgets` and use the title `Widgets/<Name>`
-  (`Widgets/Schedule Editor`).
-- Families without a pattern yet (overlays, table): the first PR of the family adds its pattern to this section.
+  directive, a native DOM event or projected content.
+- Import the kit through entry-point aliases (`@ndw-ui-kit/core`, ...), shared helpers through `@sb/*`.
+- Set every control's starting value in `meta.args`, so the Controls panel shows the current value.
+- "Show code" is what app developers copy, so it must be plain markup: `argsSourceTransform` for stories with
+  controls, literal templates for fixed stories, layout in decorators.
+- Leave `size` unset and don't pin a theme (no `globals.theme`), so the toolbars apply.
+- A component ready for review gets `tags: ['autodocs', 'ready']`; a new docs page gets a card in
+  `src/storybook/introduction/introduction.cards.ts`.
+- The Accessibility panel runs axe on every story. To turn off a rule for one story, set
+  `parameters.a11y.config.rules: [{id: '<rule-id>', enabled: false}]` and give the reason in the PR description.
 
-### Toolbar
-
-- **Theme** (light, dark) sets `ndwu-theme-*` on `body`; the canvas and docs story blocks follow it. An overlay that is
-  already open keeps its theme until it opens again.
-- **Size** (component default, S, L, XL, XXL) provides `NDWU_SIZE_TOKEN` around the story, like
-  `ndwu-form-container`. Component default provides nothing; an explicit `size` arg wins. Modal dialogs and drawers
-  get it only through `config.injector` (see above).
-- **Viewport** (Storybook's own) resizes the canvas. Components that switch layout at `Breakpoints.Handset`
-  (`Widgets/Schedule Editor` with `forceLayout` unset) follow it. A story opens in a viewport with
-  `globals: {viewport: {value: '<key>', isRotated: false}}`. It does not apply on the docs page.
-
-### CSS tokens
-
-The "CSS tokens" tab next to Controls lists a story's tokens, one titled group per `CssTokenGroup`; groups for other
-variants are hidden, and their overrides pause until that variant is selected again. Each row shows the token's value
-from the theme map (Default, e.g. `var(--ndwu-color-brand-50)`), a swatch of the colour it resolves to in the current
-theme (Current), a colour picker with a text field (Value) and a reset button. Pick a colour or type any CSS value; it
-overrides the token in both themes, overlays and modals included. Clearing the field or the row's reset button removes
-the override; "Reset all" removes all of the story's overrides. Overrides belong to the story and the browser session:
-another story starts clean, coming back restores them, a reload clears them; they are not kept in the URL. An invalid
-value is applied as is, and properties that use the token fall back to `unset`; Current shows what the browser got.
-The picker does not understand `var(...)`: its own swatch stays transparent and its format toggle turns the value into
-black, so type `var(...)` values and read the colour from Current. It also drops the first `#` of a value that holds
-other text (`var(--x, #fff)`, `color-mix(...)`), so write colours inside such values as `rgb()`.
-
-### Accessibility
-
-The Accessibility panel runs axe on every story. To turn off a rule for one story, set
-`parameters.a11y.config.rules: [{id: '<rule-id>', enabled: false}]` and give the reason in the PR description.
+Everything else (args, descriptions, CSS tokens, controlled inputs, forms, overlays, dialogs): [Story
+recipes](.storybook/README.md#story-recipes).
 
 ## Run the tests
 

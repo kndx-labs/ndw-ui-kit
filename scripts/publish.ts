@@ -25,7 +25,7 @@ import {
   extractChangelogBlock,
   formatPackageVersion,
 } from './utils/release-notes';
-import {postWebhookText} from './utils/post-to-webhook';
+import {postWebhookText} from './utils/webhook';
 
 const DIST_CORE_PACKAGE_JSON = resolve(DIST_DIR, 'package.json');
 const DIST_CHARTS_PACKAGE_JSON = resolve(DIST_CHARTS_DIR, 'package.json');

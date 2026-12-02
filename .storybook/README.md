@@ -250,9 +250,9 @@ Dialogs and drawers open from a button: `modalOpener` from `@sb/helpers/story-mo
 [Helpers](#helpers)). Pass its `injector` into the config: modals are created from the root injector, so the Size
 toolbar reaches them only through it.
 
-### New families
+### New component families
 
-A family without a pattern yet (table): the first PR of the family adds its pattern to this section.
+A component family without a pattern yet (table): the first PR of the family adds its pattern to this section.
 
 ### Controlled inputs
 

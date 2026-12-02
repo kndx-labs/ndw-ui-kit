@@ -8,7 +8,7 @@ const BRAND = {
 
 const STORYBOOK_THEMES: Record<'light' | 'dark', ThemeVars> = {
   light: create({base: 'light', ...BRAND, brandImage: 'sb-assets/logo.svg'}),
-  dark: create({base: 'dark', ...BRAND, brandImage: 'sb-assets/logo-dark.svg'}),
+  dark: create({base: 'dark', ...BRAND, appPreviewBg: '#1e2533', brandImage: 'sb-assets/logo-dark.svg'}),
 };
 
 export const urlGlobals = (search: string): Globals => {

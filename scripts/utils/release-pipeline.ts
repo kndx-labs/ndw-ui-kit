@@ -22,6 +22,32 @@ export interface ReleaseCommands {
   log(line: string): void;
 }
 
+export interface ReleaseOutcome {
+  published: PackageInfo[];
+}
+
+export class ReleasePublishError extends Error {
+  public readonly published: PackageInfo[];
+  public readonly failed: PackageInfo;
+  public readonly notAttempted: PackageInfo[];
+
+  constructor(
+    originalError: unknown,
+    published: PackageInfo[],
+    failed: PackageInfo,
+    notAttempted: PackageInfo[],
+  ) {
+    const message = originalError instanceof Error ? originalError.message : String(originalError);
+
+    super(message, {cause: originalError});
+
+    this.name = 'ReleasePublishError';
+    this.published = published;
+    this.failed = failed;
+    this.notAttempted = notAttempted;
+  }
+}
+
 export const peerFloor = (range: string): string => {
   const minimum = semver.minVersion(range);
 
@@ -37,11 +63,26 @@ const publishSelected = (
   packages: Record<PackageKey, PackageInfo>,
   dryRun: boolean,
   commands: ReleaseCommands,
-): void => {
-  for (const key of selected) {
+): ReleaseOutcome => {
+  const published: PackageInfo[] = [];
+
+  for (const [index, key] of selected.entries()) {
     const pkg = packages[key];
 
-    commands.npmPublish(pkg, dryRun);
+    try {
+      commands.npmPublish(pkg, dryRun);
+    } catch (error) {
+      throw new ReleasePublishError(
+        error,
+        published,
+        pkg,
+        selected.slice(index + 1).map((remainingKey) => {
+          return packages[remainingKey];
+        }),
+      );
+    }
+
+    published.push(pkg);
 
     if (dryRun) {
       commands.log(`Dry run passed: ${pkg.name}@${pkg.version}`);
@@ -50,6 +91,8 @@ const publishSelected = (
       commands.log(`Tag: git tag ${pkg.tag} && git push origin ${pkg.tag}`);
     }
   }
+
+  return {published};
 };
 
 export const runRelease = (
@@ -58,7 +101,7 @@ export const runRelease = (
   peerRange: string,
   dryRun: boolean,
   commands: ReleaseCommands,
-): void => {
+): ReleaseOutcome => {
   if (selected.length === 0) {
     throw new Error('select one or more packages: core, charts.');
   }
@@ -116,7 +159,7 @@ export const runRelease = (
       commands.assertDistMatchesSource(packages[key]);
     }
 
-    publishSelected(selected, packages, dryRun, commands);
+    return publishSelected(selected, packages, dryRun, commands);
   } finally {
     commands.removeDir(tempDir);
   }

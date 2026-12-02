@@ -270,9 +270,11 @@ describe('release pipeline failure handling', () => {
     expect(caught.published).toEqual([]);
     expect(caught.failed).toEqual(corePackage);
     expect(caught.notAttempted).toEqual([chartsPackage]);
-    expect(calls.filter((call) => {
-      return call.startsWith('npmPublish ');
-    })).toEqual(['npmPublish core false']);
+    expect(
+      calls.filter((call) => {
+        return call.startsWith('npmPublish ');
+      }),
+    ).toEqual(['npmPublish core false']);
   });
 });
 

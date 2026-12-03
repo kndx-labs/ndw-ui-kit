@@ -155,13 +155,13 @@ export const CustomColors: Story = {
   decorators: [withStackLayout],
   render: () => ({
     template: lines(
-      CUSTOM_COLORS.map(({firstColor, secondColor}) =>
-        group(
-          SAMPLE_PICTOGRAMS.map((name) =>
-            `<ndwu-pictogram name="${name}" firstColor="${firstColor}" secondColor="${secondColor}" />`
-          ),
-        )
-      ),
+      CUSTOM_COLORS.map(({firstColor, secondColor}) => {
+        return group(
+          SAMPLE_PICTOGRAMS.map((name) => {
+            return `<ndwu-pictogram name="${name}" firstColor="${firstColor}" secondColor="${secondColor}" />`;
+          }),
+        );
+      }),
     ),
   }),
 };

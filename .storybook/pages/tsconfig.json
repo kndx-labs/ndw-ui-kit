@@ -8,5 +8,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["./mcp.ts"]
+  "include": ["./**/*.ts"]
 }

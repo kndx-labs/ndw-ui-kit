@@ -114,9 +114,9 @@ export const Variants: Story = {
   decorators: [withRowLayout],
   render: () => ({
     template: lines(
-      VARIANTS.map((variant) =>
-        `<ndwu-pictogram name="${NDWU_PICTOGRAM_NAME.PICTOGRAM_CONNECTION1_L}" variant="${variant}" />`
-      ),
+      VARIANTS.map((variant) => {
+        return `<ndwu-pictogram name="${NDWU_PICTOGRAM_NAME.PICTOGRAM_CONNECTION1_L}" variant="${variant}" />`;
+      }),
     ),
   }),
 };

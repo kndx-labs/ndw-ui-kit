@@ -325,7 +325,8 @@ advanced mode. The Storybook Pages project needs the `nodejs_compat` compatibili
 in Production and Preview because the worker imports `node:async_hooks`.
 
 The Yarn patch removes a CJS compatibility banner because `import.meta.url` is undefined in
-workerd.
+workerd. Bump `@storybook/mcp` together with `storybook`, then re-check the patch against the
+package entry point.
 
 For a local check, run:
 

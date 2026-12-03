@@ -24,5 +24,8 @@
     "../src/lib/**/*.stories.ts",
     "../src/charts/**/*.stories.ts",
     "../src/storybook/**/*.ts"
+  ],
+  "exclude": [
+    "./addons/angular-manifest/**"
   ]
 }

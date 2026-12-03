@@ -4,7 +4,7 @@ import chalk from 'chalk';
 import yargs from 'yargs';
 import {hideBin} from 'yargs/helpers';
 import {ICONS_SRC_DIR} from '../../conf';
-import {postToWebhook} from '../post-to-webhook';
+import {postWebhookText} from '../webhook';
 import {type SvgSkipKind, isSvgFile, replaceXlinkHref, validateSvgFile} from './svg';
 
 export type SvgTransformResult = {ok: true; content: string} | {ok: false; reason: string};
@@ -41,6 +41,27 @@ export const isPictogramFile = (file: string): boolean => {
 };
 
 const NOTIFY_WEBHOOK_URL = process.env.NOTIFY_WEBHOOK_URL;
+
+/**
+ * Post the list of skipped SVG files to the `NOTIFY_WEBHOOK_URL` webhook (plain text payload).
+ */
+const notifySkippedFiles = async (
+  webhookUrl: string | undefined,
+  title: string,
+  skipped: Array<{name: string; reason: string}>,
+): Promise<void> => {
+  if (!webhookUrl || skipped.length === 0) {
+    return;
+  }
+
+  const text = [
+    `⚠️ *${title}*`,
+    `*${skipped.length}* file(s) skipped:`,
+    ...skipped.map(({name, reason}) => `• \`${name}\` — ${reason}`),
+  ].join('\n');
+
+  await postWebhookText(webhookUrl, text);
+};
 
 const parseNotifyFlag = (): boolean => {
   const {notify: cliNotify} = yargs(hideBin(process.argv))
@@ -162,7 +183,7 @@ export const runSvgPreprocess = async (options: SvgPreprocessOptions): Promise<v
   if (notify) {
     const skipped = [...result.skipped.invalid, ...result.skipped.unsupported];
 
-    await postToWebhook(NOTIFY_WEBHOOK_URL, options.webhookTitle, skipped);
+    await notifySkippedFiles(NOTIFY_WEBHOOK_URL, options.webhookTitle, skipped);
   }
 
   if (result.skipped.invalid.length > 0) {

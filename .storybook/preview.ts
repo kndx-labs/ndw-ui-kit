@@ -10,8 +10,10 @@ import {
   withInteractionPanel,
   withTapAreas,
 } from './decorators/with-debug.decorator';
+import {withLiveSource} from './decorators/with-live-source.decorator';
 import docJson from './documentation.json';
 import {STORYBOOK_PROVIDERS} from './providers';
+import {ThemedDocsContainer} from './theming/themed-docs-container';
 
 setCompodocJson(docJson);
 
@@ -25,6 +27,7 @@ const preview: Preview = {
     withCssTokens,
     withTheme,
     withTapAreas,
+    withLiveSource,
   ],
   globalTypes: {
     ...sizeGlobalType,
@@ -38,7 +41,7 @@ const preview: Preview = {
   parameters: {
     options: {
       storySort: {
-        order: ['Introduction'],
+        order: ['Introduction', 'Guides'],
       },
     },
     controls: {
@@ -49,6 +52,8 @@ const preview: Preview = {
       },
     },
     docs: {
+      container: ThemedDocsContainer,
+      codePanel: true,
       source: {
         excludeDecorators: true,
       },

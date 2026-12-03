@@ -30,6 +30,8 @@ export const NDWU_PICTOGRAM_NAME = {
   PICTOGRAM_NOCONNECTION_XL: 'pictogram_noconnection_XL',
   PICTOGRAM_NODATA_L: 'pictogram_nodata_L',
   PICTOGRAM_NODATA_XL: 'pictogram_nodata_XL',
+  PICTOGRAM_ROUTER_ROUTER_L: 'pictogram_router_router_L',
+  PICTOGRAM_ROUTER_ROUTER_XL: 'pictogram_router_router_XL',
   PICTOGRAM_SUCCESS_L: 'pictogram_success_L',
   PICTOGRAM_SUCCESS_XL: 'pictogram_success_XL',
   PICTOGRAM_UPLOAD_L: 'pictogram_upload_L',

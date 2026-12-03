@@ -42,12 +42,16 @@ export type PackageKey = (typeof PACKAGE_ORDER)[number];
 export const DIST_ROOT_DIR: string = path.resolve(ROOT_DIR, 'dist');
 export const DIST_DIR: string = path.resolve(DIST_ROOT_DIR, 'ndw-ui-kit');
 export const DIST_CHARTS_DIR: string = path.resolve(DIST_ROOT_DIR, 'ndw-ui-kit-charts');
+export const DIST_STORYBOOK_DIR: string = path.resolve(DIST_ROOT_DIR, 'storybook');
 // Scratch space for release checks (consumer smoke builds, registry tarballs); ignored with dist
 export const DIST_TEMP_DIR: string = path.resolve(DIST_ROOT_DIR, '.tmp');
 export const SRC_CORE_PACKAGE_JSON: string = path.resolve(SRC_DIR, 'lib/package.json');
 export const SRC_CHARTS_PACKAGE_JSON: string = path.resolve(SRC_DIR, 'charts/package.json');
 export const DIST_SPRITE_ICONS_DIR: string = path.resolve(DIST_DIR, 'assets/sprite-icons');
 export const DIST_CUSTOM_SPRITE_CLI_FILE: string = path.resolve(DIST_DIR, 'tools/build-custom-sprite.mjs');
+export const DIST_STORYBOOK_WORKER_FILE: string = path.resolve(DIST_STORYBOOK_DIR, '_worker.js');
+export const DIST_STORYBOOK_ROUTES_FILE: string = path.resolve(DIST_STORYBOOK_DIR, '_routes.json');
+export const STORYBOOK_WORKER_SRC_FILE: string = path.resolve(ROOT_DIR, '.storybook/pages/worker.ts');
 
 export const SPRITE_FILENAME = 'ndw-ui-kit.sprite.svg';
 export const EXTRA_SPRITE_FILENAME = 'ndw-ui-kit.extra.sprite.svg';

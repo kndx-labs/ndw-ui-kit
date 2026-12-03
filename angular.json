@@ -12,7 +12,7 @@
       "projectType": "library",
       "root": "",
       "sourceRoot": "src/lib",
-      "prefix": "lib",
+      "prefix": "ndwu",
       "architect": {
         "build": {
           "builder": "@angular/build:ng-packagr",
@@ -35,7 +35,8 @@
             "lintFilePatterns": [
               "src/**/*.ts",
               "src/**/*.component.html",
-              ".storybook/**/*.ts"
+              ".storybook/**/*.ts",
+              ".storybook/**/*.component.html"
             ]
           }
         },

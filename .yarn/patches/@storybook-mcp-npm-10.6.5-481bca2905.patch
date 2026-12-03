@@ -1,0 +1,15 @@
+diff --git a/dist/index.js b/dist/index.js
+index eaa71429bee21412f4ea228daab1910df583ef49..ebd7b8598647a3fdf7a435f985fa5314d6f4f5e0 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,10 +1,3 @@
+-import CJS_COMPAT_NODE_URL_xz5j92jhia from 'node:url';
+-import CJS_COMPAT_NODE_PATH_xz5j92jhia from 'node:path';
+-import CJS_COMPAT_NODE_MODULE_xz5j92jhia from "node:module";
+-
+-var __filename = CJS_COMPAT_NODE_URL_xz5j92jhia.fileURLToPath(import.meta.url);
+-var __dirname = CJS_COMPAT_NODE_PATH_xz5j92jhia.dirname(__filename);
+-var require = CJS_COMPAT_NODE_MODULE_xz5j92jhia.createRequire(import.meta.url);
+ 
+ // ------------------------------------------------------------
+ // end of CJS compatibility banner, injected by Storybook's esbuild configuration

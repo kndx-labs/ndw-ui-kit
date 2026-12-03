@@ -26,6 +26,7 @@
   display: flex;
   gap: spacing.$spacing-8;
   align-items: center;
+  padding-inline: padding.$padding-12;
   padding-block: padding.$padding-16;
   transition: background-color animations.$duration-default ease;
 
@@ -52,7 +53,7 @@
   }
 
   :host(.ndwu-accordion-item--disabled) > .ndwu-accordion-item__header > & {
-    color: var(--ndwu-accordion-disabled-color);
+    color: var(--ndwu-accordion-chevron-disabled-color);
   }
 }
 
@@ -130,14 +131,16 @@
 }
 
 .ndwu-accordion-item__content {
-  padding: padding.$padding-8 0 padding.$padding-24 padding.$padding-28;
+  // start padding aligns content with the title: header padding 12 + chevron 20 + gap 8
+  padding-inline: padding.$padding-40 padding.$padding-12;
+  padding-block: padding.$padding-8 padding.$padding-24;
   color: var(--ndwu-accordion-content-color);
   font-size: typography.$fontSize-small;
   line-height: 20px;
   letter-spacing: typography.$letterSpacing-L;
 
   :host(.ndwu-accordion-item--chevron-end) > .ndwu-accordion-item__panel > .ndwu-accordion-item__panel-inner > & {
-    padding-inline-start: 0;
+    padding-inline-start: padding.$padding-12;
   }
 
   :host(.ndwu-accordion-item--disabled) > .ndwu-accordion-item__panel > .ndwu-accordion-item__panel-inner > & {

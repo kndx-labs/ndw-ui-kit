@@ -321,13 +321,11 @@ claude mcp add --transport http ndw-ui-kit-storybook https://<deployment>/mcp
 
 `.storybook/pages/worker.ts` implements the Cloudflare Pages worker using `@storybook/mcp`;
 `build-storybook` bundles it into `dist/storybook/_worker.js` and writes `_routes.json` for Pages
-advanced mode. This keeps the `/mcp` worker in Storybook output, so other Pages projects built
-from this repo are not affected. The Storybook Pages project needs the `nodejs_compat`
-compatibility flag in Production and Preview because the worker imports `node:async_hooks`.
+advanced mode. The Storybook Pages project needs the `nodejs_compat` compatibility flag
+in Production and Preview because the worker imports `node:async_hooks`.
 
 The Yarn patch removes a CJS compatibility banner because `import.meta.url` is undefined in
-workerd. Bump `@storybook/mcp` together with `storybook`, then re-check the patch against the
-package entry point.
+workerd.
 
 For a local check, run:
 
@@ -336,7 +334,6 @@ yarn build-storybook && npx wrangler pages dev dist/storybook --compatibility-fl
 ```
 
 Then POST an MCP request to `http://localhost:8788/mcp`.
-Local Wrangler does not enforce the compatibility flag, so only a real deployment proves it.
 
 ## Outside `.storybook/`
 

@@ -7,6 +7,8 @@ export const withStackLayout = componentWrapperDecorator((story) => `<div class=
 
 export const withNarrowLayout = componentWrapperDecorator((story) => `<div class="sb-narrow">${story}</div>`);
 
+export const withBoxLayout = componentWrapperDecorator((story) => `<div class="sb-box">${story}</div>`);
+
 export const withResizableLayout = componentWrapperDecorator(
   (story) => `<div class="sb-resizable" tabindex="0">${story}</div>`,
 );

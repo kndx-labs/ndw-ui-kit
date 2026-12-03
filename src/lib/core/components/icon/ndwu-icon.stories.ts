@@ -43,12 +43,16 @@ const meta: Meta<NdwuIconComponent> = {
     name: {
       control: 'select',
       options: NDWU_ICON_NAMES,
-      description:
-        'Icon name from `NDWU_ICON_NAME`. The suffix sets the size: `_XS` 16 px, `_S` 20 px, `_L` 24 px, `_XL` 50 px. An unknown name shows `warning_S` and logs a warning',
+      description: [
+        'Icon name from `NDWU_ICON_NAME`.',
+        'The suffix sets the size: `_XS` 16 px, `_S` 20 px, `_L` 24 px, `_XL` 50 px.',
+        'An unknown name shows `warning_S` and logs a warning',
+      ].join(' '),
     },
-    stretched: booleanArgType(
-      'Fills the host instead of the size from the suffix; give the host a size with CSS. Here the host fills the dashed 160 px box',
-    ),
+    stretched: booleanArgType([
+      'Fills the host instead of the size from the suffix; give the host a size with CSS.',
+      'Here the host fills the dashed 160 px box',
+    ].join(' ')),
   },
   args: {
     name: NDWU_ICON_NAME.ADD_L,
@@ -71,8 +75,11 @@ export const Colors: Story = {
     ...FIXED_STORY_PARAMETERS,
     docs: {
       description: {
-        story:
-          'Icons are drawn in `currentColor`: set CSS `color` on the icon or on an ancestor. The first row inherits the text colour; the others use brand, green and red kit tokens, which follow the theme.',
+        story: [
+          'Icons are drawn in `currentColor`: set CSS `color` on the icon or on an ancestor.',
+          'The first row inherits the text colour;',
+          'the others use brand, green and red kit tokens, which follow the theme.',
+        ].join(' '),
       },
     },
   },

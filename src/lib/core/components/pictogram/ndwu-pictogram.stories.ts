@@ -63,8 +63,11 @@ const meta: Meta<NdwuPictogramComponent> = {
     name: {
       control: 'select',
       options: PICTOGRAM_NAMES,
-      description:
-        'Pictogram name from `NDWU_PICTOGRAM_NAME`. The suffix sets the size: `_L` 64 px, `_XL` 100 px. An unknown name shows the first pictogram and logs a warning',
+      description: [
+        'Pictogram name from `NDWU_PICTOGRAM_NAME`.',
+        'The suffix sets the size: `_L` 64 px, `_XL` 100 px.',
+        'An unknown name shows the first pictogram and logs a warning',
+      ].join(' '),
     },
     variant: {
       control: 'select',
@@ -79,9 +82,10 @@ const meta: Meta<NdwuPictogramComponent> = {
       control: 'color',
       description: 'Any CSS colour for the background shape; empty uses the variant colour',
     },
-    stretched: booleanArgType(
-      'Fills the host instead of the size from the suffix; give the host a size with CSS. Here the host fills the dashed 160 px box',
-    ),
+    stretched: booleanArgType([
+      'Fills the host instead of the size from the suffix; give the host a size with CSS.',
+      'Here the host fills the dashed 160 px box',
+    ].join(' ')),
   },
   args: {
     name: NDWU_PICTOGRAM_NAME.PICTOGRAM_CONNECTION1_L,
@@ -141,8 +145,10 @@ export const CustomColors: Story = {
     ...FIXED_STORY_PARAMETERS,
     docs: {
       description: {
-        story:
-          '`firstColor` and `secondColor` take any CSS colour and override the variant. Hex colours stay the same in both themes; kit tokens (second row) follow the theme.',
+        story: [
+          '`firstColor` and `secondColor` take any CSS colour and override the variant.',
+          'Hex colours stay the same in both themes; kit tokens (second row) follow the theme.',
+        ].join(' '),
       },
     },
   },

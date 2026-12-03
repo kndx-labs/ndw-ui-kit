@@ -42,9 +42,11 @@ const meta: Meta<AdaptiveIconStoryArgs> = {
       options: ICON_BASE_NAMES,
       description: 'Base icon name without the size suffix; only icons that exist in `_S` and `_L`',
     },
-    adaptiveSize: adaptiveSizeArgType(
-      'Size flags: a map of size to `Signal<boolean>`; the first true flag in the order L, S wins, else L. Story values: `unbound` binds nothing (always L); `viewport` binds L on wide screens and S under `Breakpoints.Handset`',
-    ),
+    adaptiveSize: adaptiveSizeArgType([
+      'Size flags: a map of size to `Signal<boolean>`; the first true flag in the order L, S wins, else L.',
+      'Story values: `unbound` binds nothing (always L);',
+      '`viewport` binds L on wide screens and S under `Breakpoints.Handset`',
+    ].join(' ')),
   },
   args: {
     name: 'close',
@@ -66,8 +68,13 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          'With `viewport` the icon follows the Viewport toolbar: L on Tablet and Desktop, S on the mobile sizes. The story binds `sizeFlags = {L: isWide, S: isHandset}`, two signals from the `Breakpoints.Handset` media query; the library has no breakpoint of its own, so the app builds the flags. With `unbound` the icon is always L.',
+        story: [
+          'With `viewport` the icon follows the Viewport toolbar: L on Tablet and Desktop, S on the mobile sizes.',
+          'The story binds `sizeFlags = {L: isWide, S: isHandset}`,',
+          'two signals from the `Breakpoints.Handset` media query;',
+          'the library has no breakpoint of its own, so the app builds the flags.',
+          'With `unbound` the icon is always L.',
+        ].join(' '),
       },
     },
   },

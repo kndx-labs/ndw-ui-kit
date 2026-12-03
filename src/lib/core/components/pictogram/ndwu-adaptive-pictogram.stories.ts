@@ -58,9 +58,11 @@ const meta: Meta<AdaptivePictogramStoryArgs> = {
       options: PICTOGRAM_BASE_NAMES,
       description: 'Base pictogram name without the size suffix',
     },
-    adaptiveSize: adaptiveSizeArgType(
-      'Size flags: a map of size to `Signal<boolean>`; the first true flag in the order XL, L wins, else XL. Story values: `unbound` binds nothing (always XL); `viewport` binds XL on wide screens and L under `Breakpoints.Handset`',
-    ),
+    adaptiveSize: adaptiveSizeArgType([
+      'Size flags: a map of size to `Signal<boolean>`; the first true flag in the order XL, L wins, else XL.',
+      'Story values: `unbound` binds nothing (always XL);',
+      '`viewport` binds XL on wide screens and L under `Breakpoints.Handset`',
+    ].join(' ')),
     variant: {
       control: 'select',
       options: VARIANTS,
@@ -74,9 +76,10 @@ const meta: Meta<AdaptivePictogramStoryArgs> = {
       control: 'color',
       description: 'Any CSS colour for the background shape; empty uses the variant colour',
     },
-    stretched: booleanArgType(
-      'Fills the host instead of the size from the flags; give the host a size with CSS. Here the host fills the dashed 160 px box',
-    ),
+    stretched: booleanArgType([
+      'Fills the host instead of the size from the flags; give the host a size with CSS.',
+      'Here the host fills the dashed 160 px box',
+    ].join(' ')),
   },
   args: {
     name: 'pictogram_empty',
@@ -102,8 +105,12 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          'With `viewport` the pictogram follows the Viewport toolbar: XL on Tablet and Desktop, L on the mobile sizes. The story binds `sizeFlags = {XL: isWide, L: isHandset}` from the `Breakpoints.Handset` media query. With `unbound` it is always XL.',
+        story: [
+          'With `viewport` the pictogram follows the Viewport toolbar:',
+          'XL on Tablet and Desktop, L on the mobile sizes.',
+          'The story binds `sizeFlags = {XL: isWide, L: isHandset}` from the `Breakpoints.Handset` media query.',
+          'With `unbound` it is always XL.',
+        ].join(' '),
       },
     },
   },

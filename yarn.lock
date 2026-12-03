@@ -2029,6 +2029,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@cloudflare/workers-types@npm:^5.20261201.1":
+  version: 5.20261201.1
+  resolution: "@cloudflare/workers-types@npm:5.20261201.1"
+  checksum: 10c0/a3f312676a9b9368fd0f98118701d72683645a003ba5fe16a9bc39e692f36be9289dc60bfedcd95c2244247df0db8d1c967a7b3f7ddbe9dc81d5ec50aa0a593b
+  languageName: node
+  linkType: hard
+
 "@colors/colors@npm:1.6.0":
   version: 1.6.0
   resolution: "@colors/colors@npm:1.6.0"
@@ -5631,6 +5638,30 @@ __metadata:
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
   checksum: 10c0/ff0eabc01f0ded465b0f80e9bdeabd9827b8e6753c3ea6cee6c0c08c6f04d17b0a1e94621edf3364dc17b4807465de602978e490d722677c7cb0f4c0c029e974
+  languageName: node
+  linkType: hard
+
+"@storybook/mcp@npm:10.6.5":
+  version: 10.6.5
+  resolution: "@storybook/mcp@npm:10.6.5"
+  dependencies:
+    "@tmcp/adapter-valibot": "npm:^0.1.5"
+    "@tmcp/transport-http": "npm:^0.8.5"
+    tmcp: "npm:^1.19.4"
+    valibot: "npm:^1.4.0"
+  checksum: 10c0/3fa93d69794b5b11edc0af3da344d299a9b9975000fe9737a4fcdd3d84ae4f622bf0f62f0ec9f84d7b60ef4c9315f5d7795da5417290cd24c09f6a992005725e
+  languageName: node
+  linkType: hard
+
+"@storybook/mcp@patch:@storybook/mcp@npm%3A10.6.5#~/.yarn/patches/@storybook-mcp-npm-10.6.5-481bca2905.patch":
+  version: 10.6.5
+  resolution: "@storybook/mcp@patch:@storybook/mcp@npm%3A10.6.5#~/.yarn/patches/@storybook-mcp-npm-10.6.5-481bca2905.patch::version=10.6.5&hash=69e8d3"
+  dependencies:
+    "@tmcp/adapter-valibot": "npm:^0.1.5"
+    "@tmcp/transport-http": "npm:^0.8.5"
+    tmcp: "npm:^1.19.4"
+    valibot: "npm:^1.4.0"
+  checksum: 10c0/57c70c4169877b3a5c18b2a1eb405dda7f9cc2b6fee578b15621aa637040252354ecfd91a99ad43c028112cf6036ea973dd294891598dda0a8ad06dcfa86bc6d
   languageName: node
   linkType: hard
 
@@ -12928,6 +12959,7 @@ __metadata:
     "@angular/platform-browser": "npm:20.3.30"
     "@angular/platform-browser-dynamic": "npm:20.3.30"
     "@angular/router": "npm:20.3.30"
+    "@cloudflare/workers-types": "npm:^5.20261201.1"
     "@compodoc/compodoc": "npm:2.0.0"
     "@eslint/compat": "npm:2.1.1"
     "@eslint/js": "npm:9.39.5"
@@ -12938,6 +12970,7 @@ __metadata:
     "@storybook/addon-mcp": "npm:10.6.5"
     "@storybook/addon-themes": "npm:~10.6.5"
     "@storybook/angular": "npm:~10.6.5"
+    "@storybook/mcp": "patch:@storybook/mcp@npm%3A10.6.5#~/.yarn/patches/@storybook-mcp-npm-10.6.5-481bca2905.patch"
     "@total-typescript/ts-reset": "npm:0.6.1"
     "@tsconfig/strictest": "npm:2.0.8"
     "@types/d3": "npm:7.4.3"

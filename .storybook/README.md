@@ -310,6 +310,28 @@ Storybook's **Viewport** toolbar resizes the canvas; components that switch layo
 A story opens in a viewport with `globals: {viewport: {value: '<key>', isRotated: false}}`. It does not apply on the
 docs page.
 
+## Remote MCP endpoint
+
+Published Storybook deployments expose a docs-only MCP endpoint at `<deployment-url>/mcp`
+with `docs-list`, `docs-show` and `docs-show-story`. Add it to Claude Code with:
+
+```sh
+claude mcp add --transport http ndw-ui-kit-storybook https://<deployment>/mcp
+```
+
+`functions/mcp.ts` implements the Cloudflare Pages Function using `@storybook/mcp`; it reads
+`manifests/*.json` from the build. The Yarn patch removes a CJS compatibility banner because
+`import.meta.url` is undefined in workerd. Bump `@storybook/mcp` together with `storybook`, then
+re-check the patch against the package entry point.
+
+For a local check, run:
+
+```sh
+yarn build-storybook && npx wrangler pages dev dist/storybook
+```
+
+Then POST an MCP request to `http://localhost:8788/mcp`.
+
 ## Outside `.storybook/`
 
 | File | Storybook part |

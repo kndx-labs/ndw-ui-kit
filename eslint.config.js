@@ -385,6 +385,15 @@ module.exports = tseslint.config(
     },
   },
   {
+    files: ['functions/**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        project: './functions/tsconfig.json',
+        projectService: false,
+      },
+    },
+  },
+  {
     // These files are bundled into the published custom-sprite CLI (see scripts/emit-custom-sprite-cli.ts).
     // `conf.ts` loads `.env` and holds repo-only paths; `svg-colors.ts` pulls in `src/lib`.
     // `fmt.ts` imports `conf.ts`. Keep all of them out of the bundle.

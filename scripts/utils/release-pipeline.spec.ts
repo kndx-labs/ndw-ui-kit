@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {type PackageInfo, type ReleaseCommands, peerFloor, runRelease} from './release-pipeline';
+import {type PackageInfo, type ReleaseCommands, ReleasePublishError, peerFloor, runRelease} from './release-pipeline';
 
 const corePackage: PackageInfo = {
   key: 'core',
@@ -93,7 +93,7 @@ describe('release pipeline selection', () => {
   it('builds and publishes core only', () => {
     const {calls, commands} = createCommands();
 
-    runRelease(['core'], packages, '^0.3.1', false, commands);
+    const outcome = runRelease(['core'], packages, '^0.3.1', false, commands);
 
     expect(calls.filter((call) => {
       return call.startsWith('yarn ');
@@ -109,6 +109,7 @@ describe('release pipeline selection', () => {
       return call.startsWith('packRegistry ');
     })).toBe(false);
     expect(calls).toContain('npmPublish core false');
+    expect(outcome).toEqual({published: [corePackage]});
   });
 
   it('builds and publishes core before charts', () => {
@@ -224,11 +225,56 @@ describe('release pipeline failure handling', () => {
   it('logs the core tag before a later charts publish failure', () => {
     const {calls, commands, logs} = createCommands({failPublish: 'charts'});
 
-    expect(() => runRelease(['core', 'charts'], packages, '^0.3.1', false, commands)).toThrow('failed publish charts');
+    let caught: unknown;
+
+    try {
+      runRelease(['core', 'charts'], packages, '^0.3.1', false, commands);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(ReleasePublishError);
+
+    if (!(caught instanceof ReleasePublishError)) {
+      return;
+    }
+
+    expect(caught.message).toBe('failed publish charts');
+    expect(caught.cause).toEqual(new Error('failed publish charts'));
+    expect(caught.published).toEqual([corePackage]);
+    expect(caught.failed).toEqual(chartsPackage);
+    expect(caught.notAttempted).toEqual([]);
     expect(logs).toContain('Tag: git tag v0.3.2 && git push origin v0.3.2');
     expect(calls.indexOf('log Tag: git tag v0.3.2 && git push origin v0.3.2')).toBeLessThan(
       calls.indexOf('npmPublish charts false'),
     );
+  });
+
+  it('reports charts as not attempted when core publish fails', () => {
+    const {calls, commands} = createCommands({failPublish: 'core'});
+
+    let caught: unknown;
+
+    try {
+      runRelease(['core', 'charts'], packages, '^0.3.1', false, commands);
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(ReleasePublishError);
+
+    if (!(caught instanceof ReleasePublishError)) {
+      return;
+    }
+
+    expect(caught.published).toEqual([]);
+    expect(caught.failed).toEqual(corePackage);
+    expect(caught.notAttempted).toEqual([chartsPackage]);
+    expect(
+      calls.filter((call) => {
+        return call.startsWith('npmPublish ');
+      }),
+    ).toEqual(['npmPublish core false']);
   });
 });
 

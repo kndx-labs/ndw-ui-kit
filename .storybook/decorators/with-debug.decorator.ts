@@ -1,5 +1,5 @@
 import {Decorator, Preview, componentWrapperDecorator, moduleMetadata} from '@storybook/angular';
-import {SbDebugPanelComponent} from './debug-panel.component';
+import {SbDebugPanelComponent} from './debug-panel/debug-panel.component';
 
 const FLAG_OFF = 'off';
 const FLAG_ON = 'on';

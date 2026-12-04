@@ -69,7 +69,8 @@ How the Storybook setup of the kit is built, and [how to write stories](#story-r
 
 Stories live next to their components: `src/lib/**/<component-file-name>.stories.ts`. The first model is
 `src/lib/core/components/button/button/ndwu-button.stories.ts`. Pages that don't belong to one component, such as the
-home page, live in `src/storybook/` (see [Home page](#home-page)).
+home page and the Foundations pages, live in `src/storybook/` (see [Home page](#home-page),
+[Foundations pages](#foundations-pages)).
 
 ## Files
 
@@ -78,7 +79,7 @@ home page, live in `src/storybook/` (see [Home page](#home-page)).
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `main.ts` | Story globs `src/storybook/**/*.mdx`, `src/storybook/**/*.stories.ts`, `src/lib/**/*.stories.ts`; addons: the local `addons/angular-manifest/preset.ts` (before docs), docs, a11y, themes, `@storybook/addon-mcp` (a11y runs [axe](https://github.com/dequelabs/axe-core), an automated accessibility checker, on every story and lists the violations, such as low text contrast, in the Accessibility panel); serves `src/lib/assets` at `/assets` and `src/storybook/assets` at `/sb-assets`; telemetry off; `angularFilterNonInputControls`, `componentsManifest`; `managerHead` / `previewHead`: when the URL `globals` hold `theme:dark`, the manager gets `color-scheme: dark` on `html`, the preview gets `ndwu-theme-dark` on `html` and the `--ndwu-color-gray-0` background | Icons, pictograms and fonts use `assets/...` URLs, so the assets folder must be served at `/assets`. The filter keeps Compodoc's public non-input members out of the controls. `componentsManifest` and the preset give the MCP server its component manifest. The head snippets run before the first paint, so a reload or a dark link shows no light frame before the scripts load; the kit stylesheet is render-blocking and comes right after the preview head, so the token already has its dark value. They live here instead of `manager-head.html` / `preview-head.html`, so the whole config is in one file |
-| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size global, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults, `storySort` with `Introduction`, then `Guides` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/` |
+| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size global, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults, `storySort` with `Introduction`, then `Guides`, then `Foundations` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/` |
 | `manager.ts` | `addons.setConfig` with the theme from the URL `globals` (`theming/storybook-themes.ts`); on `SET_GLOBALS` / `GLOBALS_UPDATED` switches it with `api.setOptions`; imports `./addons/css-tokens/register` | The Storybook UI follows the Theme toolbar. Starting with the URL theme keeps a dark link from opening light |
 | `providers.ts` | `provideHttpClient()`, `provideNdwuAllIcons()` | Separate, so later providers (e.g. localization) are added here without touching `preview.ts`. Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
 | `styles.scss` | Kit theme with font faces, Storybook fixes, layout and overlay classes for stories; see [styles.scss](#stylesscss) | The theme as the playground uses it |
@@ -180,6 +181,14 @@ Story-only components for wiring a story template can't hold (handlers, state). 
 | `src/storybook/assets/logo.svg` | Logo for the home page and the manager | Lives outside `src/lib/assets`, which ships with the package |
 | `src/storybook/assets/logo-dark.svg` | White logo for the dark manager theme | The manager can't filter its logo like the home page does |
 | `src/storybook/guides/ai-agents.mdx` | `Guides/AI Agents`: how to connect an AI agent of another project to the MCP server of the dev server, check it and what to check in its result | Plain MDX without tables: addon-docs has no `remark-gfm` here |
+
+### Foundations pages
+
+| File | What it does | Why it is built this way |
+|---|---|---|
+| `src/storybook/foundations/registry/icon-registry.mdx`, `pictogram-registry.mdx` | Docs pages `Foundations/Icon Registry` and `Foundations/Pictogram Registry`: heading, short usage text, embedded registry story | Same MDX + hidden story pattern as the home page; two pages so the pictograms are not buried under the icons |
+| `src/storybook/foundations/registry/registry.stories.ts` | `Hidden/Registry`, tag `!dev`; stories `Icons` and `Pictograms` render `<sb-registry kind="...">` | One CSF for both MDX pages; no `component:` (Compodoc doesn't read `src/storybook`) |
+| `src/storybook/foundations/registry/sb-registry.component.*` | Name filter (`ndwu-input-field`), size checkboxes from the name suffixes, counter, grid of real-size icons or pictograms with captions; names from `NDWU_ICON_NAMES` / `NDWU_PICTOGRAM_NAME` | Ported from the playground icon registry. The whole registry is a themed kit card, because the MDX frame stays white in Dark; explicit `size="XL"` keeps the Size toolbar off; plain English texts, as Storybook has no l10n provider |
 
 ## Story recipes
 

@@ -162,12 +162,12 @@ export const Sizes: Story = {
   decorators: [withStackLayout],
   render: () => ({
     template: lines(
-      SIZES_LARGEST_FIRST.map((size) =>
-        emptyState(
+      SIZES_LARGEST_FIRST.map((size) => {
+        return emptyState(
           `size="${size}" pictogram="pictogram_connection1" header="Uploading your file" description="This may take a few seconds"`,
           [CANCEL],
-        )
-      ),
+        );
+      }),
     ),
   }),
 };

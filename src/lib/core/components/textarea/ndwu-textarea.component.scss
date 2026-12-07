@@ -84,15 +84,6 @@ $textarea-sizes: (
     min-height: var(--ndwu-textarea-min-height);
   }
 
-  &__box--focused {
-    @include mixins.focus-ring(var(--ndwu-form-field-focus-ring));
-
-    & {
-      border-color: transparent;
-      background-color: var(--ndwu-form-field-focus-bg, var(--ndwu-form-field-bg));
-    }
-  }
-
   &__box--loading.ndwu-form-field__input {
     background-color: var(--ndwu-textarea-loading-bg);
     pointer-events: none;

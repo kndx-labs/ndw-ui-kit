@@ -7,6 +7,7 @@ import {SizeArg} from '@sb/helpers/story-args';
 import {getStoryFormControl, withFormControl} from '@sb/helpers/story-form-control';
 import {withStackLayout} from '@sb/helpers/story-layout';
 import {lines} from '@sb/helpers/story-template';
+import formContainerTemplate from './ndwu-form-container.stories.html?raw';
 
 type FormContainerStoryArgs = NdwuFormContainerComponent & SizeArg;
 
@@ -52,11 +53,9 @@ const meta: Meta<FormContainerStoryArgs> = {
         passwordControl: getStoryFormControl(`${id}-password`, {value: ''}),
         rememberControl: getStoryFormControl(`${id}-remember`, {value: false}),
       },
-      template: `<ndwu-form-container${bindings ? ` ${bindings}` : ''}>
-  <ndwu-input-field [formControl]="emailControl" label="Email" placeholder="name@example.com" />
-  <ndwu-input-field [formControl]="passwordControl" type="password" label="Password" ${PASSWORD_LABELS} />
-  <ndwu-checkbox-field [formControl]="rememberControl" label="Remember me" />
-</ndwu-form-container>`,
+      template: formContainerTemplate
+        .trimEnd()
+        .replace('<ndwu-form-container>', `<ndwu-form-container${bindings ? ` ${bindings}` : ''}>`),
     };
   },
 };

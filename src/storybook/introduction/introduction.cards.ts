@@ -8,16 +8,16 @@ export interface IntroductionCard {
 
 export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   {
-    group: 'Foundations',
+    group: 'Registries',
     name: 'Icon Registry',
-    docsId: 'foundations-icon-registry--docs',
+    docsId: 'registries-icon-registry--docs',
     description: 'Every icon with its name, filtered by name and size.',
     ready: false,
   },
   {
-    group: 'Foundations',
+    group: 'Registries',
     name: 'Pictogram Registry',
-    docsId: 'foundations-pictogram-registry--docs',
+    docsId: 'registries-pictogram-registry--docs',
     description: 'Every pictogram with its name, filtered by name and size.',
     ready: false,
   },

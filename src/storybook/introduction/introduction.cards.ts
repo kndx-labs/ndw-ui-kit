@@ -204,6 +204,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Core',
+    name: 'Form Container',
+    docsId: 'core-form-container--docs',
+    description: 'Column wrapper that passes one size to the form fields inside it.',
+    ready: false,
+  },
+  {
     group: 'Popover API',
     name: 'Popover Trigger',
     docsId: 'popover-api-popover-trigger--docs',
@@ -239,6 +246,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Form Field',
+    name: 'Validators',
+    docsId: 'form-field-validators--docs',
+    description: 'NdwuValidators: Angular validators with translation keys for field error messages.',
+    ready: false,
+  },
+  {
     group: 'Widgets',
     name: 'Empty State',
     docsId: 'widgets-empty-state--docs',
@@ -250,6 +264,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Schedule Editor',
     docsId: 'widgets-schedule-editor--docs',
     description: 'Weekly schedule grid with drag to add or remove time, full and thumbnail modes.',
+    ready: false,
+  },
+  {
+    group: 'Examples',
+    name: 'User Profile Form',
+    docsId: 'examples-user-profile-form--docs',
+    description: 'Profile form with validation, and browser autofill on kit inputs.',
     ready: false,
   },
 ];

@@ -1,4 +1,4 @@
-import {FormControl, ReactiveFormsModule, ValidatorFn} from '@angular/forms';
+import {FormControl, FormGroup, ReactiveFormsModule, ValidatorFn} from '@angular/forms';
 import {ArgTypes, moduleMetadata} from '@storybook/angular';
 import {booleanArgType} from './arg-types';
 
@@ -14,6 +14,7 @@ export interface StoryFormControlOptions<T> {
 
 const controls = new Map<string, FormControl<unknown>>();
 const appliedStates = new WeakMap<FormControl<unknown>, FormControlArgs>();
+const groups = new Map<string, FormGroup>();
 
 export const FORM_CONTROL_ARGS: (keyof FormControlArgs)[] = ['disabled', 'touched'];
 
@@ -46,6 +47,14 @@ export const getStoryFormControl = <T>(
   controls.set(key, control);
 
   return control as FormControl<T>;
+};
+
+export const getStoryFormGroup = <T extends FormGroup>(key: string, create: () => T): T => {
+  const group = groups.get(key) ?? create();
+
+  groups.set(key, group);
+
+  return group as T;
 };
 
 export const setStoryFormControlState = (

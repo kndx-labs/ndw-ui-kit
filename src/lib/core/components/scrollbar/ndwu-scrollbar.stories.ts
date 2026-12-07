@@ -5,13 +5,14 @@ import {SCROLLBAR_TOUCH_TEMPLATE, SbScrollbarTouchComponent} from '@sb/demos/scr
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType} from '@sb/helpers/arg-types';
 import {withRowLayout} from '@sb/helpers/story-layout';
+import {indent, literal} from '@sb/helpers/story-literal';
 import {lines} from '@sb/helpers/story-template';
 
 type Story = StoryObj<NdwuScrollbarComponent>;
 
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const AXES = ['x', 'y', 'both'];
-const PADDING_ARGS = ['ndwuScrollbarPadding', 'ndwuScrollbarContentPadding'];
+const ROW_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
 const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   {
@@ -202,18 +203,12 @@ const DEMO_STYLES = `
   }
 `;
 
-const indent = (items: readonly string[]): string[] => {
-  return lines(items)
-    .split('\n')
-    .map((line) => `  ${line}`);
-};
-
 const box = (attributes: string, content: readonly string[]): string => {
-  return lines([`<div ${attributes}>`, ...indent(content), '</div>']);
+  return lines([`<div ${attributes}>`, indent(lines(content)), '</div>']);
 };
 
 const repeat = (count: number, toItem: (index: number) => string): string[] => {
-  return Array.from({length: count}, (_, index) => toItem(index + 1));
+  return ROW_NUMBERS.slice(0, count).map((index) => toItem(index));
 };
 
 const withDemoStyles = (template: string) => ({template, styles: [DEMO_STYLES]});
@@ -223,20 +218,21 @@ const fixedParameters = (story: string) => ({
   docs: {description: {story}},
 });
 
-const toObjectLiteral = (padding: NdwuScrollbarPadding): string => {
-  const entries = Object.entries(padding)
-    .filter(([, length]) => typeof length === 'string' && length !== '')
-    .map(([side, length]) => `${side}: '${String(length)}'`);
+const withPaddingLiteral = (code: string, name: string, padding: NdwuScrollbarPadding = {}): string => {
+  const sides = Object.fromEntries(
+    Object.entries(padding).filter(([, length]) => length !== undefined && length !== ''),
+  );
+  const binding = Object.keys(sides).length > 0 ? ` [${name}]="${literal(sides)}"` : '';
 
-  return entries.length > 0 ? `{${entries.join(', ')}}` : '';
+  return code.replace(` [${name}]="${name}"`, binding);
 };
 
 const scrollbarSourceTransform: typeof argsSourceTransform = (code, context) => {
-  const withPadding = PADDING_ARGS.reduce((source, name) => {
-    const literal = toObjectLiteral(context.args[name] ?? {});
-
-    return source.replace(` [${name}]="${name}"`, literal === '' ? '' : ` [${name}]="${literal}"`);
-  }, code);
+  const withPadding = withPaddingLiteral(
+    withPaddingLiteral(code, 'ndwuScrollbarPadding', context.args['ndwuScrollbarPadding'] as NdwuScrollbarPadding),
+    'ndwuScrollbarContentPadding',
+    context.args['ndwuScrollbarContentPadding'] as NdwuScrollbarPadding,
+  );
 
   return argsSourceTransform(withPadding, context);
 };
@@ -435,7 +431,10 @@ export const Disabled: Story = {
   render: () =>
     withDemoStyles(
       lines([
-        box('class="list-box" ndwuScrollbar tabindex="0"', repeat(6, (index) => `<div class="item">Row ${index}</div>`)),
+        box(
+          'class="list-box" ndwuScrollbar tabindex="0"',
+          repeat(6, (index) => `<div class="item">Row ${index}</div>`),
+        ),
         box(
           'class="list-box list-box--grow" ndwuScrollbar [ndwuScrollbarDisabled]="true" tabindex="0"',
           repeat(6, (index) => `<div class="item">Row ${index}</div>`),

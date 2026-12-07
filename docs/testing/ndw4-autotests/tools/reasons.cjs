@@ -233,6 +233,25 @@ const RULES = {
       match: any(uses(/getByRole\('tab', \{ name/)),
     },
   },
+  'test-ids.spec.ts': {
+    // The field matchers look an error up by its test id when it isn't next to the input, as with ndw-ui-kit fields
+    'Error of a text field has the test id ndw-input-error__<control name>': {
+      what: 'find the error of a text field by its test id',
+      match: any(uses(/input-error__/), assert(FIELD_MATCHERS), assert('toBeRequiredField')),
+    },
+    'Error of a text area has the test id ndw-text-area-error__<control name>': {
+      what: 'find the error of a text area by its test id',
+      match: any(uses(/text-area-error__/)),
+    },
+    'Error of a dropdown has the test id ndw-select-error__<control name>': {
+      what: 'find the error of a dropdown by its test id',
+      match: any(uses(/select-error__/)),
+    },
+    'Table checkboxes have the test ids <table id>-element-checkbox and -select-all-checkbox': {
+      what: 'find table checkboxes by their test ids',
+      match: any(assert('toHaveRowActions'), uses(/element-checkbox|select-all-checkbox/)),
+    },
+  },
   'table.spec.ts': {
     'Row is found by its text and its cells by role': {
       what: 'find a row by its text and read its cells',

@@ -94,6 +94,9 @@ can announce:
    `<row>`, More actions for `<row>`, the checkbox of a table row.
 6. **The same locator works at 320 px.** On a phone a list may open in a sheet and be applied with its button, but
    the roles and names stay the same, and nothing covers the control the test clicks.
+7. **The test ids ndw4-pwt uses stay.** The one exception to "what a user can see": ndw4 components set `data-qa-id`
+   on field errors and table checkboxes, and ndw4-pwt finds them with `getByTestId()`. ndw-ui-kit components set the
+   same ids, so those locators keep working.
 
 ## Components
 
@@ -308,6 +311,21 @@ class `ndw-link--disabled`, expansion blocks opened by `.ndw-expansion-block__he
 `.ndw-progressbar__bar-container`. Spec:
 [link-accordion-progress.spec.ts](../../../e2e/components/link-accordion-progress.spec.ts).
 
+### Test ids
+
+ndw4-pwt sets `testIdAttribute: 'data-qa-id'`, and so does [e2e/playwright.config.ts](../../../e2e/playwright.config.ts).
+ndw4 `ndw-helper-message` gets `data-qa-id="ndw-<field>-error__<control name>"` (`ndw-input`, `ndw-text-area`,
+`ndw-select`, `ndw-input-select`), and the checkboxes of `ndw-table` get `<table id>-element-checkbox` and
+`<table id>-select-all-checkbox`. Most tables have no id, so ndw4-pwt matches the ending. Most
+`getByTestId()` calls of ndw4-pwt look for `ndw-input-error__<control>`. The field matchers (`toBeRequiredField()`,
+`toBeIpv4Field()`...) use the error test id when the error is not next to the input, as with ndw-ui-kit fields. Spec:
+[test-ids.spec.ts](../../../e2e/components/test-ids.spec.ts).
+
+```ts
+await expect(invalid.getByTestId('ndw-input-error__input')).toHaveText(/Only numbers and characters/);
+await expect(row.getByTestId(/element-checkbox$/).getByRole('checkbox')).toBeVisible();
+```
+
 ### Not covered yet
 
 Picker (`ndw-picker`) and the Save / Cancel / Delete bar (`ndw-save-pattern`) have no ndw-ui-kit counterpart yet.
@@ -316,7 +334,7 @@ usage is in the inventory.
 
 ## Gaps found
 
-On 2026-12-07 the specs give 59 passed and 55 failed runs out of 114 (two projects: desktop and mobile
+On 2026-12-07 the specs give 59 passed and 63 failed runs out of 122 (two projects: desktop and mobile
 320 px). Every failure is a gap between the component and the contract, not a test mistake:
 
 | Component | Gap |
@@ -333,6 +351,7 @@ On 2026-12-07 the specs give 59 passed and 55 failed runs out of 114 (two projec
 | notification | Not a `status` or an `alert`. |
 | tooltip | An icon with a tooltip is not a button, so it can't be focused or found by name. |
 | progress-bar | No name. |
+| input-field, textarea, select-field, table | No `data-qa-id` test ids: not on field errors, not on table checkboxes. |
 
 ## Running
 

@@ -16,6 +16,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     // A control that can't be clicked should fail with Playwright's reason, not with the test timeout
     actionTimeout: 10_000,
+    // As in ndw4-pwt: getByTestId() finds data-qa-id
+    testIdAttribute: 'data-qa-id',
   },
   projects: [
     {name: 'desktop', use: {...devices['Desktop Chrome']}},

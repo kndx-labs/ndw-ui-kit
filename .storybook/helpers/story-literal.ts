@@ -1,28 +1,47 @@
 import {lines} from './story-template';
 
+const IDENTIFIER_START = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_$';
+const IDENTIFIER_PART = `${IDENTIFIER_START}0123456789`;
+
+const isString = (value: unknown): value is string => {
+  return String(value) === value;
+};
+
+const isPrimitive = (value: unknown): boolean => {
+  return value === null || value === undefined || Number(value) === value || Boolean(value) === value;
+};
+
+const isIdentifier = (key: string): boolean => {
+  return key.length > 0
+    && IDENTIFIER_START.includes(key.slice(0, 1))
+    && key.split('').every((char) => IDENTIFIER_PART.includes(char));
+};
+
 const quote = (value: string): string => {
   const escaped = value
     .replaceAll('\\', '\\\\')
     .replaceAll('\'', '\\\'')
-    .replaceAll('"', '\\u0022');
+    .replaceAll('"', '&quot;');
 
   return `'${escaped}'`;
 };
 
-const objectLiteral = (item: object): string => {
-  const fields = Object.entries(item as Record<string, unknown>).flatMap(([key, value]) => {
-    if (typeof value === 'string') {
-      return [`${key}: ${quote(value)}`];
-    }
+const objectLiteral = (value: object, format: (item: unknown) => string): string => {
+  const entries = Object.entries(value)
+    .filter(([, item]) => item !== undefined)
+    .map(([key, item]) => `${isIdentifier(key) ? key : quote(key)}: ${format(item)}`);
 
-    if (typeof value === 'number' || typeof value === 'boolean') {
-      return [`${key}: ${String(value)}`];
-    }
+  return `{${entries.join(', ')}}`;
+};
 
-    return [];
-  });
-
-  return `{${fields.join(', ')}}`;
+export const literal = (value: unknown): string => {
+  return Array.isArray(value)
+    ? `[${value.map((item) => literal(item)).join(', ')}]`
+    : isPrimitive(value)
+    ? String(value)
+    : isString(value)
+    ? quote(value)
+    : objectLiteral(value as object, literal);
 };
 
 export const indent = (template: string): string => {
@@ -32,10 +51,6 @@ export const indent = (template: string): string => {
     .join('\n');
 };
 
-export const arrayLiteral = (items: readonly object[]): string => {
-  if (items.length === 0) {
-    return '[]';
-  }
-
-  return lines(['[', items.map((item) => indent(objectLiteral(item))).join(',\n'), ']']);
+export const arrayLiteral = (items: readonly unknown[]): string => {
+  return items.length === 0 ? '[]' : lines(['[', ...items.map((item) => indent(`${literal(item)},`)), ']']);
 };

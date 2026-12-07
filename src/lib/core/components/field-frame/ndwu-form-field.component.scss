@@ -63,12 +63,12 @@ ndwu-form-field {
     }
 
     // apply input hover state when hovering anywhere in wrapper (including over the `right icon` button)
-    &:hover:not(.ndwu-form-field__wrapper--readonly) .ndwu-form-field__input:not(:disabled) {
+    &:hover:not(.ndwu-form-field__wrapper--readonly) .ndwu-form-field__input:not(:disabled, :focus, .ndwu-form-field__input--focused) {
       border-color: var(--ndwu-form-field-hover-border-color);
       background-color: var(--ndwu-form-field-hover-bg);
     }
 
-    &:hover:not(.ndwu-form-field__wrapper--readonly) .ndwu-form-field__input--invalid:not(:disabled) {
+    &:hover:not(.ndwu-form-field__wrapper--readonly) .ndwu-form-field__input--invalid:not(:disabled, :focus, .ndwu-form-field__input--focused) {
       border-color: var(--ndwu-form-field-invalid-hover-border-color);
     }
   }
@@ -254,12 +254,23 @@ ndwu-form-field {
     }
     // stylelint-enable plugin/no-unsupported-browser-features
 
-    &:hover:not(:disabled, [readonly]) {
+    &:hover:not(:disabled, [readonly], :focus, .ndwu-form-field__input--focused) {
       border-color: var(--ndwu-form-field-hover-border-color, var(--ndwu-form-field-border-color));
       background-color: var(--ndwu-form-field-hover-bg, var(--ndwu-form-field-bg));
     }
 
-    &:focus:not([readonly]) {
+    &--invalid {
+      --ndwu-form-field-focus-ring: var(--ndwu-form-field-invalid-focus-ring);
+
+      border-color: var(--ndwu-form-field-invalid-border-color);
+
+      &:hover:not(:disabled, [readonly], :focus, .ndwu-form-field__input--focused) {
+        border-color: var(--ndwu-form-field-invalid-hover-border-color, var(--ndwu-form-field-invalid-border-color));
+      }
+    }
+
+    &:focus:not([readonly]),
+    &--focused {
       @include mixins.focus-ring(var(--ndwu-form-field-focus-ring));
 
       & {
@@ -269,16 +280,6 @@ ndwu-form-field {
 
       &::placeholder {
         opacity: 1;
-      }
-    }
-
-    &--invalid {
-      --ndwu-form-field-focus-ring: var(--ndwu-form-field-invalid-focus-ring);
-
-      border-color: var(--ndwu-form-field-invalid-border-color);
-
-      &:hover:not(:disabled, [readonly]) {
-        border-color: var(--ndwu-form-field-invalid-hover-border-color, var(--ndwu-form-field-invalid-border-color));
       }
     }
 

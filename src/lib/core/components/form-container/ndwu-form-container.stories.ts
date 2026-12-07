@@ -81,13 +81,15 @@ export const Sizes: Story = {
   decorators: [withStackLayout],
   render: () => ({
     props: Object.fromEntries(
-      SIZES.flatMap((size) => [
-        [`${size.toLowerCase()}EmailControl`, getStoryFormControl(`form-container-sizes-${size}-email`, {value: ''})],
-        [
-          `${size.toLowerCase()}PasswordControl`,
-          getStoryFormControl(`form-container-sizes-${size}-password`, {value: ''}),
-        ],
-      ]),
+      SIZES.flatMap((size) => {
+        return [
+          [`${size.toLowerCase()}EmailControl`, getStoryFormControl(`form-container-sizes-${size}-email`, {value: ''})],
+          [
+            `${size.toLowerCase()}PasswordControl`,
+            getStoryFormControl(`form-container-sizes-${size}-password`, {value: ''}),
+          ],
+        ];
+      }),
     ),
     template: lines(
       SIZES.map((size) => {

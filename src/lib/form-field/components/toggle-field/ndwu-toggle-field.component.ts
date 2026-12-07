@@ -25,6 +25,7 @@ export class NdwuToggleFieldComponent extends NdwuFormFieldBase<boolean> {
   public readonly color = input<NdwuToggleColor>(NDWU_TOGGLE_COLOR.BRAND);
 
   constructor(
+    // eslint-disable-next-line @angular-eslint/prefer-inject -- overrides the base NgControl; changing it is a breaking change
     protected override ngControl: NgControl,
   ) {
     super(false);

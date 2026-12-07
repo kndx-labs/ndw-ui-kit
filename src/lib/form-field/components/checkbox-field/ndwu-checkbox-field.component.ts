@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, booleanAttribute, inject, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit, booleanAttribute, inject, input} from '@angular/core';
 import {NgControl} from '@angular/forms';
 import {NdwuCheckboxComponent, NdwuSizeDirective} from '@ndw-ui-kit/core';
 import {NdwuFormFieldBase} from '../../classes/form-field-base';
@@ -23,8 +23,8 @@ export class NdwuCheckboxFieldComponent extends NdwuFormFieldBase<boolean> imple
   public readonly ndwuRequired = input(false, {transform: booleanAttribute});
 
   constructor(
+    // eslint-disable-next-line @angular-eslint/prefer-inject -- overrides the base NgControl; changing it is a breaking change
     protected override ngControl: NgControl,
-    protected readonly destroyRef$: DestroyRef,
   ) {
     super(false);
     setValueAccessor(this.ngControl, this);
@@ -37,7 +37,7 @@ export class NdwuCheckboxFieldComponent extends NdwuFormFieldBase<boolean> imple
       return;
     }
 
-    syncIsInvalid(control, this.isInvalid, this.destroyRef$);
+    syncIsInvalid(control, this.isInvalid, this.destroyRef);
   }
 
   public onBlur(): void {

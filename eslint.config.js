@@ -347,6 +347,13 @@ module.exports = tseslint.config(
     },
   },
   {
+    files: ['**/*.spec.ts'],
+    rules: {
+      // Spec describe blocks are long by nature.
+      'max-lines-per-function': OFF,
+    },
+  },
+  {
     files: ['.storybook/**/*.ts', 'src/**/*.stories.ts', 'src/storybook/**/*.ts'],
     rules: {
       '@angular-eslint/component-selector': [WARN, {type: 'element', prefix: ['sb'], style: 'kebab-case'}],

@@ -2,6 +2,7 @@ import {NdwuTableSkeletonComponent, NdwuTableTranslationTexts} from '@ndw-ui-kit
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
 import {CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
+import {literal} from '@sb/helpers/story-literal';
 
 type SkeletonTexts = NdwuTableTranslationTexts['skeleton'];
 
@@ -14,37 +15,17 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   {title: 'table', keys: ['table-border-color', 'table-header-bg']},
 ];
 
-const stringLiteral = (value: string): string => {
-  const escaped = value
-    .replaceAll('\\', '\\\\')
-    .replaceAll('\'', '\\\'')
-    .replaceAll('"', '&quot;');
-
-  return `'${escaped}'`;
-};
-
-const rawBinding = (name: string): RegExp => new RegExp(`\\s\\[${name}\\]="(?:${name}|this\\['${name}'\\])"`);
-
 const skeletonSourceTransform: typeof argsSourceTransform = (code, context) => {
-  const widthsArg = context.args['columnWidths'];
-  const widths: readonly unknown[] = Array.isArray(widthsArg) ? widthsArg : [];
-  const texts = context.args['skeletonTexts'] as SkeletonTexts;
-  let widthsBinding = '';
-  let textsBinding = '';
-
-  if (widths.length > 0) {
-    widthsBinding = ` [columnWidths]="[${widths.map((width) => stringLiteral(String(width))).join(', ')}]"`;
-  }
-
-  if (texts && JSON.stringify(texts) !== JSON.stringify(DEFAULT_TEXTS)) {
-    const entries = Object.entries(texts).map(([key, value]) => `${key}: ${stringLiteral(String(value))}`);
-
-    textsBinding = ` [skeletonTexts]="{${entries.join(', ')}}"`;
-  }
+  const widths: unknown = context.args['columnWidths'];
+  const texts: unknown = context.args['skeletonTexts'];
+  const widthsBinding = Array.isArray(widths) && widths.length > 0
+    ? ` [columnWidths]="${literal(widths.map((width) => String(width)))}"`
+    : '';
+  const textsBinding = texts && literal(texts) !== literal(DEFAULT_TEXTS) ? ` [skeletonTexts]="${literal(texts)}"` : '';
 
   const withValues = code
-    .replace(rawBinding('columnWidths'), () => widthsBinding)
-    .replace(rawBinding('skeletonTexts'), () => textsBinding);
+    .replace(' [columnWidths]="columnWidths"', widthsBinding)
+    .replace(' [skeletonTexts]="skeletonTexts"', textsBinding);
 
   return argsSourceTransform(withValues, context);
 };

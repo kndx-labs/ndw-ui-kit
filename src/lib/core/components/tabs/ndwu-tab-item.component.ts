@@ -14,6 +14,7 @@ import {type NdwuTabWidthMode} from './ndwu-tabs.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NdwuIconComponent, NdwuBadgeComponent, NdwuLocalizePipe],
   host: {
+    'type': 'button',
     '[class]': 'hostClass()',
     '[attr.aria-selected]': 'selected()',
     '[attr.aria-disabled]': 'disabled() ? true : null',

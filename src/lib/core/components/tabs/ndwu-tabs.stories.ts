@@ -14,6 +14,7 @@ import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, iconArgType, outputArgType, textArgType} from '@sb/helpers/arg-types';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
 import {withStackLayout} from '@sb/helpers/story-layout';
+import {arrayLiteral, indent} from '@sb/helpers/story-literal';
 import {group, lines} from '@sb/helpers/story-template';
 
 type TabItemArgs = Required<Pick<NdwuTabItem, 'icon' | 'badge' | 'badgeTone' | 'disabled'>>;
@@ -81,31 +82,20 @@ const TAB_IDS = NETWORK_TABS.map(({id}) => id);
 
 const TAB_LABELS = Object.fromEntries(NETWORK_TABS.map(({id, label}) => [id, label]));
 
-const quote = (value: string): string => {
-  const escaped = value
-    .replaceAll('\\', '\\\\')
-    .replaceAll('\'', '\\\'')
-    .replaceAll('"', '&quot;');
-
-  return `'${escaped}'`;
-};
-
-const tabLiteral = (tab: NdwuTabItem): string => {
-  const fields = TAB_FIELDS
-    .filter((key) => tab[key] !== undefined && tab[key] !== null && tab[key] !== false && tab[key] !== '')
-    .filter((key) => key !== 'badgeTone' || Boolean(tab.badge))
-    .map((key) => `${key}: ${tab[key] === true ? 'true' : quote(String(tab[key]))}`);
-
-  return `{${fields.join(', ')}}`;
+const tabFields = (tab: NdwuTabItem): Record<string, unknown> => {
+  return Object.fromEntries(
+    TAB_FIELDS
+      .filter((key) => tab[key] !== undefined && tab[key] !== null && tab[key] !== false && tab[key] !== '')
+      .filter((key) => key !== 'badgeTone' || Boolean(tab.badge))
+      .map((key) => [key, tab[key]]),
+  );
 };
 
 const tabsElement = (tabs: readonly NdwuTabItem[], attributes: readonly string[]): string => {
   return lines([
     '<ndwu-tabs',
-    '  [tabs]="[',
-    tabs.map((tab) => `    ${tabLiteral(tab)}`).join(',\n'),
-    '  ]"',
-    ...attributes.map((attribute) => `  ${attribute}`),
+    indent(`[tabs]="${arrayLiteral(tabs.map(tabFields))}"`),
+    ...attributes.map((attribute) => indent(attribute)),
     '/>',
   ]);
 };

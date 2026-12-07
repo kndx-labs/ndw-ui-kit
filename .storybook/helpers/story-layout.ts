@@ -13,6 +13,8 @@ export const withResizableLayout = componentWrapperDecorator(
   (story) => `<div class="sb-resizable" tabindex="0">${story}</div>`,
 );
 
+export const withFormLayout = componentWrapperDecorator((story) => `<div class="sb-form">${story}</div>`);
+
 export const withValueOutput = (expression: string) => [
   moduleMetadata({imports: [JsonPipe]}),
   componentWrapperDecorator((story) => `${story}\n<pre>{{ ${expression} | json }}</pre>`),

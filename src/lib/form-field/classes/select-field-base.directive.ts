@@ -115,6 +115,7 @@ export abstract class NdwuSelectFieldBase<T> extends NdwuFormFieldBase<T> implem
 
   // == Constructor, lifecycle hooks ==========================================
   constructor(
+    // eslint-disable-next-line @angular-eslint/prefer-inject -- not a DI token: subclasses pass their default value
     defaultValue: T,
     idPrefix: string,
   ) {

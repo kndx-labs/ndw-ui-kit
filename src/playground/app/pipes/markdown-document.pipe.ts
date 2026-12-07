@@ -8,7 +8,7 @@ import {marked} from 'marked';
 export class MarkdownDocumentPipe implements PipeTransform {
   private sanitizer = inject(DomSanitizer);
 
-  public transform(text: string): any {
+  public transform(text: string): SafeHtml {
     return this.sanitize(this.processMarkdown(text));
   }
 

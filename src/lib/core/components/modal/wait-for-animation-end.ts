@@ -4,9 +4,12 @@ export function onAnimationEndOrFallback(
   callback: () => void,
 ): () => void {
   let isDone = false;
+  // eslint-disable-next-line prefer-const -- assigned after listener registration; cleanup closes over it
+  let fallbackTimerId: ReturnType<typeof setTimeout> | undefined;
+  const listener = new AbortController();
 
   const cleanup = (): void => {
-    element.removeEventListener('animationend', handleAnimationEnd);
+    listener.abort();
     clearTimeout(fallbackTimerId);
   };
 
@@ -20,15 +23,17 @@ export function onAnimationEndOrFallback(
     callback();
   };
 
-  const handleAnimationEnd = (event: AnimationEvent): void => {
-    if (event.target === element) {
-      finish();
-    }
-  };
+  element.addEventListener(
+    'animationend',
+    (event: AnimationEvent) => {
+      if (event.target === element) {
+        finish();
+      }
+    },
+    {signal: listener.signal},
+  );
 
-  const fallbackTimerId = setTimeout(finish, fallbackDurationMs);
-
-  element.addEventListener('animationend', handleAnimationEnd);
+  fallbackTimerId = setTimeout(finish, fallbackDurationMs);
 
   return cleanup;
 }

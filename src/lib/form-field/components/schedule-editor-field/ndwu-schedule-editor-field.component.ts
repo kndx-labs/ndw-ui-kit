@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit, input} from '@angular/core';
 import {NgControl} from '@angular/forms';
 import {
   NDWU_DEFAULT_WEEK_DAYS,
@@ -33,8 +33,8 @@ export class NdwuScheduleEditorFieldComponent extends NdwuFormFieldBase<NdwuSche
   );
 
   constructor(
+    // eslint-disable-next-line @angular-eslint/prefer-inject -- overrides the base NgControl; changing it is a breaking change
     protected override ngControl: NgControl,
-    protected readonly destroyRef$: DestroyRef,
   ) {
     super({});
     setValueAccessor(this.ngControl, this);
@@ -47,7 +47,7 @@ export class NdwuScheduleEditorFieldComponent extends NdwuFormFieldBase<NdwuSche
       return;
     }
 
-    syncIsInvalid(control, this.isInvalid, this.destroyRef$);
+    syncIsInvalid(control, this.isInvalid, this.destroyRef);
   }
 
   public onValueChange(value: NdwuScheduleValue): void {

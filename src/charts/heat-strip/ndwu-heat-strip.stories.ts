@@ -11,6 +11,7 @@ import {CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, textArgType} from '@sb/helpers/arg-types';
 import {withNarrowLayout, withStackLayout} from '@sb/helpers/story-layout';
+import {arrayLiteral, indent, literal} from '@sb/helpers/story-literal';
 import {lines} from '@sb/helpers/story-template';
 
 interface HeatStripDatum {
@@ -31,24 +32,24 @@ const MARKER_LABEL = 'Marked';
 const MAIN_AXIS_LABELS = ['00:00', '06:00', '12:00', '18:00', '24:00'];
 const NARROW_AXIS_LABELS = ['00:00', '24:00'];
 
+const HOURS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+
 const timeAt = (hour: number): string => {
-  return `${String(hour).padStart(2, '0')}:00`;
+  return hour < 10 ? `0${hour}:00` : `${hour}:00`;
 };
 
 const levelAt = (index: number): NdwuHeatStripLevel => {
   return LEVELS[index % LEVELS.length] ?? 0;
 };
 
-const DATA_CELLS: readonly HeatStripCell[] = Array.from({length: 24}, (_, index) => {
-  return {
-    level: levelAt(index),
-    data: {from: timeAt(index), to: timeAt(index + 1), value: 12 + ((index * 17) % 89)},
-  };
-});
+const DATA_CELLS: readonly HeatStripCell[] = HOURS.map((hour) => ({
+  level: levelAt(hour),
+  data: {from: timeAt(hour), to: timeAt(hour + 1), value: 12 + ((hour * 17) % 89)},
+}));
 
 const LEVEL_CELLS: readonly HeatStripCell[] = DATA_CELLS.map(({level}) => ({level}));
 const NARROW_CELLS = LEVEL_CELLS.slice(0, 12);
-const NO_DATA_CELLS: readonly HeatStripCell[] = Array.from({length: 8}, () => ({level: null}));
+const NO_DATA_CELLS: readonly HeatStripCell[] = LEVEL_CELLS.slice(0, 8).map(() => ({level: null}));
 const MARKER_CELLS: readonly HeatStripCell[] = LEVEL_CELLS.slice(0, 8).map((cell, index) => {
   return index === 2 || index === 6 ? {...cell, marker: true} : cell;
 });
@@ -92,39 +93,8 @@ const MARKER_TEMPLATE = lines([
   '  </ng-template>',
 ]);
 
-const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
-
-const literal = (value: unknown): string => {
-  if (Array.isArray(value)) {
-    return `[${value.map(literal).join(', ')}]`;
-  }
-
-  if (typeof value === 'object' && value !== null) {
-    const entries = Object.entries(value).map(([key, item]) => {
-      return `${IDENTIFIER.test(key) ? key : literal(key)}: ${literal(item)}`;
-    });
-
-    return `{${entries.join(', ')}}`;
-  }
-
-  if (typeof value === 'string') {
-    const escaped = value
-      .replaceAll('\\', '\\\\')
-      .replaceAll('\'', '\\\'')
-      .replaceAll('"', '&quot;');
-
-    return `'${escaped}'`;
-  }
-
-  return String(value);
-};
-
-const cellsLiteral = (cells: readonly HeatStripCell[]): string => {
-  return cells.length === 0 ? '[]' : `[\n    ${cells.map(literal).join(',\n    ')},\n  ]`;
-};
-
 const heatStrip = (bindings: readonly string[], content?: string): string => {
-  const opening = ['<ndwu-heat-strip', ...bindings.map((binding) => `  ${binding}`)].join('\n');
+  const opening = ['<ndwu-heat-strip', ...bindings.map((binding) => indent(binding))].join('\n');
 
   return content === undefined ? `${opening}\n/>` : `${opening}\n>\n${content}\n</ndwu-heat-strip>`;
 };
@@ -137,22 +107,26 @@ const COMPONENT_DEFAULTS: Readonly<Record<string, unknown>> = {
   emptyLabel: NO_DATA_LABEL,
 };
 
-const LITERAL_BINDINGS = new Set(['axisLabels', 'levelLabels']);
+const LITERAL_BINDINGS = ['axisLabels', 'levelLabels'];
 
-const PROPERTY_BINDING = /\s\[(\w+)\]="\1"/g;
+const defaultBinding = (name: string, value: unknown): string => {
+  return literal(value) === literal(COMPONENT_DEFAULTS[name])
+    ? ''
+    : LITERAL_BINDINGS.includes(name)
+    ? ` [${name}]="${literal(value)}"`
+    : ` [${name}]="${name}"`;
+};
+
+const withoutDefaults = (code: string, names: readonly string[], args: Record<string, unknown>): string => {
+  const [name, ...rest] = names;
+
+  return name === undefined
+    ? code
+    : withoutDefaults(code.split(` [${name}]="${name}"`).join(defaultBinding(name, args[name])), rest, args);
+};
 
 const heatStripSourceTransform: typeof argsSourceTransform = (code, context) => {
-  const withLiterals = code.replace(PROPERTY_BINDING, (binding, name: string) => {
-    const value = context.args[name];
-
-    if (name in COMPONENT_DEFAULTS && JSON.stringify(value) === JSON.stringify(COMPONENT_DEFAULTS[name])) {
-      return '';
-    }
-
-    return LITERAL_BINDINGS.has(name) ? ` [${name}]="${literal(value)}"` : binding;
-  });
-
-  return argsSourceTransform(withLiterals, context);
+  return argsSourceTransform(withoutDefaults(code, Object.keys(COMPONENT_DEFAULTS), context.args), context);
 };
 
 const intervalLabel = (cell: HeatStripCell, index: number): string => {
@@ -254,7 +228,7 @@ export const NarrowContainer: Story = {
   decorators: [withNarrowLayout],
   render: () => ({
     template: heatStrip([
-      `[cells]="${cellsLiteral(NARROW_CELLS)}"`,
+      `[cells]="${arrayLiteral(NARROW_CELLS)}"`,
       `[axisLabels]="${literal(NARROW_AXIS_LABELS)}"`,
     ]),
   }),
@@ -270,7 +244,7 @@ export const NoData: Story = {
     },
   },
   render: () => ({
-    template: heatStrip([`[cells]="${cellsLiteral(NO_DATA_CELLS)}"`]),
+    template: heatStrip([`[cells]="${arrayLiteral(NO_DATA_CELLS)}"`]),
   }),
 };
 
@@ -303,7 +277,7 @@ export const Loading: Story = {
   decorators: [withStackLayout],
   render: () => ({
     template: lines([
-      heatStrip([`[cells]="${cellsLiteral(LEVEL_CELLS)}"`, '[loading]="true"']),
+      heatStrip([`[cells]="${arrayLiteral(LEVEL_CELLS)}"`, '[loading]="true"']),
       heatStrip(['[cells]="[]"', '[loading]="true"']),
     ]),
   }),
@@ -326,8 +300,8 @@ export const Markers: Story = {
   decorators: [withStackLayout],
   render: () => ({
     template: lines([
-      heatStrip([`[cells]="${cellsLiteral(MARKER_CELLS)}"`]),
-      heatStrip([`[cells]="${cellsLiteral(MARKER_CELLS)}"`], MARKER_TEMPLATE),
+      heatStrip([`[cells]="${arrayLiteral(MARKER_CELLS)}"`]),
+      heatStrip([`[cells]="${arrayLiteral(MARKER_CELLS)}"`], MARKER_TEMPLATE),
     ]),
   }),
 };
@@ -347,7 +321,7 @@ export const CustomCellLabel: Story = {
   },
   render: () => ({
     props: {intervalLabel},
-    template: heatStrip([`[cells]="${cellsLiteral(LEVEL_CELLS)}"`, '[cellLabel]="intervalLabel"']),
+    template: heatStrip([`[cells]="${arrayLiteral(LEVEL_CELLS)}"`, '[cellLabel]="intervalLabel"']),
   }),
 };
 

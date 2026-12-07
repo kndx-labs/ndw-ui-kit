@@ -1,6 +1,5 @@
 #!/usr/bin/env tsx
 
-/* eslint @typescript-eslint/no-unsafe-argument: 0, @typescript-eslint/no-unsafe-member-access: 0 */
 import {Builder, parseString} from 'xml2js';
 import {promisify} from 'node:util';
 import chalk from 'chalk';
@@ -13,29 +12,46 @@ const parseXML = promisify(parseString);
 
 const SVG_CHILD_ELEMENTS = ['path', 'circle', 'rect', 'ellipse', 'line', 'polygon', 'polyline', 'g', 'use'] as const;
 
+interface XmlNode {
+  $?: Record<string, string>;
+  [child: string]: unknown;
+}
+
+const getXmlNodes = (value: unknown): XmlNode[] => {
+  if (Array.isArray(value)) {
+    return value as XmlNode[];
+  }
+
+  if (typeof value === 'object' && value !== null) {
+    return [value as XmlNode];
+  }
+
+  return [];
+};
+
 /**
  * Recursively replace every fill/stroke color in the element tree with `toColor`.
  * Absent attributes and null-normalized values (none, transparent) are left as is.
  */
-const replaceAllColors = (element: any, toColor: string): void => {
-  if (normalizeColor(element.$?.fill) !== null) {
-    element.$.fill = toColor;
+const replaceAllColors = (element: XmlNode, toColor: string): void => {
+  const attributes = element.$;
+
+  if (normalizeColor(attributes?.fill) !== null && attributes) {
+    attributes.fill = toColor;
   }
 
-  if (normalizeColor(element.$?.stroke) !== null) {
-    element.$.stroke = toColor;
+  if (normalizeColor(attributes?.stroke) !== null && attributes) {
+    attributes.stroke = toColor;
   }
 
   for (const childType of SVG_CHILD_ELEMENTS) {
-    if (element[childType]) {
-      for (const child of (Array.isArray(element[childType]) ? element[childType] : [element[childType]])) {
-        replaceAllColors(child, toColor);
-      }
+    for (const child of getXmlNodes(element[childType])) {
+      replaceAllColors(child, toColor);
     }
   }
 };
 
-const buildXml = (obj: any): string => {
+const buildXml = (obj: unknown): string => {
   const builder = new Builder({
     headless: true,
     renderOpts: {pretty: false},
@@ -45,7 +61,7 @@ const buildXml = (obj: any): string => {
 };
 
 const transformIcon = async (content: string): Promise<SvgTransformResult> => {
-  const parsed = await parseXML(content) as any;
+  const parsed = await parseXML(content) as {svg?: XmlNode};
 
   if (!parsed.svg) {
     return {ok: false, reason: 'Invalid SVG structure'};

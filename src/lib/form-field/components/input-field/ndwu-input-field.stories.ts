@@ -181,6 +181,44 @@ export const States: Story = {
   },
 };
 
+export const DefaultErrorLabels: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: [
+          '`NdwuValidators.required()` and `NdwuValidators.email()` without an `errorLabel` use the kit keys',
+          '`ndwu.validation.required` and `ndwu.validation.email`, which the app translates.',
+          'The Locale toolbar shows them in English, in German, or as keys with no localization.',
+          'Only the error messages follow it; the field labels are story text and stay English.',
+        ].join(' '),
+      },
+    },
+  },
+  decorators: [withFormControl, withStackLayout],
+  render: () => {
+    const requiredControl = getStoryFormControl('input-field-default-error-labels-required', {
+      value: '',
+      validators: [NdwuValidators.required()],
+    });
+    const emailControl = getStoryFormControl('input-field-default-error-labels-email', {
+      value: 'name@',
+      validators: [NdwuValidators.email()],
+    });
+
+    setStoryFormControlState(requiredControl, {touched: true});
+    setStoryFormControlState(emailControl, {touched: true});
+
+    return {
+      props: {requiredControl, emailControl},
+      template: lines([
+        '<ndwu-input-field [formControl]="requiredControl" label="Name" ndwuRequired />',
+        '<ndwu-input-field [formControl]="emailControl" label="Email" />',
+      ]),
+    };
+  },
+};
+
 export const Password: Story = {
   parameters: FIXED_STORY_PARAMETERS,
   decorators: [withFormControl],

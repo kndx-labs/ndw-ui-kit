@@ -11,6 +11,8 @@
 debug-storybook.log
 
 /out-tsc
+/e2e/test-results
+/e2e/report
 /bazel-out
 /node_modules
 .angular/

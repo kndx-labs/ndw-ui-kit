@@ -1,7 +1,11 @@
 import {ChangeDetectionStrategy, Component, provideZonelessChangeDetection, signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
-import {type NdwuPopoverOrigin, NdwuPopoverTriggerDirective} from '@ndw-ui-kit/core/popover';
+import {
+  type NdwuPopoverOrigin,
+  NdwuPopoverTriggerDirective,
+  type NdwuPopoverTriggerType,
+} from '@ndw-ui-kit/core/popover';
 import {NdwuTooltipDirective} from './ndwu-tooltip.directive';
 
 class TestResizeObserver implements ResizeObserver {
@@ -88,7 +92,9 @@ function createMatchMedia(matches: boolean): (query: string) => MediaQueryList {
       [ndwuTooltip]="tooltipContent"
       [tooltipOrigin]="origin()"
       [tooltipRestoreFocus]="tooltipRestoreFocus()"
-      triggerOn="manual"
+      [triggerOn]="triggerOn()"
+      [showDelay]="showDelay()"
+      [hideDelay]="hideDelay()"
       #tooltip="ndwuTooltip"
     >Anchor</button>
     <button
@@ -100,6 +106,9 @@ function createMatchMedia(matches: boolean): (query: string) => MediaQueryList {
 class TooltipTestHostComponent {
   public readonly origin = signal<NdwuPopoverOrigin | null>(null);
   public readonly tooltipRestoreFocus = signal(true);
+  public readonly triggerOn = signal<NdwuPopoverTriggerType | NdwuPopoverTriggerType[]>('manual');
+  public readonly showDelay = signal(0);
+  public readonly hideDelay = signal(0);
 }
 
 function createFixture(): ComponentFixture<TooltipTestHostComponent> {
@@ -128,6 +137,22 @@ function button(fixture: ComponentFixture<TooltipTestHostComponent>, id: string)
   }
 
   return element;
+}
+
+function stubFocusVisible(anchorElement: HTMLElement, response: boolean | Error): void {
+  const originalMatches = anchorElement.matches.bind(anchorElement);
+
+  vi.spyOn(anchorElement, 'matches').mockImplementation((selector) => {
+    if (selector !== ':focus-visible') {
+      return originalMatches(selector);
+    }
+
+    if (response instanceof Error) {
+      throw response;
+    }
+
+    return response;
+  });
 }
 
 function tooltipElement(): HTMLElement | null {
@@ -471,6 +496,86 @@ function usesZeroRootMarginWithoutScrollPadding(): void {
   expect(TestIntersectionObserver.instances.at(-1)?.options?.rootMargin).toBe('0px 0px 0px 0px');
 }
 
+function focusWithoutFocusVisibleDoesNotOpenTooltip(): void {
+  const fixture = createFixture();
+  const anchorElement = button(fixture, 'anchor');
+
+  fixture.componentInstance.triggerOn.set('focus');
+  fixture.detectChanges();
+  stubFocusVisible(anchorElement, false);
+  anchorElement.focus();
+  fixture.detectChanges();
+
+  expect(tooltipElement()).toBeNull();
+  expect(tooltipOpen(fixture)).toBe(false);
+}
+
+async function mouseFocusClosesAfterPointerLeaves(): Promise<void> {
+  vi.useFakeTimers();
+
+  const fixture = createFixture();
+  const anchorElement = button(fixture, 'anchor');
+
+  fixture.componentInstance.triggerOn.set(['hover', 'focus']);
+  fixture.componentInstance.hideDelay.set(25);
+  fixture.detectChanges();
+  stubFocusVisible(anchorElement, false);
+
+  anchorElement.dispatchEvent(new MouseEvent('mouseenter'));
+  fixture.detectChanges();
+  expect(tooltipOpen(fixture)).toBe(true);
+
+  anchorElement.focus();
+  fixture.detectChanges();
+  anchorElement.dispatchEvent(new MouseEvent('mouseleave'));
+  fixture.detectChanges();
+  await vi.advanceTimersByTimeAsync(25);
+  fixture.detectChanges();
+
+  expect(tooltipElement()).toBeNull();
+  expect(tooltipOpen(fixture)).toBe(false);
+}
+
+async function keyboardFocusKeepsTooltipOpenAcrossHover(): Promise<void> {
+  vi.useFakeTimers();
+
+  const fixture = createFixture();
+  const anchorElement = button(fixture, 'anchor');
+
+  fixture.componentInstance.triggerOn.set(['hover', 'focus']);
+  fixture.componentInstance.hideDelay.set(25);
+  fixture.detectChanges();
+  stubFocusVisible(anchorElement, true);
+
+  anchorElement.focus();
+  fixture.detectChanges();
+  expect(tooltipOpen(fixture)).toBe(true);
+
+  anchorElement.dispatchEvent(new MouseEvent('mouseenter'));
+  fixture.detectChanges();
+  anchorElement.dispatchEvent(new MouseEvent('mouseleave'));
+  fixture.detectChanges();
+  await vi.advanceTimersByTimeAsync(25);
+  fixture.detectChanges();
+
+  expect(tooltipElement()).not.toBeNull();
+  expect(tooltipOpen(fixture)).toBe(true);
+}
+
+function focusVisibleSelectorFailureKeepsFocusOpeningTooltip(): void {
+  const fixture = createFixture();
+  const anchorElement = button(fixture, 'anchor');
+
+  fixture.componentInstance.triggerOn.set('focus');
+  fixture.detectChanges();
+  stubFocusVisible(anchorElement, new Error('Unsupported selector'));
+  anchorElement.focus();
+  fixture.detectChanges();
+
+  expect(tooltipElement()).not.toBeNull();
+  expect(tooltipOpen(fixture)).toBe(true);
+}
+
 describe('NdwuTooltipDirective', () => {
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', TestResizeObserver);
@@ -485,6 +590,7 @@ describe('NdwuTooltipDirective', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -517,4 +623,11 @@ describe('NdwuTooltipDirective', () => {
   );
   it('reads root scroller scroll-padding for observer rootMargin', readsScrollPaddingFromRootScrollerForRootMargin);
   it('uses zero rootMargin without scroll-padding', usesZeroRootMarginWithoutScrollPadding);
+  it('does not open on focus without focus-visible', focusWithoutFocusVisibleDoesNotOpenTooltip);
+  it('closes after mouse focus leaves trigger', mouseFocusClosesAfterPointerLeaves);
+  it('keeps focus-visible tooltip open across hover', keyboardFocusKeepsTooltipOpenAcrossHover);
+  it(
+    'keeps focus opening tooltip when focus-visible selector throws',
+    focusVisibleSelectorFailureKeepsFocusOpeningTooltip,
+  );
 });

@@ -30,6 +30,7 @@ export abstract class NdwuFormFieldBase<T> implements ControlValueAccessor {
   private isValidationStateInitialized: boolean = false;
 
   constructor(
+    // eslint-disable-next-line @angular-eslint/prefer-inject -- not a DI token: subclasses pass their default value
     defaultValue: T,
   ) {
     this.inputValue = defaultValue;

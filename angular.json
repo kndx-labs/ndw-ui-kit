@@ -100,6 +100,33 @@
             ],
             "outputDir": "dist/storybook"
           }
+        },
+        "build-tests": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/ndw-ui-kit-tests",
+            "tsConfig": "tsconfig.spec.json",
+            "polyfills": [],
+            "extractLicenses": false,
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src/lib",
+                ".sass-aliases/src"
+              ]
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "ndw-ui-kit:build-tests",
+            "runner": "vitest",
+            "include": [
+              "**/*.spec.ts",
+              "../charts/**/*.spec.ts"
+            ],
+            "tsConfig": "tsconfig.spec.json"
+          }
         }
       }
     },
@@ -229,18 +256,6 @@
             }
           },
           "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test",
-          "options": {
-            "buildTarget": "playground:build:development",
-            "runner": "vitest",
-            "include": [
-              "../lib/**/*.spec.ts",
-              "../charts/**/*.spec.ts"
-            ],
-            "tsConfig": "tsconfig.spec.json"
-          }
         }
       }
     }

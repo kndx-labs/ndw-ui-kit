@@ -26,6 +26,7 @@
     "../src/storybook/**/*.ts"
   ],
   "exclude": [
-    "./addons/angular-manifest/**"
+    "./addons/angular-manifest/**",
+    "./pages/**"
   ]
 }

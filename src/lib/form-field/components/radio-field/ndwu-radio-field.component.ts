@@ -42,6 +42,7 @@ export class NdwuRadioFieldComponent<T = NdwuOption> extends NdwuFormFieldBase<s
   });
 
   constructor(
+    // eslint-disable-next-line @angular-eslint/prefer-inject -- overrides the base NgControl; changing it is a breaking change
     protected override ngControl: NgControl,
   ) {
     super('');

@@ -49,6 +49,7 @@ export class NdwuFileUploadFieldComponent extends NdwuFormFieldBase<NdwuFileInpu
   public readonly effectiveSize = computed(() => this.fileUpload()?.effectiveSize() ?? NDWU_SIZE.XL);
 
   constructor(
+    // eslint-disable-next-line @angular-eslint/prefer-inject -- overrides the base NgControl; changing it is a breaking change
     protected override readonly ngControl: NgControl,
   ) {
     super([]);

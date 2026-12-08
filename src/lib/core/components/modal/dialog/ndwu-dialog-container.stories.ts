@@ -23,6 +23,7 @@ import {SbModalFormComponent} from '@sb/demos/modal-form.component';
 import {SbModalGrowingComponent} from '@sb/demos/modal-growing.component';
 import {SbModalInitialFocusComponent} from '@sb/demos/modal-initial-focus.component';
 import {SbModalLongTextComponent} from '@sb/demos/modal-long-text.component';
+import {SbModalNestedComponent} from '@sb/demos/modal-nested.component';
 import {SbModalOpenFn} from '@sb/helpers/modal-opener.component';
 import {
   AfterClosedArg,
@@ -741,6 +742,69 @@ export const ConfirmOnClose: Story = {
       template: lines([
         modalOpener('Confirm to close', 'openConfirmClose'),
         modalOpener('Delayed close', 'openDelayedClose'),
+      ]),
+    };
+  },
+};
+
+const VIEWPORT_NOTE = 'Switch the Viewport toolbar to a mobile size on the story page, then open the dialog.';
+
+const NESTED_CONFIG: NdwuDialogConfig = {
+  title: 'Parent dialog',
+  data: {level: 1},
+};
+
+const NESTED_STACK_CONFIG: NdwuDialogConfig = {...NESTED_CONFIG, stackingOnMobile: 'stack'};
+const NESTED_NONE_CONFIG: NdwuDialogConfig = {...NESTED_CONFIG, stackingOnMobile: 'none'};
+
+const openNested = openDialogWith(SbModalNestedComponent, NESTED_CONFIG);
+const openNestedStack = openDialogWith(SbModalNestedComponent, NESTED_STACK_CONFIG);
+const openNestedNone = openDialogWith(SbModalNestedComponent, NESTED_NONE_CONFIG);
+
+const NESTED_SOURCE = `${
+  modalSources(
+    modalSource('openDialog', NESTED_CONFIG, 'NestedDialogComponent'),
+    modalSource('openDialog', NESTED_STACK_CONFIG, 'NestedDialogComponent'),
+    modalSource('openDialog', NESTED_NONE_CONFIG, 'NestedDialogComponent'),
+  )
+}
+
+export class NestedDialogComponent {
+  private readonly modalRef = inject(NDWU_MODAL_REF);
+  private readonly modalService = inject(NdwuModalService);
+  private readonly injector = inject(Injector);
+  private readonly data = inject<{level: number}>(NDWU_MODAL_DATA);
+  private childRef: NdwuModalRef | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.childRef?.close());
+  }
+
+  protected openNested(): void {
+    const level = this.data.level + 1;
+
+    this.childRef = this.modalService.openDialog(NestedDialogComponent, {
+      title: \`Nested dialog (level \${level})\`,
+      data: {level},
+      stackingOnMobile: this.modalRef.config.stackingOnMobile ?? 'replace',
+      injector: this.injector,
+    });
+  }
+}`;
+
+export const NestedDialogs: Story = {
+  parameters: modalStoryParameters(
+    NESTED_SOURCE,
+    `A dialog opened from another dialog. \`stackingOnMobile\` changes only the phone animation: by default (\`replace\`) the parent collapses while the child fades in and comes back after it closes, \`stack\` keeps the parent expanded under the child, \`none\` opens and closes without animation. On wider screens the modes look the same. The mode is read from the dialog being opened, so the content passes its own \`stackingOnMobile\` and \`injector\` to the child. ${VIEWPORT_NOTE} Content code: \`.storybook/demos/modal-nested.component.ts\`.`,
+  ),
+  decorators: [withRowLayout],
+  render: (args) => {
+    return {
+      props: {afterClosed: args.afterClosed, openNested, openNestedStack, openNestedNone},
+      template: lines([
+        modalOpener('Default (replace)', 'openNested'),
+        modalOpener('Stack', 'openNestedStack'),
+        modalOpener('None', 'openNestedNone'),
       ]),
     };
   },

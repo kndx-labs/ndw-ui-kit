@@ -6,7 +6,6 @@ export * from './dom';
 export * from './escape';
 export * from './expansion-tracking';
 export * from './file.utils';
-export * from './handset-viewport';
 export * from './option-rows';
 export * from './size-flags';
 export * from './theme-class';

@@ -30,7 +30,7 @@ import {NdwuPopoverTriggerDirective, ndwuCreateDropdownController} from '@ndw-ui
 import {
   type OptionRow,
   buildOptionRows,
-  injectHandsetViewport,
+  injectIsHandset,
   optionGroupHeaderId,
   optionRowKey,
   trackExpansionTransitions,
@@ -149,7 +149,7 @@ export class NdwuAutocompleteComponent implements NdwuControl {
 
   private skipNextFocusOpen = false;
 
-  protected readonly isMobileViewport = injectHandsetViewport();
+  protected readonly isMobileViewport = injectIsHandset();
 
   protected readonly langChange = toSignal(this.translation.onLangChange$);
 

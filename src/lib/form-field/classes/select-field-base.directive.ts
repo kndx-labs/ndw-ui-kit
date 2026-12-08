@@ -23,7 +23,7 @@ import {
 import {NdwuComboboxDirective} from '@ndw-ui-kit/core/aria';
 import {ndwuCreateDropdownController} from '@ndw-ui-kit/core/popover';
 import {
-  injectHandsetViewport,
+  injectIsHandset,
   optionGroupHeaderId,
   optionRowKey,
   trackExpansionTransitions,
@@ -54,7 +54,7 @@ export abstract class NdwuSelectFieldBase<T> extends NdwuFormFieldBase<T> implem
   protected readonly sizeSvc = inject(NdwuSizeDirective);
   protected readonly dropdownControllerFactory = ndwuCreateDropdownController;
   protected readonly registry = inject(NdwuInteractionRegistry);
-  protected readonly isMobileViewport: Signal<boolean> = injectHandsetViewport();
+  protected readonly isMobileViewport: Signal<boolean> = injectIsHandset();
 
   protected readonly combobox = viewChild(NdwuComboboxDirective);
   protected readonly formField = viewChild(NdwuFormFieldComponent);

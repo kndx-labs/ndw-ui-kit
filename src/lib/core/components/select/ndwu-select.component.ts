@@ -28,7 +28,7 @@ import {NdwuPopoverTriggerDirective, ndwuCreateDropdownController} from '@ndw-ui
 import {
   type OptionRow,
   buildOptionRows,
-  injectHandsetViewport,
+  injectIsHandset,
   optionGroupHeaderId,
   optionRowKey,
   trackExpansionTransitions,
@@ -131,7 +131,7 @@ export class NdwuSelectComponent<T = NdwuOption> implements NdwuControl {
   public readonly currentValue = linkedSignal(() => this.value());
 
   protected readonly generatedId = uniqueId('ndwu-select-');
-  protected readonly isMobileViewport = injectHandsetViewport();
+  protected readonly isMobileViewport = injectIsHandset();
   protected readonly combobox = viewChild.required(NdwuComboboxDirective);
   protected readonly triggerResize = viewChild.required(NdwuResizeObserverDirective);
   protected readonly panelRef = viewChild<NdwuDropdownPanelComponent, ElementRef<HTMLElement>>(

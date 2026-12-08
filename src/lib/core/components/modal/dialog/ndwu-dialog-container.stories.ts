@@ -880,7 +880,12 @@ const INJECTOR_CONFIG: NdwuDialogConfig = {title: INJECTOR_TITLE};
 const openWithInjector = openDialogWith(SbModalInjectorComponent, INJECTOR_CONFIG);
 const openWithoutInjector: SbModalOpenFn = ({modal}) => modal.openDialog(SbModalInjectorComponent, INJECTOR_CONFIG);
 
-const INJECTOR_SOURCE = `@Component({
+const INJECTOR_SOURCE = `@Injectable()
+export class ScopedService {
+  public readonly label = 'Story component provider';
+}
+
+@Component({
   providers: [ScopedService],
   imports: [NdwuButtonComponent],
   template: \`
@@ -911,7 +916,7 @@ export class ScopedContentComponent {
 export const CustomInjector: Story = {
   parameters: modalStoryParameters(
     INJECTOR_SOURCE,
-    '`config.injector` is the parent injector of the content. With a component injector the content resolves that component\'s providers (here `SbModalScopedService`, provided by the story); without it the root injector is used and the provider is missing. Content code: `.storybook/demos/modal-injector.component.ts`.',
+    '`config.injector` is the parent injector of the content. With a component injector the content resolves that component\'s providers (here `ScopedService` from the story\'s `providers`); without it the root injector is used and the provider is missing. Content code: `.storybook/demos/modal-injector.component.ts`.',
   ),
   decorators: [withRowLayout, moduleMetadata({providers: [SbModalScopedService]})],
   render: (args) => {

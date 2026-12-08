@@ -22,6 +22,7 @@ import {SB_CLOSE_DELAY_MS, SbModalDelayedCloseComponent} from '@sb/demos/modal-d
 import {SbModalFormComponent} from '@sb/demos/modal-form.component';
 import {SbModalGrowingComponent} from '@sb/demos/modal-growing.component';
 import {SbModalInitialFocusComponent} from '@sb/demos/modal-initial-focus.component';
+import {SbModalInjectorComponent, SbModalScopedService} from '@sb/demos/modal-injector.component';
 import {SbModalLongTextComponent} from '@sb/demos/modal-long-text.component';
 import {SbModalNestedComponent} from '@sb/demos/modal-nested.component';
 import {SbModalOpenFn} from '@sb/helpers/modal-opener.component';
@@ -805,6 +806,58 @@ export const NestedDialogs: Story = {
         modalOpener('Default (replace)', 'openNested'),
         modalOpener('Stack', 'openNestedStack'),
         modalOpener('None', 'openNestedNone'),
+      ]),
+    };
+  },
+};
+
+const INJECTOR_TITLE = 'Custom injector';
+
+const INJECTOR_CONFIG: NdwuDialogConfig = {title: INJECTOR_TITLE};
+
+const openWithInjector = openDialogWith(SbModalInjectorComponent, INJECTOR_CONFIG);
+const openWithoutInjector: SbModalOpenFn = ({modal}) => modal.openDialog(SbModalInjectorComponent, INJECTOR_CONFIG);
+
+const INJECTOR_SOURCE = `@Component({
+  providers: [ScopedService],
+  imports: [NdwuButtonComponent],
+  template: \`
+<button ndwu-button label="With custom injector" (click)="openWithInjector()"></button>
+<button ndwu-button label="With default injector" (click)="openWithoutInjector()"></button>
+\`,
+})
+export class InjectorExampleComponent {
+  private readonly modalService = inject(NdwuModalService);
+  private readonly injector = inject(Injector);
+
+  protected openWithInjector(): void {
+    this.modalService.openDialog(ScopedContentComponent, {
+      title: ${objectSource(INJECTOR_TITLE)},
+      injector: this.injector,
+    });
+  }
+
+  protected openWithoutInjector(): void {
+    this.modalService.openDialog(ScopedContentComponent, ${objectSource(INJECTOR_CONFIG, 2)});
+  }
+}
+
+export class ScopedContentComponent {
+  protected readonly scopedService = inject(ScopedService, {optional: true});
+}`;
+
+export const CustomInjector: Story = {
+  parameters: modalStoryParameters(
+    INJECTOR_SOURCE,
+    '`config.injector` is the parent injector of the content. With a component injector the content resolves that component\'s providers (here `SbModalScopedService`, provided by the story) and its size; without it the root injector is used, the provider is missing and the buttons keep the default size. Content code: `.storybook/demos/modal-injector.component.ts`.',
+  ),
+  decorators: [withRowLayout, moduleMetadata({providers: [SbModalScopedService]})],
+  render: (args) => {
+    return {
+      props: {afterClosed: args.afterClosed, openWithInjector, openWithoutInjector},
+      template: lines([
+        modalOpener('With custom injector', 'openWithInjector'),
+        modalOpener('With default injector', 'openWithoutInjector'),
       ]),
     };
   },

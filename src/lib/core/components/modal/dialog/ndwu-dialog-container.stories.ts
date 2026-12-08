@@ -931,12 +931,12 @@ export const CustomInjector: Story = {
 };
 
 const OVER_DRAWER_TITLE = 'Drawer';
-const OVER_DRAWER_DESCRIPTION = 'Open a dialog on top of this drawer. On phones the drawer stays in place under it.';
+const OVER_DRAWER_DESCRIPTION = 'Open a dialog on top of this drawer.';
 const OPEN_ON_TOP_LABEL = 'Open dialog on top';
 
 const OVER_DRAWER_DIALOG_CONFIG: NdwuDialogConfig = {
   title: 'Dialog over a drawer',
-  description: 'The drawer under it is not collapsed: only dialogs take part in the phone switch animation.',
+  description: 'Close it to return to the drawer.',
   buttons: [CLOSE_BUTTON],
 };
 
@@ -950,15 +950,15 @@ const openDrawerWithDialog: SbModalOpenFn = ({modal, injector}) => {
       {
         label: OPEN_ON_TOP_LABEL,
         variant: 'primary',
-        onClick: (ref) => {
+        onClick: () => {
           dialogRef = modal.openDialog(NdwuDialogContainerComponent, {...OVER_DRAWER_DIALOG_CONFIG, injector});
-
-          ref.afterClosed$.subscribe(() => dialogRef?.close());
         },
       },
     ],
     injector,
   });
+
+  drawerRef.afterClosed$.subscribe(() => dialogRef?.close());
 
   return {
     afterClosed$: drawerRef.afterClosed$,

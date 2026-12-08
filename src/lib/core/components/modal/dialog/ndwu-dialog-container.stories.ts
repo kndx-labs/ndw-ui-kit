@@ -6,6 +6,7 @@ import {
   NdwuConfirmModalConfig,
   NdwuDialogConfig,
   NdwuDialogContainerComponent,
+  NdwuDrawerContainerComponent,
   NdwuModalActionsDirective,
   NdwuModalBodyDirective,
   NdwuModalButton,
@@ -859,6 +860,76 @@ export const CustomInjector: Story = {
         modalOpener('With custom injector', 'openWithInjector'),
         modalOpener('With default injector', 'openWithoutInjector'),
       ]),
+    };
+  },
+};
+
+const OVER_DRAWER_TITLE = 'Drawer';
+const OVER_DRAWER_DESCRIPTION = 'Open a dialog on top of this drawer. On phones the drawer stays in place under it.';
+const OPEN_ON_TOP_LABEL = 'Open dialog on top';
+
+const OVER_DRAWER_DIALOG_CONFIG: NdwuDialogConfig = {
+  title: 'Dialog over a drawer',
+  description: 'The drawer under it is not collapsed: only dialogs take part in the phone switch animation.',
+  buttons: [CLOSE_BUTTON],
+};
+
+const openDrawerWithDialog: SbModalOpenFn = ({modal, injector}) => {
+  let dialogRef: NdwuModalRef | null = null;
+
+  const drawerRef = modal.openDrawer(NdwuDrawerContainerComponent, {
+    title: OVER_DRAWER_TITLE,
+    description: OVER_DRAWER_DESCRIPTION,
+    buttons: [
+      {
+        label: OPEN_ON_TOP_LABEL,
+        variant: 'primary',
+        onClick: (ref) => {
+          dialogRef = modal.openDialog(NdwuDialogContainerComponent, {...OVER_DRAWER_DIALOG_CONFIG, injector});
+
+          ref.afterClosed$.subscribe(() => dialogRef?.close());
+        },
+      },
+    ],
+    injector,
+  });
+
+  return {
+    afterClosed$: drawerRef.afterClosed$,
+    close: () => {
+      dialogRef?.close();
+      drawerRef.close();
+    },
+  };
+};
+
+const OVER_DRAWER_SOURCE = `this.modalService.openDrawer(NdwuDrawerContainerComponent, {
+  title: ${objectSource(OVER_DRAWER_TITLE)},
+  description: ${objectSource(OVER_DRAWER_DESCRIPTION)},
+  buttons: [
+    {
+      label: ${objectSource(OPEN_ON_TOP_LABEL)},
+      variant: 'primary',
+      onClick: (drawerRef) => {
+        const dialogRef = this.modalService.openDialog(NdwuDialogContainerComponent, ${
+  objectSource(OVER_DRAWER_DIALOG_CONFIG, 4)
+});
+
+        drawerRef.afterClosed$.subscribe(() => dialogRef.close());
+      },
+    },
+  ],
+});`;
+
+export const DialogOverDrawer: Story = {
+  parameters: modalStoryParameters(
+    OVER_DRAWER_SOURCE,
+    `A footer button with \`onClick\` opens a dialog over the drawer and does not close the drawer. On phones only dialogs take part in the switch animation, so the drawer stays in place under the dialog. Closing the drawer closes the dialog. ${VIEWPORT_NOTE}`,
+  ),
+  render: (args) => {
+    return {
+      props: {afterClosed: args.afterClosed, openDrawerWithDialog},
+      template: modalOpener('Open drawer', 'openDrawerWithDialog'),
     };
   },
 };

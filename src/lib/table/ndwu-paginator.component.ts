@@ -1,14 +1,15 @@
 import {ChangeDetectionStrategy, Component, computed, inject, input, model, output} from '@angular/core';
-import {FormsModule} from '@angular/forms';
 import {
   NDWU_ICON_NAME,
   NDWU_SIZE_TOKEN,
+  NdwuFormFieldComponent,
   NdwuIconButtonComponent,
   type NdwuOption,
+  NdwuSelectComponent,
   NdwuSizeDirective,
 } from '@ndw-ui-kit/core';
-import {NdwuSelectFieldComponent} from '@ndw-ui-kit/core/form-field';
 import {NdwuLocalizePipe} from '@ndw-ui-kit/core/l10n';
+import {uniqueId} from '@ndw-ui-kit/core/utils';
 import type {NdwuTableTranslationTexts} from './ndwu-table.types';
 
 export interface NdwuPageEvent {
@@ -31,7 +32,7 @@ const DEFAULT_PAGINATOR_TEXTS = {
   selector: 'ndwu-paginator',
   exportAs: 'ndwuPaginator',
   templateUrl: './ndwu-paginator.component.html',
-  imports: [FormsModule, NdwuLocalizePipe, NdwuIconButtonComponent, NdwuSelectFieldComponent],
+  imports: [NdwuLocalizePipe, NdwuFormFieldComponent, NdwuIconButtonComponent, NdwuSelectComponent],
   styleUrl: './ndwu-paginator.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [{
@@ -54,6 +55,7 @@ const DEFAULT_PAGINATOR_TEXTS = {
 export class NdwuPaginatorComponent {
   protected readonly ICON_NAME = NDWU_ICON_NAME;
   protected readonly sizeSvc = inject(NdwuSizeDirective);
+  protected readonly sizeLabelId = uniqueId('ndwu-paginator-size-');
 
   protected readonly rootClass = computed(() => `ndwu-paginator ndwu-paginator--${this.sizeSvc.effectiveSize()}`);
 

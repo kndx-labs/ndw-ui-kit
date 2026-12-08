@@ -11,9 +11,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {toSignal} from '@angular/core/rxjs-interop';
-import {BreakpointObserver} from '@angular/cdk/layout';
-import {map} from 'rxjs';
 import {
   NDWU_ICON_NAME,
   type NdwuControl,
@@ -25,7 +22,13 @@ import {
 } from '@ndw-ui-kit/core';
 import {NdwuComboboxDirective} from '@ndw-ui-kit/core/aria';
 import {ndwuCreateDropdownController} from '@ndw-ui-kit/core/popover';
-import {HANDSET_BREAKPOINT, optionGroupHeaderId, optionRowKey, uniqueId} from '@ndw-ui-kit/core/utils';
+import {
+  injectHandsetViewport,
+  optionGroupHeaderId,
+  optionRowKey,
+  trackExpansionTransitions,
+  uniqueId,
+} from '@ndw-ui-kit/core/utils';
 import {NdwuFormFieldBase} from './form-field-base';
 
 const SELECT_FOCUS_TYPE: NdwuInteractionFocusType = 'select';
@@ -49,11 +52,9 @@ const SELECT_FOCUS_TYPE: NdwuInteractionFocusType = 'select';
 export abstract class NdwuSelectFieldBase<T> extends NdwuFormFieldBase<T> implements NdwuControl, OnInit {
   protected readonly injector = inject(Injector);
   protected readonly sizeSvc = inject(NdwuSizeDirective);
-  protected readonly breakpoint = inject(BreakpointObserver);
   protected readonly dropdownControllerFactory = ndwuCreateDropdownController;
   protected readonly registry = inject(NdwuInteractionRegistry);
-
-  protected readonly isMobileViewport: Signal<boolean>;
+  protected readonly isMobileViewport: Signal<boolean> = injectHandsetViewport();
 
   protected readonly combobox = viewChild(NdwuComboboxDirective);
   protected readonly formField = viewChild(NdwuFormFieldComponent);
@@ -123,13 +124,6 @@ export abstract class NdwuSelectFieldBase<T> extends NdwuFormFieldBase<T> implem
 
     this.idValue = uniqueId(idPrefix);
 
-    this.isMobileViewport = toSignal(
-      this.breakpoint
-        .observe(HANDSET_BREAKPOINT)
-        .pipe(map((r) => r.matches)),
-      {initialValue: this.breakpoint.isMatched(HANDSET_BREAKPOINT)},
-    );
-
     this.initFocusTracking();
     this.initExpansionTracking();
 
@@ -181,23 +175,13 @@ export abstract class NdwuSelectFieldBase<T> extends NdwuFormFieldBase<T> implem
    * same signal.
    */
   protected initExpansionTracking(): void {
-    let wasExpanded = false;
-
-    effect(
-      () => {
-        const expanded = this.combobox()?.expanded() ?? false;
-
-        if (!wasExpanded && expanded) {
-          this.onPanelOpened();
-        }
-
-        if (wasExpanded && !expanded) {
-          this.onPanelClosed();
-        }
-
-        wasExpanded = expanded;
+    trackExpansionTransitions(
+      () => this.combobox()?.expanded() ?? false,
+      {
+        onOpen: () => this.onPanelOpened(),
+        onClose: () => this.onPanelClosed(),
       },
-      {injector: this.injector},
+      this.injector,
     );
   }
 

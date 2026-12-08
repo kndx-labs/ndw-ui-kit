@@ -67,7 +67,7 @@
         [size]="dropdownSize()"
         [maxVisibleOptions]="maxVisibleOptions()"
         [comboboxRef]="combobox()"
-        [values]="inputValue ? [inputValue] : []"
+        [values]="empty ? [] : [inputValue]"
         selectionMode="explicit"
         (valuesChange)="onSelectionChange($event)"
       >

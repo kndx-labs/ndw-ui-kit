@@ -850,7 +850,7 @@ export class ScopedContentComponent {
 export const CustomInjector: Story = {
   parameters: modalStoryParameters(
     INJECTOR_SOURCE,
-    '`config.injector` is the parent injector of the content. With a component injector the content resolves that component\'s providers (here `SbModalScopedService`, provided by the story) and its size; without it the root injector is used, the provider is missing and the buttons keep the default size. Content code: `.storybook/demos/modal-injector.component.ts`.',
+    '`config.injector` is the parent injector of the content. With a component injector the content resolves that component\'s providers (here `SbModalScopedService`, provided by the story); without it the root injector is used and the provider is missing. Content code: `.storybook/demos/modal-injector.component.ts`.',
   ),
   decorators: [withRowLayout, moduleMetadata({providers: [SbModalScopedService]})],
   render: (args) => {

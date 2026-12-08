@@ -969,23 +969,25 @@ const openDrawerWithDialog: SbModalOpenFn = ({modal, injector}) => {
   };
 };
 
-const OVER_DRAWER_SOURCE = `this.modalService.openDrawer(NdwuDrawerContainerComponent, {
+const OVER_DRAWER_SOURCE = `let dialogRef: NdwuModalRef | null = null;
+
+const drawerRef = this.modalService.openDrawer(NdwuDrawerContainerComponent, {
   title: ${objectSource(OVER_DRAWER_TITLE)},
   description: ${objectSource(OVER_DRAWER_DESCRIPTION)},
   buttons: [
     {
       label: ${objectSource(OPEN_ON_TOP_LABEL)},
       variant: 'primary',
-      onClick: (drawerRef) => {
-        const dialogRef = this.modalService.openDialog(NdwuDialogContainerComponent, ${
+      onClick: () => {
+        dialogRef = this.modalService.openDialog(NdwuDialogContainerComponent, ${
   objectSource(OVER_DRAWER_DIALOG_CONFIG, 4)
 });
-
-        drawerRef.afterClosed$.subscribe(() => dialogRef.close());
       },
     },
   ],
-});`;
+});
+
+drawerRef.afterClosed$.subscribe(() => dialogRef?.close());`;
 
 export const DialogOverDrawer: Story = {
   parameters: modalStoryParameters(

@@ -16,7 +16,9 @@ import {
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, moduleMetadata} from '@storybook/angular';
 import {expect, screen, waitFor} from 'storybook/test';
+import {SB_CLOSE_CONFIRM_CONFIG, SbModalConfirmCloseComponent} from '@sb/demos/modal-confirm-close.component';
 import {SbModalCustomSlotsComponent} from '@sb/demos/modal-custom-slots.component';
+import {SB_CLOSE_DELAY_MS, SbModalDelayedCloseComponent} from '@sb/demos/modal-delayed-close.component';
 import {SbModalFormComponent} from '@sb/demos/modal-form.component';
 import {SbModalGrowingComponent} from '@sb/demos/modal-growing.component';
 import {SbModalInitialFocusComponent} from '@sb/demos/modal-initial-focus.component';
@@ -672,6 +674,74 @@ export const AsyncTitleAndDescription: Story = {
     return {
       props: {afterClosed: args.afterClosed, openAsync},
       template: modalOpener('Open async title/description dialog', 'openAsync'),
+    };
+  },
+};
+
+const CONFIRM_CLOSE_CONFIG: NdwuDialogConfig = {
+  title: 'Confirm on close',
+  description: 'Close, ×, Escape and a backdrop click ask first.',
+};
+
+const DELAYED_CLOSE_CONFIG: NdwuDialogConfig = {
+  title: 'Delayed close',
+  description: 'Turn on the delay, then close the dialog.',
+};
+
+const openConfirmClose = openDialogWith(SbModalConfirmCloseComponent, CONFIRM_CLOSE_CONFIG);
+const openDelayedClose = openDialogWith(SbModalDelayedCloseComponent, DELAYED_CLOSE_CONFIG);
+
+const CLOSE_HANDLER_SOURCE = `${modalSource('openDialog', CONFIRM_CLOSE_CONFIG, 'ConfirmCloseComponent')}
+
+${modalSource('openDialog', DELAYED_CLOSE_CONFIG, 'DelayedCloseComponent')}
+
+export class ConfirmCloseComponent {
+  private readonly modalRef = inject(NDWU_MODAL_REF);
+  private readonly modalService = inject(NdwuModalService);
+
+  constructor() {
+    this.modalRef.setCloseHandler(() => {
+      const confirmRef = this.modalService.confirm(${objectSource(SB_CLOSE_CONFIRM_CONFIG, 3)});
+
+      return confirmRef.afterClosed$.pipe(
+        map((result) => result === true),
+        finalize(() => confirmRef.close()),
+      );
+    });
+  }
+}
+
+export class DelayedCloseComponent {
+  private readonly modalRef = inject(NDWU_MODAL_REF);
+  protected readonly isDelayed = signal(false);
+  protected readonly isClosing = signal(false);
+
+  constructor() {
+    this.modalRef.setCloseHandler(() => {
+      if (!this.isDelayed()) {
+        return of(true);
+      }
+
+      this.isClosing.set(true);
+
+      return timer(${SB_CLOSE_DELAY_MS}).pipe(map(() => true));
+    });
+  }
+}`;
+
+export const ConfirmOnClose: Story = {
+  parameters: modalStoryParameters(
+    CLOSE_HANDLER_SOURCE,
+    '`setCloseHandler()` runs before `closeIfAllowed()`, Escape, a backdrop click, × and config footer buttons without `onClick`; content buttons only when they call `closeIfAllowed()`. `true` closes. The handler may answer later: while it runs, more close requests are ignored. `close()` skips the handler and cancels a pending check. Content code: `.storybook/demos/modal-confirm-close.component.ts`, `.storybook/demos/modal-delayed-close.component.ts`.',
+  ),
+  decorators: [withRowLayout],
+  render: (args) => {
+    return {
+      props: {afterClosed: args.afterClosed, openConfirmClose, openDelayedClose},
+      template: lines([
+        modalOpener('Confirm to close', 'openConfirmClose'),
+        modalOpener('Delayed close', 'openDelayedClose'),
+      ]),
     };
   },
 };

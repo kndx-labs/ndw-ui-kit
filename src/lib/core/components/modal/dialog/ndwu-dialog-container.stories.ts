@@ -694,12 +694,25 @@ const DELAYED_CLOSE_CONFIG: NdwuDialogConfig = {
 const openConfirmClose = openDialogWith(SbModalConfirmCloseComponent, CONFIRM_CLOSE_CONFIG);
 const openDelayedClose = openDialogWith(SbModalDelayedCloseComponent, DELAYED_CLOSE_CONFIG);
 
-const CLOSE_HANDLER_SOURCE = `${modalSource('openDialog', CONFIRM_CLOSE_CONFIG, 'ConfirmCloseComponent')}
+const CLOSE_HANDLER_SOURCE = `${
+  modalSources(
+    modalSource('openDialog', CONFIRM_CLOSE_CONFIG, 'ConfirmCloseComponent'),
+    modalSource('openDialog', DELAYED_CLOSE_CONFIG, 'DelayedCloseComponent'),
+  )
+}
 
-${modalSource('openDialog', DELAYED_CLOSE_CONFIG, 'DelayedCloseComponent')}
+@Component({
+  imports: [NdwuButtonComponent, NdwuModalActionsDirective, NdwuModalFooterDirective],
+  template: \`
+<p>Closing this dialog asks for confirmation.</p>
 
+<div *ndwuModalFooter ndwuModalActions>
+  <button ndwu-button variant="primary" label="Close" (click)="modalRef.closeIfAllowed()"></button>
+</div>
+\`,
+})
 export class ConfirmCloseComponent {
-  private readonly modalRef = inject(NDWU_MODAL_REF);
+  protected readonly modalRef = inject(NDWU_MODAL_REF);
   private readonly modalService = inject(NdwuModalService);
 
   constructor() {
@@ -714,8 +727,32 @@ export class ConfirmCloseComponent {
   }
 }
 
+@Component({
+  imports: [NdwuButtonComponent, NdwuModalActionsDirective, NdwuModalFooterDirective, NdwuProgressBarComponent],
+  template: \`
+<div role="status">
+  @if (isClosing()) {
+    <p>Closing…</p>
+  }
+</div>
+
+@if (isClosing()) {
+  <ndwu-progress-bar mode="indeterminate" label="Closing" />
+}
+
+<div *ndwuModalFooter ndwuModalActions>
+  <button
+    ndwu-button
+    variant="secondary"
+    [label]="isDelayed() ? 'Remove close delay' : 'Delay close'"
+    (click)="toggleDelay()"
+  ></button>
+  <button ndwu-button variant="primary" label="Close" (click)="modalRef.closeIfAllowed()"></button>
+</div>
+\`,
+})
 export class DelayedCloseComponent {
-  private readonly modalRef = inject(NDWU_MODAL_REF);
+  protected readonly modalRef = inject(NDWU_MODAL_REF);
   protected readonly isDelayed = signal(false);
   protected readonly isClosing = signal(false);
 
@@ -729,6 +766,14 @@ export class DelayedCloseComponent {
 
       return timer(${SB_CLOSE_DELAY_MS}).pipe(map(() => true));
     });
+  }
+
+  protected toggleDelay(): void {
+    if (this.isClosing()) {
+      return;
+    }
+
+    this.isDelayed.update((isDelayed) => !isDelayed);
   }
 }`;
 

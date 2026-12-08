@@ -25,7 +25,7 @@ import {SbModalGrowingComponent} from '@sb/demos/modal-growing.component';
 import {SbModalInitialFocusComponent} from '@sb/demos/modal-initial-focus.component';
 import {SbModalInjectorComponent, SbModalScopedService} from '@sb/demos/modal-injector.component';
 import {SbModalLongTextComponent} from '@sb/demos/modal-long-text.component';
-import {SbModalNestedComponent} from '@sb/demos/modal-nested.component';
+import {SbModalNestedComponent, SbModalNestedData} from '@sb/demos/modal-nested.component';
 import {SbModalOpenFn} from '@sb/helpers/modal-opener.component';
 import {
   AfterClosedArg,
@@ -796,13 +796,13 @@ export const ConfirmOnClose: Story = {
 
 const VIEWPORT_NOTE = 'Switch the Viewport toolbar to a mobile size on the story page, then open the dialog.';
 
-const NESTED_CONFIG: NdwuDialogConfig = {
+const NESTED_CONFIG: NdwuDialogConfig<SbModalNestedData> = {
   title: 'Parent dialog',
   data: {level: 1},
 };
 
-const NESTED_STACK_CONFIG: NdwuDialogConfig = {...NESTED_CONFIG, stackingOnMobile: 'stack'};
-const NESTED_NONE_CONFIG: NdwuDialogConfig = {...NESTED_CONFIG, stackingOnMobile: 'none'};
+const NESTED_STACK_CONFIG: NdwuDialogConfig<SbModalNestedData> = {...NESTED_CONFIG, stackingOnMobile: 'stack'};
+const NESTED_NONE_CONFIG: NdwuDialogConfig<SbModalNestedData> = {...NESTED_CONFIG, stackingOnMobile: 'none'};
 
 const openNested = openDialogWith(SbModalNestedComponent, NESTED_CONFIG);
 const openNestedStack = openDialogWith(SbModalNestedComponent, NESTED_STACK_CONFIG);
@@ -816,11 +816,27 @@ const NESTED_SOURCE = `${
   )
 }
 
+@Component({
+  imports: [NdwuButtonComponent, NdwuModalActionsDirective, NdwuModalFooterDirective],
+  template: \`
+@if (data.level === 1) {
+  <p>This is the parent dialog. Open a nested dialog from here.</p>
+} @else {
+  <p>This dialog was opened from the dialog below.</p>
+}
+
+<div *ndwuModalFooter ndwuModalActions>
+  <button ndwu-button variant="secondary" label="Open nested dialog" (click)="openNested()"></button>
+  <button ndwu-button variant="primary" label="Close" (click)="modalRef.closeIfAllowed()"></button>
+</div>
+\`,
+})
 export class NestedDialogComponent {
-  private readonly modalRef = inject(NDWU_MODAL_REF);
+  protected readonly modalRef = inject(NDWU_MODAL_REF);
+  protected readonly data = inject<{level: number}>(NDWU_MODAL_DATA);
+
   private readonly modalService = inject(NdwuModalService);
   private readonly injector = inject(Injector);
-  private readonly data = inject<{level: number}>(NDWU_MODAL_DATA);
   private childRef: NdwuModalRef | null = null;
 
   constructor() {

@@ -15,7 +15,7 @@ export const SB_CLOSE_DELAY_MS = 2000;
   selector: 'sb-modal-delayed-close',
   template: `
     @if (isDelayed()) {
-      <p>Close is delayed by 2 s.</p>
+      <p>Close is delayed by {{ delaySeconds }} s.</p>
     } @else {
       <p>Close works at once.</p>
     }
@@ -23,15 +23,18 @@ export const SB_CLOSE_DELAY_MS = 2000;
     <div role="status">
       @if (isClosing()) {
         <p>Closing…</p>
-        <ndwu-progress-bar mode="indeterminate" label="Closing" />
       }
     </div>
+
+    @if (isClosing()) {
+      <ndwu-progress-bar mode="indeterminate" label="Closing" />
+    }
 
     <div *ndwuModalFooter ndwuModalActions>
       <button
         ndwu-button
         variant="secondary"
-        [label]="isDelayed() ? 'Remove close delay' : 'Delay close by 2 s'"
+        [label]="isDelayed() ? 'Remove close delay' : 'Delay close by ' + delaySeconds + ' s'"
         (click)="toggleDelay()"
       ></button>
       <button ndwu-button variant="primary" label="Close" (click)="modalRef.closeIfAllowed()"></button>
@@ -42,6 +45,7 @@ export const SB_CLOSE_DELAY_MS = 2000;
 })
 export class SbModalDelayedCloseComponent {
   protected readonly modalRef = inject<NdwuModalRef>(NDWU_MODAL_REF);
+  protected readonly delaySeconds = SB_CLOSE_DELAY_MS / 1000;
   protected readonly isDelayed = signal(false);
   protected readonly isClosing = signal(false);
 

@@ -110,11 +110,15 @@ const COMPONENT_DEFAULTS: Readonly<Record<string, unknown>> = {
 const LITERAL_BINDINGS = ['axisLabels', 'levelLabels'];
 
 const defaultBinding = (name: string, value: unknown): string => {
-  return literal(value) === literal(COMPONENT_DEFAULTS[name])
-    ? ''
-    : LITERAL_BINDINGS.includes(name)
-    ? ` [${name}]="${literal(value)}"`
-    : ` [${name}]="${name}"`;
+  if (literal(value) === literal(COMPONENT_DEFAULTS[name])) {
+    return '';
+  }
+
+  if (LITERAL_BINDINGS.includes(name)) {
+    return ` [${name}]="${literal(value)}"`;
+  }
+
+  return ` [${name}]="${name}"`;
 };
 
 const withoutDefaults = (code: string, names: readonly string[], args: Record<string, unknown>): string => {

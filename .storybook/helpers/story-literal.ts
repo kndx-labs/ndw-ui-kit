@@ -41,13 +41,19 @@ const objectLiteral = (value: object, format: (item: unknown) => string): string
 };
 
 export const literal = (value: unknown): string => {
-  return Array.isArray(value)
-    ? `[${value.map((item) => literal(item)).join(', ')}]`
-    : isPrimitive(value)
-    ? String(value)
-    : isString(value)
-    ? quote(value)
-    : objectLiteral(value as object, literal);
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => literal(item)).join(', ')}]`;
+  }
+
+  if (isPrimitive(value)) {
+    return String(value);
+  }
+
+  if (isString(value)) {
+    return quote(value);
+  }
+
+  return objectLiteral(value as object, literal);
 };
 
 export const indent = (template: string): string => {

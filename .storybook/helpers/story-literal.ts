@@ -1,5 +1,11 @@
 import {lines} from './story-template';
 
+/**
+ * Prints story data (arrays, objects, strings, primitives) as TypeScript literals for story templates and "Show code".
+ * Written in the subset the `angular-manifest` static evaluator supports, so stories that use it get snippets in
+ * `/manifests/components.json`.
+ */
+
 const IDENTIFIER_START = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_$';
 const IDENTIFIER_PART = `${IDENTIFIER_START}0123456789`;
 

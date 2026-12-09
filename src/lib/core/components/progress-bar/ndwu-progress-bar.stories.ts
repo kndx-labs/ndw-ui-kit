@@ -44,6 +44,7 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
     };
   }),
 ];
+
 const STEP = 10;
 const STEP_MS = 400;
 

@@ -57,6 +57,7 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
     ];
   }),
 ];
+
 const ICON = NDWU_ICON_NAME.DOWNLOAD_S;
 
 const STATUS_ICONS: Readonly<Record<NdwuChipStatus, NdwuIconName>> = {

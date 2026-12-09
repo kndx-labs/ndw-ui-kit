@@ -30,6 +30,7 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
     };
   }),
 ];
+
 const ICON = NDWU_ICON_NAME.BELL_ON_S;
 
 const meta: Meta<BadgeStoryArgs> = {

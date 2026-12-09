@@ -68,6 +68,7 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
     if: {arg: 'status', eq: NDWU_TAG_STATUS.INFO},
   },
 ];
+
 const ICON = NDWU_ICON_NAME.MENU_DRAG_S;
 const FILTER_TAGS: readonly string[] = ['Router', 'Switch', 'Access point', 'Extender', 'Repeater'];
 

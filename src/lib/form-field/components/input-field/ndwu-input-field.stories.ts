@@ -81,6 +81,7 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
     keys: ['form-field-icon-color', 'form-field-icon-hover-color', 'form-field-icon-disabled-color'],
   },
 ];
+
 const REQUIRED_EMAIL = NdwuValidators.required('Enter your email');
 const VALID_EMAIL = NdwuValidators.email('Enter a valid email');
 

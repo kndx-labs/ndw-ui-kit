@@ -1,6 +1,6 @@
-import {ColorControl} from '@storybook/addon-docs/blocks';
+import {ColorControl, TextControl} from '@storybook/addon-docs/blocks';
 import {UndoIcon} from '@storybook/icons';
-import {type ReactElement, createElement, useCallback, useEffect, useRef, useState} from 'react';
+import {type ReactElement, type ReactNode, createElement, useCallback, useEffect, useRef, useState} from 'react';
 import {AddonPanel, Button} from 'storybook/internal/components';
 import {
   useAddonState,
@@ -16,6 +16,7 @@ import {
   CSS_TOKENS_EVENT,
   CSS_TOKENS_PARAM_KEY,
   type CssTokenGroup,
+  type CssTokenKind,
   type CssTokenOverrides,
   type CssTokenOverridesByStory,
   type CssTokenValue,
@@ -44,6 +45,7 @@ interface TokenOverrides {
 
 interface TokenRowProps {
   readonly name: string;
+  readonly kind: CssTokenKind;
   readonly storyId: string;
   readonly generation: number;
   readonly value: CssTokenValue | undefined;
@@ -166,7 +168,36 @@ const useTokenOverrides = (storyId: string): TokenOverrides => {
   };
 };
 
-const TokenRow = ({name, storyId, generation, value, override, onEdit, onReset}: TokenRowProps): ReactElement => {
+const currentValue = (kind: CssTokenKind, computed: string): ReactNode => {
+  if (kind === 'color') {
+    return createElement(Swatch, {title: computed}, createElement('span', {style: {background: computed}}));
+  }
+
+  return computed === '' ? '—' : createElement(Mono, null, computed);
+};
+
+const valueControl = (
+  kind: CssTokenKind,
+  controlKey: string,
+  name: string,
+  override: string | undefined,
+  onChange: (next?: string) => void,
+): ReactElement => {
+  if (kind === 'color') {
+    return createElement(ColorControl, {
+      key: controlKey,
+      name,
+      onChange,
+      ...(override === undefined ? {} : {value: override}),
+    });
+  }
+
+  return createElement(TextControl, {key: controlKey, name, onChange, value: override ?? ''});
+};
+
+const TokenRow = (
+  {name, kind, storyId, generation, value, override, onEdit, onReset}: TokenRowProps,
+): ReactElement => {
   const onChange = useCallback((next?: string) => onEdit(name, generation, next), [onEdit, name, generation]);
   const overridden = override !== undefined;
   const computed = value?.computed ?? '';
@@ -176,21 +207,8 @@ const TokenRow = ({name, storyId, generation, value, override, onEdit, onReset}:
     null,
     createElement('td', null, createElement(overridden ? 'strong' : 'span', null, name)),
     createElement('td', null, value?.default === undefined ? '—' : createElement(Mono, null, value.default)),
-    createElement(
-      'td',
-      null,
-      createElement(Swatch, {title: computed}, createElement('span', {style: {background: computed}})),
-    ),
-    createElement(
-      'td',
-      null,
-      createElement(ColorControl, {
-        key: `${storyId}:${name}:${generation}`,
-        name,
-        onChange,
-        ...(overridden ? {value: override} : {}),
-      }),
-    ),
+    createElement('td', null, currentValue(kind, computed)),
+    createElement('td', null, valueControl(kind, `${storyId}:${name}:${generation}`, name, override, onChange)),
     createElement(
       'td',
       null,
@@ -235,6 +253,7 @@ const groupRows = (
       createElement(TokenRow, {
         key: name,
         name,
+        kind: group.kind ?? 'color',
         storyId,
         generation: state.generationOf(name),
         value: tokens[name],

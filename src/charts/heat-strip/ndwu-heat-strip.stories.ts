@@ -174,8 +174,10 @@ const meta: Meta<NdwuHeatStripComponent<HeatStripDatum>> = {
     ariaLabel: textArgType('Accessible name of the strip, passed through the `localize` pipe'),
     cellLabel: {
       control: false,
-      description:
-        '`(cell, index) => string`: accessible name of each cell instead of the level label; see Custom Cell Label',
+      description: [
+        '`(cell, index) => string`: accessible name of each cell instead of the level and marker labels;',
+        'see Custom Cell Label',
+      ].join(' '),
     },
     levelLabels: {
       control: 'object',

@@ -13,6 +13,7 @@ import {
 } from '@ndw-ui-kit/core';
 import {NdwuHelperMessageComponent, NdwuInputFieldComponent, NdwuValidators} from '@ndw-ui-kit/core/form-field';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, outputArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -36,6 +37,50 @@ type Story = StoryObj<InputFieldStoryArgs>;
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const TYPES: readonly ('text' | 'password')[] = ['text', 'password'];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'default',
+    keys: [
+      'form-field-border-color',
+      'form-field-bg',
+      'form-field-text',
+      'form-field-label-color',
+      'form-field-floating-label-color',
+      'form-field-placeholder-color',
+      'form-field-required-asterisk-color',
+    ],
+  },
+  {
+    title: 'hover',
+    keys: ['form-field-hover-border-color', 'form-field-hover-bg'],
+  },
+  {
+    title: 'focus',
+    keys: ['form-field-focus-border-color', 'form-field-focus-bg'],
+  },
+  {
+    title: 'focus rings',
+    kind: 'text',
+    keys: ['form-field-focus-ring', 'form-field-invalid-focus-ring'],
+  },
+  {
+    title: 'disabled',
+    keys: ['form-field-disabled-bg', 'form-field-disabled-text', 'form-field-disabled-border-color'],
+  },
+  {
+    title: 'readonly',
+    keys: ['form-field-readonly-bg', 'form-field-readonly-text', 'form-field-readonly-border-color'],
+  },
+  {
+    title: 'invalid',
+    keys: ['form-field-invalid-border-color', 'form-field-invalid-hover-border-color'],
+  },
+  {
+    title: 'icon',
+    keys: ['form-field-icon-color', 'form-field-icon-hover-color', 'form-field-icon-disabled-color'],
+  },
+];
 const REQUIRED_EMAIL = NdwuValidators.required('Enter your email');
 const VALID_EMAIL = NdwuValidators.email('Enter a valid email');
 
@@ -45,6 +90,7 @@ const meta: Meta<InputFieldStoryArgs> = {
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

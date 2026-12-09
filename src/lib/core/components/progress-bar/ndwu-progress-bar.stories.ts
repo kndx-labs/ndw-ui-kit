@@ -8,6 +8,7 @@ import {
   NdwuProgressBarMode,
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -29,6 +30,20 @@ const COLORS = Object.values(NDWU_PROGRESS_BAR_COLOR);
 const MODES: readonly NdwuProgressBarMode[] = ['determinate', 'indeterminate'];
 const PROGRESS_STATES = [0, 25, 50, 75, 100];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all colors',
+    keys: ['progress-bar-track-bg', 'progress-bar-track-disabled-bg', 'progress-bar-fill-disabled'],
+  },
+  ...COLORS.map((color) => {
+    return {
+      title: color,
+      keys: [`progress-bar-fill-${color}`],
+      if: {arg: 'color', eq: color},
+    };
+  }),
+];
 const STEP = 10;
 const STEP_MS = 400;
 
@@ -50,6 +65,7 @@ const meta: Meta<ProgressBarStoryArgs> = {
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

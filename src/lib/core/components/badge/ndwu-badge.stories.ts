@@ -1,5 +1,6 @@
 import {NDWU_ICON_NAME, NDWU_SIZE, NdwuBadgeComponent, NdwuBadgeTone} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, iconArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -15,6 +16,20 @@ type Story = StoryObj<BadgeStoryArgs>;
 const TONES: readonly NdwuBadgeTone[] = ['gray', 'negative', 'positive', 'warning', 'blue', 'violet', 'cyan', 'white'];
 const SIZES = [NDWU_SIZE.S, NDWU_SIZE.L, NDWU_SIZE.XL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all tones',
+    keys: ['badge-fg'],
+  },
+  ...TONES.map((tone) => {
+    return {
+      title: tone,
+      keys: [`badge-${tone}-bg`, `badge-${tone}-border`, `badge-${tone}-accent`],
+      if: {arg: 'tone', eq: tone},
+    };
+  }),
+];
 const ICON = NDWU_ICON_NAME.BELL_ON_S;
 
 const meta: Meta<BadgeStoryArgs> = {
@@ -23,6 +38,7 @@ const meta: Meta<BadgeStoryArgs> = {
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

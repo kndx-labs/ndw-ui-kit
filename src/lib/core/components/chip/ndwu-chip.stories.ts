@@ -7,6 +7,7 @@ import {
   NdwuIconName,
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, eventArgType, iconArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -22,6 +23,40 @@ type Story = StoryObj<ChipStoryArgs>;
 const STATUSES: readonly NdwuChipStatus[] = Object.values(NDWU_CHIP_STATUS);
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CHIP_STATUS_TOKEN_SUFFIXES = [
+  'bg',
+  'border',
+  'accent',
+  'hover-bg',
+  'hover-border',
+  'active-bg',
+  'active-border',
+] as const;
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all statuses',
+    keys: ['chip-fg', 'chip-disabled-bg', 'chip-disabled-border', 'chip-disabled-fg', 'chip-disabled-accent'],
+  },
+  ...STATUSES.flatMap((status): CssTokenGroup[] => {
+    const condition = {arg: 'status', eq: status};
+
+    return [
+      {
+        title: status,
+        keys: CHIP_STATUS_TOKEN_SUFFIXES.map((suffix) => `chip-${status}-${suffix}`),
+        if: condition,
+      },
+      {
+        title: `${status} focus ring`,
+        kind: 'text',
+        keys: [`chip-${status}-focus-ring`],
+        if: condition,
+      },
+    ];
+  }),
+];
 const ICON = NDWU_ICON_NAME.DOWNLOAD_S;
 
 const STATUS_ICONS: Readonly<Record<NdwuChipStatus, NdwuIconName>> = {
@@ -49,6 +84,7 @@ const meta: Meta<ChipStoryArgs> = {
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

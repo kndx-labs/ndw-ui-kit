@@ -312,9 +312,10 @@ export const CustomCellLabel: Story = {
     docs: {
       description: {
         story: [
-          '`cellLabel` names each cell instead of its level label.',
+          'The string that `cellLabel` returns becomes the `aria-label` of each cell instead of the level and marker labels, so the strip looks the same as Default.',
           'Here `intervalLabel`, a `(cell, index) => string` function in your component, returns the position and the level, such as `Interval 3, level 3`,',
           'or `Interval 3, no data` for a cell without data.',
+          'See the names in the browser accessibility inspector (DevTools, Accessibility) or with a screen reader.',
         ].join(' '),
       },
     },

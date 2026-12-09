@@ -1,5 +1,6 @@
 import {NDWU_ICON_NAME, NdwuLinkComponent} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {eventArgType, iconArgType} from '@sb/helpers/arg-types';
 import {withRouter} from '@sb/helpers/story-router';
@@ -15,11 +16,27 @@ type Story = StoryObj<LinkStoryArgs>;
 
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'link',
+    keys: [
+      'link-default-color',
+      'link-hover-color',
+      'link-active-color',
+      'link-focus-color',
+      'link-focus-outline',
+      'link-visited-color',
+      'link-disabled-color',
+    ],
+  },
+];
+
 const meta: Meta<LinkStoryArgs> = {
   title: 'Core/Link',
   component: NdwuLinkComponent,
   tags: ['autodocs'],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: 'Anchor link with disabled and external states. Consumers can add `RouterLink` to the same anchor.',

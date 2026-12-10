@@ -1,0 +1,10 @@
+{
+  "include": [
+    "src/lib/**/*.ts",
+    "src/charts/**/*.ts"
+  ],
+  "exclude": [
+    "**/*.spec.ts",
+    "**/*.stories.ts"
+  ]
+}

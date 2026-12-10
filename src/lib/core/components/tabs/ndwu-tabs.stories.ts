@@ -33,7 +33,7 @@ const VARIANTS: readonly NdwuTabVariant[] = ['default', 'bordered'];
 const SCROLL_MODES: readonly NdwuTabsScrollMode[] = ['auto', 'scrollable'];
 const TAB_WIDTH_MODES: readonly NdwuTabWidthMode[] = ['content', 'fixed'];
 const TONES: readonly NdwuBadgeTone[] = ['gray', 'negative', 'positive', 'warning', 'blue', 'violet', 'cyan', 'white'];
-const TAB_FIELDS = ['id', 'label', 'icon', 'badge', 'badgeTone', 'disabled', 'widthMode'] as const;
+const TAB_FIELDS = ['id', 'label', 'panelId', 'icon', 'badge', 'badgeTone', 'disabled', 'widthMode'] as const;
 const SELECTED_TAB_ID = 'tab2';
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 const SELECTION_PREFIX = '[selectedTabId]="selection[';
@@ -152,6 +152,8 @@ const meta: Meta<TabsStoryArgs> = {
           'Tab bar: `ndwu-tabs` renders a `button[ndwu-tab-item]` for each entry of `tabs`.',
           'The app keeps the selection in its own state:',
           'bind `selectedTabId` to it and update it from `tabChange`.',
+          'Keyboard: Tab lands on the selected tab or the first enabled tab; arrows wrap and skip disabled tabs.',
+          'Home and End move focus to the first and last enabled tabs; Enter or Space selects.',
         ].join(' '),
       },
       source: {
@@ -163,8 +165,8 @@ const meta: Meta<TabsStoryArgs> = {
     tabs: {
       control: 'object',
       description: [
-        'Tabs to show: `id`, `label` (passed through `localize`)',
-        'and optional `icon`, `badge`, `badgeTone`, `disabled`, `widthMode`.',
+        'Tabs to show: `id`, `label` (an l10n key, localized for display)',
+        'and optional `panelId` (sets `aria-controls`), `icon`, `badge`, `badgeTone`, `disabled`, `widthMode`.',
         'The item inputs below replace these fields of the first tab',
       ].join(' '),
     },

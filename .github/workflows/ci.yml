@@ -1,0 +1,82 @@
+# Runs lint, tests and release build checks for pull requests and master pushes.
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Prepare Yarn via Corepack
+        run: |
+          PACKAGE_MANAGER=$(node -p "require('./package.json').packageManager")
+          corepack enable
+          corepack prepare "$PACKAGE_MANAGER" --activate
+
+      - name: Resolve Yarn cache dir
+        id: yarn-cache-dir
+        run: echo "dir=$(corepack yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Yarn packages
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          restore-keys: ${{ runner.os }}-yarn-
+
+      - name: Cache Angular build
+        uses: actions/cache@v5
+        with:
+          path: .angular/cache
+          key: ${{ runner.os }}-angular-${{ hashFiles('yarn.lock', 'angular.json') }}
+          restore-keys: ${{ runner.os }}-angular-
+
+      - name: Install dependencies
+        run: corepack yarn install --immutable
+
+      - name: Lint
+        run: corepack yarn lint-all
+
+      - name: Test
+        run: corepack yarn test --watch=false
+
+      - name: Test scripts
+        run: corepack yarn test:scripts
+
+      - name: Build release artifacts
+        run: corepack yarn build:to-publish
+
+      - name: Check generated files
+        run: |
+          if [ -z "$(git status --porcelain --untracked-files=all)" ]; then
+            exit 0
+          fi
+
+          git status --short --untracked-files=all
+          git diff --stat
+          echo "::error::Generated files differ from checkout. Run 'yarn build' locally and commit the regenerated files."
+          exit 1

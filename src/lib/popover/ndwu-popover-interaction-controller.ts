@@ -1,5 +1,6 @@
 import type {NdwuPopoverSession} from './ndwu-popover-session';
 import type {NdwuPopoverTriggerType} from './ndwu-popover.types';
+import {isFocusVisible} from './focus-visible';
 import {dismissOnPointerOutside} from './overlay-utils';
 
 export interface NdwuPopoverInteractionCtx {
@@ -197,7 +198,9 @@ export class NdwuPopoverInteractionController {
       return false;
     }
 
-    return this.ctx.getTriggerElement().contains(focused)
-      || (this.ctx.getOverlayElement()?.contains(focused) ?? false);
+    const trigger = this.ctx.getTriggerElement();
+    const overlay = this.ctx.getOverlayElement();
+
+    return (trigger.contains(focused) && isFocusVisible(focused)) || (overlay?.contains(focused) ?? false);
   }
 }

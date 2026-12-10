@@ -95,8 +95,13 @@ export class NdwuSelectFieldComponent<T = NdwuOption> extends NdwuSelectFieldBas
   public readonly closeButtonAriaLabel = input<string>('Close');
 
   // == NdwuControl ===========================================================
+  /**
+   * Only null, undefined, and '' count as empty. An option with value '' is therefore shown as not selected.
+   */
   public get empty(): boolean {
-    return !this.inputValue;
+    const value = this.inputValue as string | number | null | undefined;
+
+    return value === null || value === undefined || value === '';
   }
 
   protected readonly dropdownSize = computed(() => {

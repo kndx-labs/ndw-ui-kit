@@ -52,7 +52,7 @@ How the Storybook setup of the kit is built, and [how to write stories](#story-r
 │       └── preview.ts                Preview side: applies overrides in one !important rule, reports defaults and colours
 └── helpers/
     ├── story-args.ts                 SizeArg (host-directive size), AdaptiveSizeArg and AriaArgs (alias-keyed ARIA args)
-    ├── arg-types.ts                  Shared argTypes: size, adaptive size, icon, text, boolean, outputs, native events
+    ├── arg-types.ts                  Shared argTypes: size, adaptive size, icon, pictogram, text, boolean, outputs, native events
     ├── args-to-source.ts             "Show code" transform: argsToTemplate bindings -> literal attributes
     ├── story-layout.ts               Row, stack, narrow, box and resizable layout decorators and a value output, left out of "Show code"
     ├── story-viewport.ts             Size flags for adaptiveSize stories from the Breakpoints.Handset media query
@@ -69,7 +69,8 @@ How the Storybook setup of the kit is built, and [how to write stories](#story-r
 
 Stories live next to their components: `src/lib/**/<component-file-name>.stories.ts`. The first model is
 `src/lib/core/components/button/button/ndwu-button.stories.ts`. Pages that don't belong to one component, such as the
-home page, live in `src/storybook/` (see [Home page](#home-page)).
+home page and the registry pages, live in `src/storybook/` (see [Home page](#home-page),
+[Registry pages](#registry-pages)).
 
 ## Files
 
@@ -78,7 +79,7 @@ home page, live in `src/storybook/` (see [Home page](#home-page)).
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `main.ts` | Story globs `src/storybook/**/*.mdx`, `src/storybook/**/*.stories.ts`, `src/lib/**/*.stories.ts`; addons: the local `addons/angular-manifest/preset.ts` (before docs), docs, a11y, themes, `@storybook/addon-mcp` (a11y runs [axe](https://github.com/dequelabs/axe-core), an automated accessibility checker, on every story and lists the violations, such as low text contrast, in the Accessibility panel); serves `src/lib/assets` at `/assets` and `src/storybook/assets` at `/sb-assets`; telemetry off; `angularFilterNonInputControls`, `componentsManifest`; `managerHead` / `previewHead`: when the URL `globals` hold `theme:dark`, the manager gets `color-scheme: dark` on `html`, the preview gets `ndwu-theme-dark` on `html` and the `--ndwu-color-gray-0` background | Icons, pictograms and fonts use `assets/...` URLs, so the assets folder must be served at `/assets`. The filter keeps Compodoc's public non-input members out of the controls. `componentsManifest` and the preset give the MCP server its component manifest. The head snippets run before the first paint, so a reload or a dark link shows no light frame before the scripts load; the kit stylesheet is render-blocking and comes right after the preview head, so the token already has its dark value. They live here instead of `manager-head.html` / `preview-head.html`, so the whole config is in one file |
-| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size global, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults, `storySort` with `Introduction`, then `Guides` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/` |
+| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size global, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults, `storySort` with `Introduction`, then `Guides`, then `Registries` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/` |
 | `manager.ts` | `addons.setConfig` with the theme from the URL `globals` (`theming/storybook-themes.ts`); on `SET_GLOBALS` / `GLOBALS_UPDATED` switches it with `api.setOptions`; imports `./addons/css-tokens/register` | The Storybook UI follows the Theme toolbar. Starting with the URL theme keeps a dark link from opening light |
 | `providers.ts` | `provideHttpClient()`, `provideNdwuAllIcons()` | Separate, so later providers (e.g. localization) are added here without touching `preview.ts`. Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
 | `styles.scss` | Kit theme with font faces, Storybook fixes, layout and overlay classes for stories; see [styles.scss](#stylesscss) | The theme as the playground uses it |
@@ -133,7 +134,7 @@ Imported by stories as `@sb/helpers/<file>`.
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `story-args.ts` | `SizeArg` for the `NdwuSizeDirective` host directive; `AdaptiveSizeArg` (`unbound` / `viewport`) for the `NdwuAdaptiveSizeDirective` host directive; `AriaArgs` for aliased ARIA inputs | `size` comes from a host directive, not from the component class, so Storybook's `Meta<Component>` doesn't see it. The other args are typed by `Meta<Component & Extra>`, which maps signal inputs, outputs and `model()` itself. Compodoc names aliased inputs by alias, so their args are keyed the same way and the ArgTypes table has one row per input |
-| `arg-types.ts` | `sizeArgType(sizes)` (`inherit` = `undefined`, then the sizes the component supports), `adaptiveSizeArgType(description)` (`unbound` / `viewport`, typed as `NdwuSizeFlags` in the table), `iconArgType` (`none` = `null`), `textArgType`, `booleanArgType`, `outputArgType`, `eventArgType` | One definition for every component with a size, an icon or outputs. Not every component supports every size, so each story passes its own list. Compodoc's output docs are filtered out, so outputs and events are declared here |
+| `arg-types.ts` | `sizeArgType(sizes)` (`inherit` = `undefined`, then the sizes the component supports), `adaptiveSizeArgType(description)` (`unbound` / `viewport`, typed as `NdwuSizeFlags` in the table), `iconArgType` (`none` = `null`), `pictogramBaseNameArgType` / `pictogramVariantArgType` (selects over `PICTOGRAM_BASE_NAMES` / `PICTOGRAM_VARIANTS`, also exported), `textArgType`, `booleanArgType`, `outputArgType`, `eventArgType` | One definition for every component with a size, an icon, a pictogram or outputs. Not every component supports every size, so each story passes its own list. No array constant exists for pictogram base names, and the variants are an object, so the lists are built once here. Compodoc's output docs are filtered out, so outputs and events are declared here |
 | `args-to-source.ts` | `argsSourceTransform`: `[variant]="variant"` and `[aria-label]="this['aria-label']"` → literal attributes, drops event bindings, fills `{{ content }}`; `false` is dropped unless the arg starts as `true` (then `[name]="false"`). `withLiveSource` (`decorators/`) re-emits the snippet when a control changes only a value | "Show code" is what app developers copy, so it must be plain markup with the current values. A `false` that only repeats the input default adds noise; one that turns off a `true` default (`resizable`) must stay |
 | `story-layout.ts` | `withRowLayout`, `withStackLayout`, `withNarrowLayout` (200 px box for text that wraps), `withBoxLayout` (160 px `.sb-box` the `stretched` component fills), `withResizableLayout`; `withValueOutput(expression)` shows `{{ expression \| json }}` in a `<pre>` under the story, an array of two decorators (`moduleMetadata` with `JsonPipe`, `componentWrapperDecorator`) spread before `withStackLayout`: `decorators: [...withValueOutput('control.value'), withStackLayout]` | Decorators are left out of "Show code" (`excludeDecorators`), so the layout wrapper and the value output don't end up in the copied snippet |
 | `story-viewport.ts` | `viewportSizeFlags(wide, handset)`: `NdwuSizeFlags` from one module-level signal on `matchMedia(HANDSET_BREAKPOINT)`; `adaptiveSizeBinding(mode)`: `[adaptiveSize]="sizeFlags"` for `viewport`, nothing for `unbound` | `adaptiveSize` takes signals, which no control can edit. The Viewport toolbar resizes the preview iframe, so a media query follows it. `Breakpoints.Handset` is where dropdowns and modals of the kit go mobile. The binding stays as written in "Show code", which shows the app pattern |
@@ -180,6 +181,14 @@ Story-only components for wiring a story template can't hold (handlers, state). 
 | `src/storybook/assets/logo.svg` | Logo for the home page and the manager | Lives outside `src/lib/assets`, which ships with the package |
 | `src/storybook/assets/logo-dark.svg` | White logo for the dark manager theme | The manager can't filter its logo like the home page does |
 | `src/storybook/guides/ai-agents.mdx` | `Guides/AI Agents`: how to connect an AI agent of another project to the MCP server of the dev server, check it and what to check in its result | Plain MDX without tables: addon-docs has no `remark-gfm` here |
+
+### Registry pages
+
+| File | What it does | Why it is built this way |
+|---|---|---|
+| `src/storybook/registries/icon-registry.mdx`, `pictogram-registry.mdx` | Docs pages `Registries/Icon Registry` and `Registries/Pictogram Registry`: heading, short usage text, embedded registry story | Same MDX + hidden story pattern as the home page; two pages so the pictograms are not buried under the icons |
+| `src/storybook/registries/registry.stories.ts` | `Hidden/Registry`, tag `!dev`; stories `Icons` and `Pictograms` render `<sb-registry kind="...">` | One CSF for both MDX pages; no `component:` (Compodoc doesn't read `src/storybook`) |
+| `src/storybook/registries/sb-registry.component.*` | Name filter (`ndwu-input-field`), size checkboxes from the name suffixes, counter, grid of real-size icons or pictograms with captions; names from `NDWU_ICON_NAMES` / `NDWU_PICTOGRAM_NAME` | Ported from the playground icon registry. The whole registry is a themed kit card, because the MDX frame stays white in Dark; explicit `size="XL"` keeps the Size toolbar off; plain English texts, as Storybook has no l10n provider |
 
 ## Story recipes
 

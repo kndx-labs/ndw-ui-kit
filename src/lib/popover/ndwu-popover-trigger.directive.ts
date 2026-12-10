@@ -13,6 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import {normalizeClass} from '@ndw-ui-kit/core/utils';
+import {isFocusVisible} from './focus-visible';
 import {
   NDWU_POPOVER_CONTROLLER_FACTORY,
   type NdwuPopoverController,
@@ -63,7 +64,11 @@ export class NdwuPopoverTriggerDirective implements OnDestroy {
   /** Optional content for template-driven usage. When null, use imperative open()/toggle(). */
   public readonly ndwuPopoverTrigger = input<NdwuDynamicContent<unknown> | null>(null);
 
-  /** Trigger type(s). Can combine e.g. ['hover', 'focus'] for tooltip. Fallback: trigger defaults token, then 'click'. */
+  /**
+   * Trigger type(s). Can combine e.g. ['hover', 'focus'] for tooltip. Fallback: trigger defaults token, then 'click'.
+   * 'focus' opens only on :focus-visible focus (keyboard, or programmatic focus after keyboard); text inputs also
+   * match :focus-visible on mouse click, so a focus tooltip on an input still opens on click.
+   */
   public readonly triggerOn = input<NdwuPopoverTriggerType | NdwuPopoverTriggerType[] | undefined>(undefined);
 
   /** Show delay in ms (hover/focus). Fallback: trigger defaults token, then 0. */
@@ -245,7 +250,7 @@ export class NdwuPopoverTriggerDirective implements OnDestroy {
       return;
     }
 
-    if (!this.disabled() && this.hasTriggerType('focus')) {
+    if (!this.disabled() && this.hasTriggerType('focus') && isFocusVisible(this.elementRef.nativeElement)) {
       this.interaction.scheduleShow(false);
     }
   }

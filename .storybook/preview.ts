@@ -45,7 +45,7 @@ const preview: Preview = {
   parameters: {
     options: {
       storySort: {
-        order: ['Introduction', 'Guides'],
+        order: ['Introduction', 'Guides', 'Registries'],
       },
     },
     controls: {

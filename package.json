@@ -18,7 +18,7 @@
     "build-storybook": "yarn run prepare-icons && yarn run prepare-pictograms && yarn run merge-playground-i18n && STORYBOOK_DISABLE_TELEMETRY=1 ng run ndw-ui-kit:build-storybook && yarn run build-storybook-worker",
     "build-storybook-worker": "tsx scripts/build-storybook-worker.ts",
     "watch": "ng build --project ndw-ui-kit --watch --configuration development",
-    "test": "yarn run prepare-sass-aliases && yarn run merge-playground-i18n && ng test playground",
+    "test": "yarn run prepare-sass-aliases && ng test ndw-ui-kit",
     "fmt": "dprint fmt \"src/**/*.ts\" \"scripts/**/*.ts\" \".storybook/**/*.ts\"",
     "lint:ts-src": "eslint --cache --cache-location .eslintcache-src --max-warnings 0 \"src/**/*.ts\" \"src/**/*.component.html\" \".storybook/**/*.ts\" \".storybook/**/*.component.html\"",
     "lint:ts-scripts": "eslint --cache --cache-location .eslintcache-scripts --max-warnings 0 \"scripts/**/*.ts\"",

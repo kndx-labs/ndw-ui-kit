@@ -101,18 +101,18 @@ export const States: Story = {
     props: {options: OPTIONS},
     template: lines([
       `<ndwu-form-field
-  #field
+  #disabledField
 >
   <ndwu-floating-label label="Disabled" />
   <ndwu-select
     [options]="options"
     value="de"
     [disabled]="true"
-    [ariaLabelledby]="field.labelId()"
+    [ariaLabelledby]="disabledField.labelId()"
   />
 </ndwu-form-field>`,
       `<ndwu-form-field
-  #field
+  #readonlyField
   [readonly]="true"
 >
   <ndwu-floating-label label="Readonly" />
@@ -120,18 +120,18 @@ export const States: Story = {
     [options]="options"
     value="fr"
     [readonly]="true"
-    [ariaLabelledby]="field.labelId()"
+    [ariaLabelledby]="readonlyField.labelId()"
   />
 </ndwu-form-field>`,
       `<ndwu-form-field
-  #field
+  #invalidField
 >
   <ndwu-floating-label label="Invalid" />
   <ndwu-select
     [options]="options"
     value="jp"
     [invalid]="true"
-    [ariaLabelledby]="field.labelId()"
+    [ariaLabelledby]="invalidField.labelId()"
   />
 </ndwu-form-field>`,
     ]),

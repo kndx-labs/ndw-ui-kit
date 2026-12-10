@@ -569,20 +569,58 @@ export class StaticEvaluator {
 
   private block(block: t.BlockStatement, scope: Scope): unknown {
     for (const statement of block.body) {
-      if (t.isReturnStatement(statement)) {
-        return statement.argument ? this.evaluate(statement.argument, scope) : undefined;
-      }
+      const result = this.statement(statement, scope);
 
-      if (t.isVariableDeclaration(statement)) {
-        this.declare(statement, scope);
-      } else if (t.isFunctionDeclaration(statement) && statement.id) {
-        scope.define(statement.id.name, () => this.closure(statement, scope));
-      } else if (!t.isExpressionStatement(statement) && !t.isEmptyStatement(statement)) {
-        throw new Unresolvable(`statement ${statement.type}`);
+      if (result.returned) {
+        return result.value;
       }
     }
 
     return undefined;
+  }
+
+  private statement(statement: t.Statement, scope: Scope): {returned: boolean; value?: unknown} {
+    if (t.isReturnStatement(statement)) {
+      return {returned: true, value: statement.argument ? this.evaluate(statement.argument, scope) : undefined};
+    }
+
+    if (t.isVariableDeclaration(statement)) {
+      this.declare(statement, scope);
+
+      return {returned: false};
+    }
+
+    if (t.isFunctionDeclaration(statement) && statement.id) {
+      scope.define(statement.id.name, () => this.closure(statement, scope));
+
+      return {returned: false};
+    }
+
+    if (t.isExpressionStatement(statement) || t.isEmptyStatement(statement)) {
+      return {returned: false};
+    }
+
+    if (t.isBlockStatement(statement)) {
+      const local = new Scope(scope);
+
+      for (const inner of statement.body) {
+        const result = this.statement(inner, local);
+
+        if (result.returned) {
+          return result;
+        }
+      }
+
+      return {returned: false};
+    }
+
+    if (t.isIfStatement(statement)) {
+      const branch = this.evaluate(statement.test, scope) ? statement.consequent : statement.alternate;
+
+      return branch ? this.statement(branch, scope) : {returned: false};
+    }
+
+    throw new Unresolvable(`statement ${statement.type}`);
   }
 
   private declare(declaration: t.VariableDeclaration, scope: Scope): void {

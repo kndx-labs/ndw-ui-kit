@@ -267,6 +267,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Charts',
+    name: 'Heat Strip',
+    docsId: 'charts-heat-strip--docs',
+    description: 'Row of cells coloured by level with axis labels, a shared tooltip and markers.',
+    ready: false,
+  },
+  {
     group: 'Examples',
     name: 'User Profile Form',
     docsId: 'examples-user-profile-form--docs',

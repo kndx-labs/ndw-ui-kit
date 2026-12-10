@@ -3,6 +3,7 @@
   $ndwu-roboto-font-base-path: '/assets/fonts/roboto'
 );
 @use 'styles/mixins';
+@use '../src/charts/styles/themes' as charts-themes;
 
 .sb-show-main,
 .docs-story {

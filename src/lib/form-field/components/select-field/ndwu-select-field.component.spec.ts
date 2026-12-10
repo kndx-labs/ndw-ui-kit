@@ -124,6 +124,21 @@ async function openPanel<T>(fixture: ComponentFixture<T>): Promise<void> {
   }
 }
 
+async function selectOption<T>(fixture: ComponentFixture<T>, label: string): Promise<void> {
+  await openPanel(fixture);
+
+  const option = [...document.body.querySelectorAll<HTMLElement>('ndwu-styled-option')]
+    .find((element) => element.textContent?.trim() === label);
+
+  if (!option) {
+    throw new Error(`Option ${label} not found.`);
+  }
+
+  option.click();
+  fixture.detectChanges();
+  await fixture.whenStable();
+}
+
 describe('NdwuSelectFieldComponent option state', () => {
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', TestResizeObserver);
@@ -173,6 +188,53 @@ describe('NdwuSelectFieldComponent option state', () => {
     const options = document.body.querySelectorAll<HTMLElement>('ndwu-styled-option');
 
     expect(options.item(0).textContent?.trim()).toBe('A');
+  });
+
+  it('shows FormControl value after it changes following user selection', async () => {
+    const fixture = TestBed.createComponent(SelectFieldTestHostComponent);
+
+    fixture.detectChanges();
+    await selectOption(fixture, 'B');
+
+    expect(fixture.componentInstance.ctrl.value).toBe('b');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('B');
+
+    fixture.componentInstance.ctrl.setValue('a');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('A');
+  });
+
+  it('shows empty display after FormControl reset following user selection', async () => {
+    const fixture = TestBed.createComponent(SelectFieldTestHostComponent);
+
+    fixture.detectChanges();
+    await selectOption(fixture, 'B');
+
+    expect(fixture.componentInstance.ctrl.value).toBe('b');
+
+    fixture.componentInstance.ctrl.reset();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('');
+  });
+
+  it('shows FormControl reset value following user selection', async () => {
+    const fixture = TestBed.createComponent(SelectFieldTestHostComponent);
+
+    fixture.detectChanges();
+    await selectOption(fixture, 'B');
+
+    expect(fixture.componentInstance.ctrl.value).toBe('b');
+
+    fixture.componentInstance.ctrl.reset('a');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('A');
   });
 });
 

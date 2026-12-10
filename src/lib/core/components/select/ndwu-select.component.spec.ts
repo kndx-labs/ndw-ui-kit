@@ -37,7 +37,6 @@ class SelectTestHostComponent {
   ];
 
   public readonly formField = viewChild(NdwuFormFieldComponent);
-  public readonly select = viewChild(NdwuSelectComponent);
   public readonly value = signal<string | number | null>('a');
   public readonly placeholder = signal('Choose one');
   public readonly disabled = signal(false);
@@ -192,7 +191,7 @@ describe('NdwuSelectComponent', () => {
     expect(fixture.componentInstance.values).toEqual([]);
   });
 
-  it('emits one user selection and closes the panel', async () => {
+  it('shows and emits user selection without changing the host value', async () => {
     const fixture = TestBed.createComponent(SelectTestHostComponent);
     const trigger = await openPanel(fixture);
     const option = [...document.body.querySelectorAll<HTMLElement>('ndwu-styled-option')]
@@ -206,20 +205,40 @@ describe('NdwuSelectComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('B');
+    expect(fixture.componentInstance.value()).toBe('a');
     expect(fixture.componentInstance.values).toEqual(['b']);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('updates display through setValue without emitting', () => {
+  it('replaces user selection display when the host value changes', async () => {
     const fixture = TestBed.createComponent(SelectTestHostComponent);
 
     fixture.detectChanges();
-    fixture.componentInstance.select()?.setValue('b');
+
+    const trigger = await openPanel(fixture);
+    const option = [...document.body.querySelectorAll<HTMLElement>('ndwu-styled-option')]
+      .find((element) => element.textContent?.trim() === 'B');
+
+    if (!option) {
+      throw new Error('Option B not found.');
+    }
+
+    option.click();
     fixture.detectChanges();
+    await fixture.whenStable();
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
       .toBe('B');
-    expect(fixture.componentInstance.values).toEqual([]);
+
+    fixture.componentInstance.value.set(0);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('Zero');
+    expect(fixture.componentInstance.values).toEqual(['b']);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('emits blurred when trigger blurs with panel closed', () => {

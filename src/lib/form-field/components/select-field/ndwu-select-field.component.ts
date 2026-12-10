@@ -57,7 +57,6 @@ export class NdwuSelectFieldComponent<T = NdwuOption> extends NdwuFormFieldBase<
   protected readonly hintId = `${uniqueId('ndwu-select-field-')}-hint`;
   protected readonly optionTemplateDirective = contentChild(NdwuOptionTemplateDirective);
   protected readonly formField = viewChild(NdwuFormFieldComponent);
-  protected readonly select = viewChild(NdwuSelectComponent);
 
   protected readonly hasHelperMessage = computed(() => {
     return !!this.errorMessage() || !!this.hint();
@@ -75,7 +74,6 @@ export class NdwuSelectFieldComponent<T = NdwuOption> extends NdwuFormFieldBase<
     const normalizedValue = value ?? '';
 
     super.writeValue(normalizedValue);
-    this.select()?.setValue(value);
   }
 
   public onValueChange(value: string | number): void {

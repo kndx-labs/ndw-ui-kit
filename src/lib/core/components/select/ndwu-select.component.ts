@@ -102,6 +102,10 @@ export class NdwuSelectComponent<T = NdwuOption> implements NdwuControl {
   protected readonly dropdownControllerFactory = ndwuCreateDropdownController;
   protected readonly diOptionConfig = inject(NDWU_OPTION_CONFIG, {optional: true}) ?? null;
 
+  /**
+   * Value of the selected option. User selection updates display and emits
+   * `valueChange`, even if `value` is unchanged. Bind `[(value)]` to keep them in sync.
+   */
   public readonly value = input<string | number | null>(null);
   public readonly options = input<readonly T[]>([]);
   public readonly optionAdapter = input<NdwuOptionAdapter<T> | undefined>(undefined);
@@ -128,7 +132,7 @@ export class NdwuSelectComponent<T = NdwuOption> implements NdwuControl {
   public readonly blurred = output<void>();
 
   public readonly focused = signal(false);
-  public readonly currentValue = linkedSignal(() => this.value());
+  protected readonly currentValue = linkedSignal(() => this.value());
 
   protected readonly generatedId = uniqueId('ndwu-select-');
   protected readonly isMobileViewport = injectIsHandset();
@@ -225,10 +229,6 @@ export class NdwuSelectComponent<T = NdwuOption> implements NdwuControl {
       this.registry.setFocused(SELECT_FOCUS_TYPE, this.id, false);
       this.registry.setOverlayOpen(this.id, false);
     });
-  }
-
-  public setValue(value: string | number | null): void {
-    this.currentValue.set(value);
   }
 
   protected readonly renderRowKey = optionRowKey;

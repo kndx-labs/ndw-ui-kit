@@ -40,7 +40,7 @@ const meta: Meta<SelectStoryArgs> = {
     docs: {
       description: {
         component:
-          'Single selection control without an Angular forms dependency; controlled through `value` and `valueChange`.',
+          'Single selection control without an Angular forms dependency; controlled through `value` and `valueChange`. Put the select in `ndwu-form-field` and set `size` and `readonly` on both the frame and the select.',
       },
       source: {
         transform: argsSourceTransform,
@@ -74,6 +74,7 @@ const meta: Meta<SelectStoryArgs> = {
     props: args,
     template: `<ndwu-form-field
   #field
+  [size]="size"
   [readonly]="readonly"
 >
   <ndwu-floating-label

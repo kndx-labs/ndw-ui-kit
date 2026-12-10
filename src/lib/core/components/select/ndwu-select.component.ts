@@ -60,8 +60,8 @@ const SELECT_FOCUS_TYPE = NDWU_INTERACTION_FOCUS_TYPE.SELECT;
 
 /**
  * Select control without an Angular forms dependency. Place it inside
- * `ndwu-form-field` for correct sizing and frame styles. The frame still needs
- * its own `[readonly]` input to show the readonly appearance.
+ * `ndwu-form-field` for correct sizing and frame styles. The frame needs its
+ * own `[size]` and `[readonly]` inputs.
  */
 @Component({
   selector: 'ndwu-select',

@@ -1,10 +1,11 @@
 @use 'styles/mixins';
+@use 'styles/spacing' as spacing;
 
 $close-btn-offset: 2px;
 
-.ndwu-select-field__trigger {
+.ndwu-select__trigger {
   display: flex;
-  gap: 8px;
+  gap: spacing.$spacing-8;
   justify-content: space-between;
   align-items: center;
   width: 100%;
@@ -21,7 +22,7 @@ $close-btn-offset: 2px;
   }
 }
 
-.ndwu-select-field__trigger-text {
+.ndwu-select__trigger-text {
   flex: 1;
   overflow: hidden;
   min-width: 0;
@@ -33,20 +34,20 @@ $close-btn-offset: 2px;
   }
 }
 
-.ndwu-select-field__trigger-icon {
+.ndwu-select__trigger-icon {
   flex-shrink: 0;
   opacity: 0.7;
 }
 
-.ndwu-select-field__panel-header {
+.ndwu-select__panel-header {
   display: flex;
-  gap: 8px;
+  gap: spacing.$spacing-8;
   justify-content: space-between;
   align-items: center;
   width: 100%;
 }
 
-.ndwu-select-field__panel-label {
+.ndwu-select__panel-title {
   flex: 1;
   overflow: hidden;
   min-width: 0;
@@ -54,12 +55,12 @@ $close-btn-offset: 2px;
   white-space: nowrap;
 }
 
-.ndwu-select-field__panel-close {
+.ndwu-select__panel-close {
   flex-shrink: 0;
   margin-right: -$close-btn-offset;
 }
 
-.ndwu-select-field__option-template {
+.ndwu-select__option-template {
   display: flex;
   gap: var(--ndwu-styled-option-gap);
   align-items: center;

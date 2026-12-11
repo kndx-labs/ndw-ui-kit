@@ -1,3 +1,4 @@
+import {signal} from '@angular/core';
 import {
   NDWU_ICON_NAME,
   NdwuButtonComponent,
@@ -150,6 +151,37 @@ const meta: Meta<TooltipStoryArgs> = {
 export default meta;
 
 export const Default: Story = {};
+
+export const ChangingContent: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: 'Hover to open the tooltip, then click the button. Its text changes while the tooltip stays open.',
+      },
+    },
+  },
+  render: () => {
+    const tooltipContent = signal('Copy');
+
+    return {
+      props: {
+        tooltipContent,
+        markCopied: () => tooltipContent.set('Copied'),
+      },
+      template: `
+        <button
+          ndwu-button
+          variant="secondary"
+          label="Copy"
+          triggerOn="hover"
+          [ndwuTooltip]="tooltipContent()"
+          (click)="markCopied()"
+        ></button>
+      `,
+    };
+  },
+};
 
 export const SingleAndMultiline: Story = {
   parameters: FIXED_STORY_PARAMETERS,

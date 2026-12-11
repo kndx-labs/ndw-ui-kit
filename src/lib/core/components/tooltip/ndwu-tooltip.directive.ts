@@ -23,14 +23,8 @@ import {
   ndwuCreateTooltipController,
 } from '@ndw-ui-kit/core/popover';
 import {NdwuTooltipComponent} from './ndwu-tooltip.component';
-import {
-  NDWU_TOOLTIP_CONTENT,
-  NDWU_TOOLTIP_CONTEXT,
-  NDWU_TOOLTIP_ID,
-  NDWU_TOOLTIP_LIVE,
-  NDWU_TOOLTIP_MAX_WIDTH,
-  type NdwuTooltipContent,
-} from './ndwu-tooltip.tokens';
+import {NDWU_TOOLTIP_STATE} from './ndwu-tooltip.tokens';
+import type {NdwuTooltipContent, NdwuTooltipState} from './ndwu-tooltip.types';
 
 const DEFAULT_TRIGGERS = ['hover'] as const;
 const TOUCH_TRIGGERS = ['click'] as const;
@@ -136,8 +130,17 @@ export class NdwuTooltipDirective {
 
   /** ID of the tooltip element, for `aria-describedby` on targets other than the host. */
   public readonly tooltipId = uniqueId('ndwu-tooltip-');
+  private readonly state: NdwuTooltipState;
 
   constructor() {
+    this.state = {
+      id: this.tooltipId,
+      content: this.ndwuTooltip,
+      context: this.tooltipContext,
+      isLive: this.isLive,
+      maxWidth: this.tooltipMaxWidth,
+    };
+
     this.trigger.registerOverlayConfig(() => this.buildOverlayConfig());
 
     // Clearing the origin re-anchors to the host, matching what a fresh open would do.
@@ -198,12 +201,6 @@ export class NdwuTooltipDirective {
   }
 
   public getProviders(): Provider[] {
-    return [
-      {provide: NDWU_TOOLTIP_ID, useValue: this.tooltipId},
-      {provide: NDWU_TOOLTIP_CONTENT, useValue: this.ndwuTooltip()},
-      {provide: NDWU_TOOLTIP_CONTEXT, useValue: this.tooltipContext},
-      {provide: NDWU_TOOLTIP_LIVE, useValue: this.isLive},
-      {provide: NDWU_TOOLTIP_MAX_WIDTH, useValue: this.tooltipMaxWidth()},
-    ];
+    return [{provide: NDWU_TOOLTIP_STATE, useValue: this.state}];
   }
 }

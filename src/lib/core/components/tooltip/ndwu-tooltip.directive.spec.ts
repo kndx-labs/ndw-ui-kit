@@ -101,10 +101,19 @@ function createMatchMedia(matches: boolean): (query: string) => MediaQueryList {
       id="other"
       type="button"
     >Other</button>
+    <button
+      id="reactive-anchor"
+      type="button"
+      [ndwuTooltip]="reactiveTooltip()"
+      [tooltipMaxWidth]="tooltipMaxWidth()"
+      [triggerOn]="triggerOn()"
+    >Reactive anchor</button>
   `,
 })
 class TooltipTestHostComponent {
   public readonly origin = signal<NdwuPopoverOrigin | null>(null);
+  public readonly reactiveTooltip = signal('Copy');
+  public readonly tooltipMaxWidth = signal<string | null>('8rem');
   public readonly tooltipRestoreFocus = signal(true);
   public readonly triggerOn = signal<NdwuPopoverTriggerType | NdwuPopoverTriggerType[]>('manual');
   public readonly showDelay = signal(0);
@@ -168,6 +177,33 @@ function reportIntersection(target: Element, isIntersecting: boolean): void {
 function openTooltip(fixture: ComponentFixture<TooltipTestHostComponent>): void {
   tooltipDirective(fixture).show();
   fixture.detectChanges();
+}
+
+function updatesContentAndMaxWidthWhileTooltipIsOpen(): void {
+  const fixture = createFixture();
+  const directive = fixture.debugElement.query(By.css('#reactive-anchor'))
+    .injector.get(NdwuTooltipDirective);
+
+  directive.show();
+  fixture.detectChanges();
+
+  const renderedTooltip = tooltipElement();
+
+  if (!renderedTooltip) {
+    throw new Error('Tooltip was not rendered.');
+  }
+
+  expect(renderedTooltip.textContent?.trim()).toBe('Copy');
+  expect(renderedTooltip.style.maxWidth).toBe('8rem');
+
+  fixture.componentInstance.reactiveTooltip.set('Copied');
+  fixture.componentInstance.tooltipMaxWidth.set('16rem');
+  fixture.detectChanges();
+
+  expect(tooltipElement()).toBe(renderedTooltip);
+  expect(renderedTooltip.textContent?.trim()).toBe('Copied');
+  expect(renderedTooltip.style.maxWidth).toBe('16rem');
+  expect(directive.isOpen()).toBe(true);
 }
 
 function exposesOpenStateThroughShowAndHide(): void {
@@ -596,6 +632,7 @@ describe('NdwuTooltipDirective', () => {
   });
 
   it('exposes open state through show and hide', exposesOpenStateThroughShowAndHide);
+  it('updates content and max-width while tooltip stays open', updatesContentAndMaxWidthWhileTooltipIsOpen);
   it('stays open while its host intersects the viewport', staysOpenWhileHostIntersects);
   it('closes when its host leaves the viewport without moving focus', closesWhenHostLeavesWithoutMovingFocus);
   it('tracks tooltipOrigin instead of host after reanchoring', tracksTooltipOriginInsteadOfHost);

@@ -8,17 +8,8 @@ import {
   ndwuCreatePopoverController,
 } from '@ndw-ui-kit/core/popover';
 import {NdwuPopoverComponent} from './ndwu-popover.component';
-import type {NdwuPopoverAlign, NdwuPopoverButton, NdwuPopoverSide} from './ndwu-popover.types';
-import {
-  NDWU_POPOVER_BODY,
-  NDWU_POPOVER_BUTTONS,
-  NDWU_POPOVER_CLOSE_ARIA_LABEL,
-  NDWU_POPOVER_CLOSE_FN,
-  NDWU_POPOVER_ID,
-  NDWU_POPOVER_SHOW_CLOSE,
-  NDWU_POPOVER_SHOW_HEADER,
-  NDWU_POPOVER_TITLE,
-} from './ndwu-popover.tokens';
+import type {NdwuPopoverAlign, NdwuPopoverButton, NdwuPopoverSide, NdwuPopoverState} from './ndwu-popover.types';
+import {NDWU_POPOVER_STATE} from './ndwu-popover.tokens';
 
 const DEFAULT_TRIGGERS = ['click'] as const;
 const DEFAULT_POPOVER_CLASS = 'ndwu-popover';
@@ -65,6 +56,7 @@ const DEFAULT_POPOVER_ALIGN = 'center' as const;
 })
 export class NdwuPopoverDirective {
   private readonly trigger = inject(NdwuPopoverTriggerDirective);
+  private readonly state: NdwuPopoverState;
 
   protected readonly popoverId = uniqueId('ndwu-popover-');
 
@@ -78,6 +70,8 @@ export class NdwuPopoverDirective {
   public readonly popoverShowHeader = input<boolean>(false);
   public readonly popoverShowClose = input<boolean>(true);
   public readonly popoverCloseButtonAriaLabel = input<string>('Close');
+
+  /** While open, pass a new array to update buttons; mutating an existing item is not observed. */
   public readonly popoverButtons = input<NdwuPopoverButton[]>([]);
   public readonly popoverSide = input<NdwuPopoverSide>(DEFAULT_POPOVER_SIDE);
   public readonly popoverAlign = input<NdwuPopoverAlign>(DEFAULT_POPOVER_ALIGN);
@@ -89,6 +83,17 @@ export class NdwuPopoverDirective {
   public readonly triggerOn = input(DEFAULT_TRIGGERS as readonly string[]);
 
   constructor() {
+    this.state = {
+      id: this.popoverId,
+      body: this.ndwuPopover,
+      title: this.popoverTitle,
+      showHeader: this.popoverShowHeader,
+      showClose: this.popoverShowClose,
+      closeAriaLabel: this.popoverCloseButtonAriaLabel,
+      buttons: this.popoverButtons,
+      close: () => this.trigger.close(),
+    };
+
     this.trigger.registerOverlayConfig(() => {
       return {
         providers: this.getProviders(),
@@ -101,15 +106,6 @@ export class NdwuPopoverDirective {
   }
 
   public getProviders(): Provider[] {
-    return [
-      {provide: NDWU_POPOVER_BODY, useValue: this.ndwuPopover()},
-      {provide: NDWU_POPOVER_ID, useValue: this.popoverId},
-      {provide: NDWU_POPOVER_TITLE, useValue: this.popoverTitle()},
-      {provide: NDWU_POPOVER_SHOW_HEADER, useValue: this.popoverShowHeader()},
-      {provide: NDWU_POPOVER_SHOW_CLOSE, useValue: this.popoverShowClose()},
-      {provide: NDWU_POPOVER_CLOSE_ARIA_LABEL, useValue: this.popoverCloseButtonAriaLabel()},
-      {provide: NDWU_POPOVER_BUTTONS, useValue: this.popoverButtons()},
-      {provide: NDWU_POPOVER_CLOSE_FN, useValue: () => this.trigger.close()},
-    ];
+    return [{provide: NDWU_POPOVER_STATE, useValue: this.state}];
   }
 }

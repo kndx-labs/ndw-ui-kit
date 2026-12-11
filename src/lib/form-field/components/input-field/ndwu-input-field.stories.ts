@@ -4,12 +4,15 @@ import {
   NDWU_ICON_NAME,
   NDWU_ICON_NAMES,
   NDWU_SIZE,
+  NdwuAutocompleteComponent,
   NdwuFloatingLabelComponent,
   NdwuFormFieldComponent,
   NdwuHintDirective,
   NdwuIconComponent,
   NdwuInputDirective,
+  NdwuSelectComponent,
   NdwuSuffixDirective,
+  NdwuTextareaComponent,
 } from '@ndw-ui-kit/core';
 import {NdwuHelperMessageComponent, NdwuInputFieldComponent, NdwuValidators} from '@ndw-ui-kit/core/form-field';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
@@ -295,6 +298,73 @@ export const Compound: Story = {
   <ndwu-icon name="${NDWU_ICON_NAME.SEARCH_L}" ndwuSuffix />
   <ndwu-helper-message ndwuHint helperMessage="Searches devices by name" />
 </ndwu-form-field>`,
+  }),
+};
+
+export const ReadonlyComposition: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: [
+          'Manual composition with readonly set on each control.',
+          '`ndwu-form-field` reflects readonly state from its control.',
+        ].join(' '),
+      },
+    },
+  },
+  decorators: [
+    withStackLayout,
+    moduleMetadata({
+      imports: [
+        NdwuAutocompleteComponent,
+        NdwuFloatingLabelComponent,
+        NdwuFormFieldComponent,
+        NdwuInputDirective,
+        NdwuSelectComponent,
+        NdwuTextareaComponent,
+      ],
+    }),
+  ],
+  render: () => ({
+    props: {
+      options: [
+        {value: 'de', label: 'Germany'},
+        {value: 'fr', label: 'France'},
+      ],
+    },
+    template: lines([
+      `<ndwu-form-field>
+  <ndwu-floating-label label="Input" />
+  <input
+    ndwuInput
+    readonly
+    value="Read-only text"
+  />
+</ndwu-form-field>`,
+      `<ndwu-form-field>
+  <ndwu-floating-label label="Textarea" />
+  <ndwu-textarea
+    [readonly]="true"
+    value="Read-only text"
+  />
+</ndwu-form-field>`,
+      `<ndwu-form-field>
+  <ndwu-floating-label label="Autocomplete" />
+  <ndwu-autocomplete
+    [readonly]="true"
+    value="Germany"
+  />
+</ndwu-form-field>`,
+      `<ndwu-form-field>
+  <ndwu-floating-label label="Select" />
+  <ndwu-select
+    [readonly]="true"
+    [options]="options"
+    value="de"
+  />
+</ndwu-form-field>`,
+    ]),
   }),
 };
 

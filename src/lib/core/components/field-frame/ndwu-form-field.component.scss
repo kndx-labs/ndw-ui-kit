@@ -254,7 +254,7 @@ ndwu-form-field {
     }
     // stylelint-enable plugin/no-unsupported-browser-features
 
-    &:hover:not(:disabled, [readonly], :focus, .ndwu-form-field__input--focused) {
+    &:hover:not(:disabled, [readonly], [aria-readonly='true'], :focus, .ndwu-form-field__input--focused) {
       border-color: var(--ndwu-form-field-hover-border-color, var(--ndwu-form-field-border-color));
       background-color: var(--ndwu-form-field-hover-bg, var(--ndwu-form-field-bg));
     }
@@ -264,13 +264,13 @@ ndwu-form-field {
 
       border-color: var(--ndwu-form-field-invalid-border-color);
 
-      &:hover:not(:disabled, [readonly], :focus, .ndwu-form-field__input--focused) {
+      &:hover:not(:disabled, [readonly], [aria-readonly='true'], :focus, .ndwu-form-field__input--focused) {
         border-color: var(--ndwu-form-field-invalid-hover-border-color, var(--ndwu-form-field-invalid-border-color));
       }
     }
 
-    &:focus:not([readonly]),
-    &--focused {
+    &:focus:not([readonly], [aria-readonly='true']),
+    &--focused:not([aria-readonly='true']) {
       @include mixins.focus-ring(var(--ndwu-form-field-focus-ring));
 
       & {

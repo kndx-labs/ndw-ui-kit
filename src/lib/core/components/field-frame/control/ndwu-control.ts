@@ -17,7 +17,11 @@ export interface NdwuControl {
   readonly empty: boolean;
   /** Whether the control is disabled. */
   readonly disabled: boolean;
-  /** Whether the control is readonly. */
+  /**
+   * Whether the user cannot change the control value. This differs from
+   * `ndwuCombobox`'s `readonly` input, which means the user cannot type text
+   * into the combobox (select-only combobox).
+   */
   readonly readonly?: Signal<boolean>;
   /**
    * Whether the control has a placeholder (e.g. select with an empty-value option).
@@ -29,6 +33,7 @@ export interface NdwuControl {
    * Use for controls that need custom behavior (e.g. select: float while dropdown is open).
    */
   readonly shouldLabelFloat?: boolean;
+  /** Whether the control renders a right-side icon inside the field frame. */
   readonly hasRightIcon?: boolean;
 }
 

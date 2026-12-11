@@ -13,7 +13,7 @@ $close-btn-offset: 2px;
   text-align: start;
   cursor: pointer;
 
-  &:focus {
+  &:focus:not([aria-readonly='true']) {
     @include mixins.focus-ring();
 
     & {

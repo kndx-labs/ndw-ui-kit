@@ -81,6 +81,24 @@ class SelectFieldOptionTemplateTestHostComponent {
   public readonly ctrl = new FormControl<string | number>('a');
 }
 
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, NdwuSelectFieldComponent],
+  template: `
+    <ndwu-select-field
+      readonly
+      label="Country"
+      [options]="opts"
+      [formControl]="ctrl"
+    />
+  `,
+})
+class SelectFieldReadonlyTestHostComponent {
+  public readonly opts: readonly NdwuOption[] = [{value: 'de', label: 'Germany'}];
+  public readonly ctrl = new FormControl<string>('de');
+}
+
 class TestResizeObserver implements ResizeObserver {
   constructor(_callback: ResizeObserverCallback) {}
 
@@ -149,7 +167,7 @@ describe('NdwuSelectFieldComponent option state', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [SelectFieldTestHostComponent],
+      imports: [SelectFieldReadonlyTestHostComponent, SelectFieldTestHostComponent],
       providers: [provideZonelessChangeDetection()],
     });
   });
@@ -235,6 +253,27 @@ describe('NdwuSelectFieldComponent option state', () => {
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
       .toBe('A');
+  });
+
+  it('marks readonly field frame and blocks opening', async () => {
+    const fixture = TestBed.createComponent(SelectFieldReadonlyTestHostComponent);
+
+    fixture.detectChanges();
+
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select__trigger');
+    const wrapper = (fixture.nativeElement as HTMLElement).querySelector('.ndwu-form-field__wrapper');
+
+    if (!trigger) {
+      throw new Error('Select field trigger not found.');
+    }
+
+    trigger.click();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(wrapper?.classList.contains('ndwu-form-field__wrapper--readonly')).toBe(true);
+    expect(trigger.getAttribute('aria-expanded')).not.toBe('true');
   });
 });
 

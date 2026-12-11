@@ -7,7 +7,6 @@ import {
   contentChild,
   inject,
   input,
-  viewChild,
 } from '@angular/core';
 import {
   NdwuFloatingLabelComponent,
@@ -44,6 +43,7 @@ export class NdwuSelectFieldComponent<T = NdwuOption> extends NdwuFormFieldBase<
   protected readonly sizeSvc = inject(NdwuSizeDirective);
 
   public readonly label = input<string>('');
+  public readonly readonly = input(false, {transform: booleanAttribute});
   public readonly placeholder = input<string>('');
   public readonly hint = input<string>('');
   public readonly ndwuRequired = input(false, {transform: booleanAttribute});
@@ -56,7 +56,6 @@ export class NdwuSelectFieldComponent<T = NdwuOption> extends NdwuFormFieldBase<
 
   protected readonly hintId = `${uniqueId('ndwu-select-field-')}-hint`;
   protected readonly optionTemplateDirective = contentChild(NdwuOptionTemplateDirective);
-  protected readonly formField = viewChild(NdwuFormFieldComponent);
 
   protected readonly hasHelperMessage = computed(() => {
     return !!this.errorMessage() || !!this.hint();

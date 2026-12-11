@@ -66,6 +66,24 @@ class MultiSelectFieldSelectAllTestHostComponent {
   public readonly ctrl = new FormControl<string[]>([], {nonNullable: true});
 }
 
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, NdwuMultiSelectFieldComponent],
+  template: `
+    <ndwu-multi-select-field
+      readonly
+      label="Countries"
+      [options]="opts"
+      [formControl]="ctrl"
+    />
+  `,
+})
+class MultiSelectFieldReadonlyTestHostComponent {
+  public readonly opts: readonly MultiSelectOption[] = [{value: 'de', label: 'Germany'}];
+  public readonly ctrl = new FormControl<string[]>(['de'], {nonNullable: true});
+}
+
 const disabledOptionTestOptions: readonly MultiSelectOption[] = [
   {value: 'a', label: 'A'},
   {value: 'b', label: 'B', disabled: true},
@@ -420,5 +438,82 @@ describe('NdwuMultiSelectFieldComponent select all', () => {
 
     expect(selectAllInput.checked).toBe(false);
     expect(selectAllInput.indeterminate).toBe(false);
+  });
+});
+
+describe('NdwuMultiSelectFieldComponent readonly state', () => {
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', TestResizeObserver);
+    vi.stubGlobal('matchMedia', createMatchMedia(false));
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: vi.fn(),
+    });
+
+    TestBed.configureTestingModule({
+      imports: [MultiSelectFieldReadonlyTestHostComponent, NdwuMultiSelectFieldComponent],
+      providers: [provideZonelessChangeDetection()],
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+
+    if (originalScrollIntoView) {
+      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
+    } else {
+      Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+    }
+  });
+
+  it('marks readonly field frame and blocks opening', async () => {
+    const fixture = TestBed.createComponent(MultiSelectFieldReadonlyTestHostComponent);
+
+    fixture.detectChanges();
+
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '.ndwu-multi-select-field__trigger',
+    );
+    const wrapper = (fixture.nativeElement as HTMLElement).querySelector('.ndwu-form-field__wrapper');
+
+    if (!trigger) {
+      throw new Error('Multi-select field trigger not found.');
+    }
+
+    trigger.click();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(wrapper?.classList.contains('ndwu-form-field__wrapper--readonly')).toBe(true);
+    expect(trigger.getAttribute('aria-readonly')).toBe('true');
+    expect(trigger.getAttribute('aria-expanded')).not.toBe('true');
+  });
+
+  it('closes open panel when readonly becomes true', async () => {
+    const fixture = TestBed.createComponent(NdwuMultiSelectFieldComponent);
+
+    fixture.componentRef.setInput('options', [{value: 'de', label: 'Germany'}]);
+    fixture.componentRef.setInput('label', 'Countries');
+
+    fixture.detectChanges();
+    await openPanel(fixture);
+
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      '.ndwu-multi-select-field__trigger',
+    );
+
+    if (!trigger) {
+      throw new Error('Multi-select field trigger not found.');
+    }
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    fixture.componentRef.setInput('readonly', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(trigger.getAttribute('aria-expanded')).not.toBe('true');
   });
 });

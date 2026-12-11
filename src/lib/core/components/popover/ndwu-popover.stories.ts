@@ -1,4 +1,11 @@
-import {NdwuButtonComponent, NdwuPopoverAlign, NdwuPopoverDirective, NdwuPopoverSide} from '@ndw-ui-kit/core';
+import {computed, signal} from '@angular/core';
+import {
+  NdwuButtonComponent,
+  NdwuCheckboxComponent,
+  NdwuPopoverAlign,
+  NdwuPopoverDirective,
+  NdwuPopoverSide,
+} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
 import {expect, screen} from 'storybook/test';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
@@ -37,7 +44,7 @@ const meta: Meta<NdwuPopoverDirective> = {
   title: 'Core/Popover',
   component: NdwuPopoverDirective,
   tags: ['autodocs'],
-  decorators: [moduleMetadata({imports: [NdwuButtonComponent]})],
+  decorators: [moduleMetadata({imports: [NdwuButtonComponent, NdwuCheckboxComponent]})],
   parameters: {
     docs: {
       description: {
@@ -58,7 +65,7 @@ const meta: Meta<NdwuPopoverDirective> = {
     popoverButtons: {
       control: 'object',
       description:
-        'Footer buttons `{label, primary?, onClick?}`; a click runs `onClick` and closes the popover. "Show code" omits them; write `[popoverButtons]="[...]"` yourself (see `RichContent`)',
+        'Footer buttons `{label, primary?, disabled?, onClick?}`; an enabled click runs `onClick` and closes the popover. "Show code" omits them; write `[popoverButtons]="[...]"` yourself (see `RichContent`)',
     },
     popoverSide: {
       control: 'select',
@@ -154,6 +161,43 @@ export const RichContent: Story = {
   render: () => {
     return {
       template: RICH_CONTENT_TEMPLATE,
+    };
+  },
+};
+
+export const ReactiveButtons: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: 'The checkbox enables the primary footer button while the popover stays open.',
+      },
+    },
+  },
+  render: () => {
+    const enabled = signal(false);
+    const buttons = computed(() => [{label: 'Save', primary: true, disabled: !enabled()}]);
+
+    return {
+      props: {enabled, buttons},
+      template: lines([
+        `<button
+  ndwu-button
+  variant="secondary"
+  label="Open popover"
+  [ndwuPopover]="body"
+  popoverTitle="Reactive action"
+  [popoverButtons]="buttons()"
+>
+</button>`,
+        `<ng-template #body>
+  <ndwu-checkbox
+    label="Enable primary action"
+    [checked]="enabled()"
+    (checkedChange)="enabled.set($event)"
+  />
+</ng-template>`,
+      ]),
     };
   },
 };

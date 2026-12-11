@@ -1,26 +1,26 @@
 <div
   class="ndwu-popover"
-  [attr.id]="popoverId"
+  [attr.id]="state.id"
   role="dialog"
   aria-modal="true"
 >
-  @let hasHeader = showHeader || title;
-  @let isCloseButtonFloating = showClose && !hasHeader;
+  @let hasHeader = state.showHeader() || state.title();
+  @let isCloseButtonFloating = state.showClose() && !hasHeader;
 
   @if (hasHeader) {
     <div class="ndwu-popover__header">
-      @if (title) {
-        <h5 class="ndwu-popover__header-title">{{ title }}</h5>
+      @if (state.title()) {
+        <h5 class="ndwu-popover__header-title">{{ state.title() }}</h5>
       }
 
-      @if (showClose) {
+      @if (state.showClose()) {
         <button
           ndwu-icon-button
           variant="flat"
           size="S"
           class="ndwu-popover__close"
           [icon]="ICON_NAME.CLOSE_S"
-          [attr.aria-label]="closeAriaLabel"
+          [attr.aria-label]="state.closeAriaLabel()"
           (click)="handleClose()"
         >
         </button>
@@ -32,20 +32,21 @@
     class="ndwu-popover__body"
     [class.ndwu-popover__body--with-floating-close]="isCloseButtonFloating"
   >
-    @if (isString) {
-      {{ bodyString }}
-    } @else if (bodyTemplate) {
-      <ng-container [ngTemplateOutlet]="bodyTemplate" />
+    @if (bodyTemplate(); as template) {
+      <ng-container [ngTemplateOutlet]="template" />
+    } @else {
+      {{ bodyString() }}
     }
   </div>
 
-  @if (buttons.length > 0) {
+  @if (state.buttons().length > 0) {
     <div class="ndwu-popover__footer">
-      @for (button of buttons; track button.label) {
+      @for (button of state.buttons(); track button.label) {
         <button
           ndwu-button
           size="XL"
           [variant]="button.primary ? 'primary' : 'secondary'"
+          [disabled]="button.disabled ?? false"
           (click)="handleButtonClick(button)"
         >
           {{ button.label }}
@@ -61,7 +62,7 @@
       size="S"
       class="ndwu-popover__close ndwu-popover__close--floating"
       [icon]="ICON_NAME.CLOSE_S"
-      [attr.aria-label]="closeAriaLabel"
+      [attr.aria-label]="state.closeAriaLabel()"
       (click)="handleClose()"
     >
     </button>

@@ -40,7 +40,7 @@ const meta: Meta<SelectStoryArgs> = {
     docs: {
       description: {
         component:
-          'Single selection control without an Angular forms dependency; controlled through `value` and `valueChange`. Put the select in `ndwu-form-field` and set `size` and `readonly` on both the frame and the select.',
+          'Single selection control without an Angular forms dependency; controlled through `value` and `valueChange`. Put the select in `ndwu-form-field`; the frame reads readonly state from the select.',
       },
       source: {
         transform: argsSourceTransform,
@@ -73,17 +73,14 @@ const meta: Meta<SelectStoryArgs> = {
   render: (args) => ({
     props: args,
     template: `<ndwu-form-field
-  #field
   [size]="size"
-  [readonly]="readonly"
 >
   <ndwu-floating-label
     label="Country"
     [required]="required"
   />
   <ndwu-select
-    ${argsToTemplate(args, {exclude: ['ariaLabelledby']})}
-    [ariaLabelledby]="field.labelId()"
+    ${argsToTemplate(args)}
   />
 </ndwu-form-field>`,
   }),
@@ -101,38 +98,28 @@ export const States: Story = {
   render: () => ({
     props: {options: OPTIONS},
     template: lines([
-      `<ndwu-form-field
-  #disabledField
->
+      `<ndwu-form-field>
   <ndwu-floating-label label="Disabled" />
   <ndwu-select
     [options]="options"
     value="de"
     [disabled]="true"
-    [ariaLabelledby]="disabledField.labelId()"
   />
 </ndwu-form-field>`,
-      `<ndwu-form-field
-  #readonlyField
-  [readonly]="true"
->
+      `<ndwu-form-field>
   <ndwu-floating-label label="Readonly" />
   <ndwu-select
     [options]="options"
     value="fr"
     [readonly]="true"
-    [ariaLabelledby]="readonlyField.labelId()"
   />
 </ndwu-form-field>`,
-      `<ndwu-form-field
-  #invalidField
->
+      `<ndwu-form-field>
   <ndwu-floating-label label="Invalid" />
   <ndwu-select
     [options]="options"
     value="jp"
     [invalid]="true"
-    [ariaLabelledby]="invalidField.labelId()"
   />
 </ndwu-form-field>`,
     ]),
@@ -142,15 +129,12 @@ export const States: Story = {
 export const Groups: Story = {
   parameters: FIXED_STORY_PARAMETERS,
   render: () => ({
-    template: `<ndwu-form-field
-  #field
->
+    template: `<ndwu-form-field>
   <ndwu-floating-label label="Country" />
   <ndwu-select
     [options]="options"
     [groups]="groups"
     value="de"
-    [ariaLabelledby]="field.labelId()"
   />
 </ndwu-form-field>`,
     props: {options: OPTIONS, groups: GROUPS},

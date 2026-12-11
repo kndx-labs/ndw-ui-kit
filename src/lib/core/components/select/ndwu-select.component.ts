@@ -47,6 +47,7 @@ import {
 import {NdwuIconButtonComponent} from '../button/icon-button/ndwu-icon-button.component';
 import {NdwuDropdownPanelComponent, NdwuPanelHeaderDirective} from '../dropdown-panel';
 import {NDWU_CONTROL, type NdwuControl} from '../field-frame/control/ndwu-control';
+import {NdwuFormFieldComponent} from '../field-frame/ndwu-form-field.component';
 import {NdwuIconComponent} from '../icon/ndwu-icon.component';
 import {
   type NdwuOptionTemplateContext,
@@ -61,7 +62,7 @@ const SELECT_FOCUS_TYPE = NDWU_INTERACTION_FOCUS_TYPE.SELECT;
 /**
  * Select control without an Angular forms dependency. Place it inside
  * `ndwu-form-field` for correct sizing and frame styles. The frame needs its
- * own `[size]` and `[readonly]` inputs.
+ * own `[size]` input. The form-field reads `readonly` from this control.
  */
 @Component({
   selector: 'ndwu-select',
@@ -97,6 +98,7 @@ const SELECT_FOCUS_TYPE = NDWU_INTERACTION_FOCUS_TYPE.SELECT;
 export class NdwuSelectComponent<T = NdwuOption> implements NdwuControl {
   protected readonly ICON_NAME = NDWU_ICON_NAME;
   protected readonly sizeSvc = inject(NdwuSizeDirective);
+  protected readonly formField = inject(NdwuFormFieldComponent, {optional: true});
   protected readonly registry = inject(NdwuInteractionRegistry);
   protected readonly destroyRef = inject(DestroyRef);
   protected readonly dropdownControllerFactory = ndwuCreateDropdownController;
@@ -127,6 +129,15 @@ export class NdwuSelectComponent<T = NdwuOption> implements NdwuControl {
   public readonly ariaLabel = input<string>('');
   public readonly ariaLabelledby = input<string | null>(null);
   public readonly ariaDescribedby = input<string | null>(null);
+  protected readonly effectiveAriaLabelledby = computed(() => {
+    const explicitLabelledby = this.ariaLabelledby();
+
+    if (explicitLabelledby !== null) {
+      return explicitLabelledby;
+    }
+
+    return this.formField?.hasLabel() ? this.formField.labelId() : null;
+  });
 
   public readonly valueChange = output<string | number>();
   public readonly blurred = output<void>();

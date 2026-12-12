@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-03
-- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/62 https://github.com/kndx-labs/ndw-ui-kit/pull/77
+- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/62 https://github.com/kndx-labs/ndw-ui-kit/pull/77 https://github.com/kndx-labs/ndw-ui-kit/pull/112
 
 ## Context and Problem Statement
 
@@ -52,8 +52,8 @@ supports only some sizes.
    Not weighed in PR #62. It would be own manager code to maintain, like
    the "CSS tokens" panel ([ADR 002](002-css-tokens-panel.md)), and the
    stories of one docs page can list different sizes (`Core/Modal/Dialog`:
-   `WithForm` lists L, XL and XXL, the other stories list none, which
-   counts as every size).
+   `WithForm` and `OpenedForAccessibility` list L, XL and XXL, the other
+   stories list none, which counts as every size).
 3. **Each story passes `{injector: inject(Injector)}` itself**, PR #62's
    rule. Replaced in PR #77 by `sb-modal-opener`: `inject()` works only in
    an injection context, so a story needs a component to call it from. The
@@ -153,12 +153,29 @@ Stories use it through `withModalOpener` and
 ([`ndwu-dialog-container.stories.ts`](../../../src/lib/core/components/modal/dialog/ndwu-dialog-container.stories.ts))
 spread `injector` into the config: `openDialogWith` (for `openDialog`) and
 `openTemplateWith` (for `openTemplate`) build the `open` function from a
-config and add `injector` to it, and the loading and async stories add it
-inline. The drawer stories do the same with `openDrawerWith` and
-`openTemplateDrawerWith`. `WithForm` and `OpenedForAccessibility` declare
-`sizes: FIELD_SIZES` (L, XL, XXL); `sb-modal-form` sets no `size` on its
-form container, so the size from `config.injector` applies. PR #77
-checked that Size L reaches the form fields and the footer button.
+config and add `injector` to it, and the loading, async and
+`DialogOverDrawer` stories add it inline. The drawer stories do the same
+with `openDrawerWith` and `openTemplateDrawerWith`. `WithForm` and
+`OpenedForAccessibility` declare `sizes: FIELD_SIZES` (L, XL, XXL);
+`sb-modal-form` sets no `size` on its form container, so the size from
+`config.injector` applies. PR #77 checked that Size L reaches the form
+fields and the footer button.
+
+PR #112 added dialog stories that open a modal without the opener's
+injector, or a modal the opener's `open` doesn't return:
+
+- `CustomInjector` opens the same content with and without
+  `config.injector`; without it the content can't resolve the provider
+  from the story's `providers` and shows that the dialog uses the root
+  injector;
+- in `NestedDialogs` the content passes its own `Injector` as the child
+  dialog's `config.injector`;
+- `DialogOverDrawer` puts the opener's injector into the drawer config
+  and into the dialog that a drawer footer button opens on top.
+
+The opener closes only the modal its `open` returns, so `sb-modal-nested`
+closes its child when it is destroyed, and `DialogOverDrawer` returns a
+`close` that closes the dialog and the drawer.
 
 How to write a modal story:
 [Story recipes → Dialogs and drawers](../../README.md#dialogs-and-drawers).
@@ -194,7 +211,9 @@ How to write a modal story:
   wraps its story, nothing changes and no note appears. A host-directive
   story that leaves out `parameters.sizes` shows no note either.
 - Every story's `open` function must put `injector` into the config; the
-  Size toolbar reaches a modal only through it.
+  Size toolbar reaches a modal only through it. `CustomInjector` leaves
+  it out on its `With default injector` opener to show the root
+  injector, so that dialog doesn't follow the Size toolbar.
 - `NdwuAlertModalConfig` and `NdwuConfirmModalConfig` (`alert()`,
   `confirm()`) have no `injector`, so their buttons keep the default size.
 - A Size switch other than one between two sizes the story supports

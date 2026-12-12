@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-03
-- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/62 https://github.com/kndx-labs/ndw-ui-kit/pull/66 https://github.com/kndx-labs/ndw-ui-kit/pull/71 https://github.com/kndx-labs/ndw-ui-kit/pull/72 https://github.com/kndx-labs/ndw-ui-kit/pull/75 https://github.com/kndx-labs/ndw-ui-kit/pull/76 https://github.com/kndx-labs/ndw-ui-kit/pull/77 https://github.com/kndx-labs/ndw-ui-kit/pull/92 https://github.com/kndx-labs/ndw-ui-kit/pull/99 https://github.com/kndx-labs/ndw-ui-kit/pull/108
+- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/62 https://github.com/kndx-labs/ndw-ui-kit/pull/66 https://github.com/kndx-labs/ndw-ui-kit/pull/71 https://github.com/kndx-labs/ndw-ui-kit/pull/72 https://github.com/kndx-labs/ndw-ui-kit/pull/75 https://github.com/kndx-labs/ndw-ui-kit/pull/76 https://github.com/kndx-labs/ndw-ui-kit/pull/77 https://github.com/kndx-labs/ndw-ui-kit/pull/92 https://github.com/kndx-labs/ndw-ui-kit/pull/99 https://github.com/kndx-labs/ndw-ui-kit/pull/108 https://github.com/kndx-labs/ndw-ui-kit/pull/112
 
 ## Context and Problem Statement
 
@@ -211,8 +211,11 @@ story opens:
 - fixed stories pass their snippet to `modalStoryParameters(code, story)`,
   a static `docs.source.code` in TypeScript. Most build it with
   `modalSource(method, config, content?)` and `modalSources(...)` from the
-  config constant the story opens; Template API, Loading and Async print a
-  longer example built around `objectSource` of the same constants;
+  config constant the story opens; Template API, Loading, Async, Custom
+  Injector and Dialog Over Drawer print a longer example built around
+  `objectSource` of the same constants; Confirm On Close and Nested
+  Dialogs add shortened hand-written versions of the demo content
+  components after their `modalSources(...)` (PR #112);
 - `objectSource` prints the config as a TypeScript literal: single
   quotes, one entry per line, `undefined` and `''` left out.
 
@@ -311,7 +314,12 @@ Not every kind of "Show code" reaches the manifest:
   checking again.
 - Stories with a static `docs.source.code` don't follow the controls. The
   hand-written parts of the Template API, Loading and Async modal
-  snippets (PR #77) are not derived from what the story opens.
+  snippets (PR #77) are not derived from what the story opens, nor are
+  the hand-written parts of the Custom Injector and Dialog Over Drawer
+  snippets (PR #112). The content components in the Confirm On Close,
+  Nested Dialogs and Custom Injector snippets are shortened hand-written
+  versions of the demo files in `.storybook/demos/` and already differ
+  from them (the `Delay close` label, left-out paragraphs).
 - Literal ids and form control keys in fixed stories are written by hand.
 - Story template helpers are bound to the static evaluator's subset.
 - `?raw` relies on the bundler loading the file as a string, and the move

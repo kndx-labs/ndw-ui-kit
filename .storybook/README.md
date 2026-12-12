@@ -32,18 +32,22 @@ How the Storybook setup of the kit is built, and [how to write stories](#story-r
 │   ├── context-menu.component.ts     Context menu demo for Popover API/Popover Trigger: two ways to pass a controller factory
 │   ├── context-menu.component.html   Its template, also shown in "Show code" of the ContextMenu story
 │   ├── context-menu.component.scss   Its styles
+│   ├── modal-confirm-close.component.ts  Modal content whose close handler asks for confirmation
 │   ├── modal-custom-slots.component.ts  Modal content with *ndwuModalHeader and *ndwuModalFooter
 │   ├── modal-custom-slots.component.html  Its template
 │   ├── modal-custom-slots.component.scss  Its styles
+│   ├── modal-delayed-close.component.ts  Modal content with an optional 2 s async close handler
 │   ├── modal-form.component.ts       Modal content: name and email form, closes with the form value
 │   ├── modal-form.component.scss     Its styles
 │   ├── modal-growing.component.ts    Modal content that adds and removes rows
 │   ├── modal-growing.component.html  Its template
 │   ├── modal-growing.component.scss  Its styles
 │   ├── modal-initial-focus.component.ts  Modal footer whose button has cdkFocusInitial
+│   ├── modal-injector.component.ts   Modal content that shows whether a story provider resolves
 │   ├── modal-long-text.component.ts  Long static text for scrollable modals
 │   ├── modal-long-text.component.html  Its template
 │   ├── modal-long-text.component.scss  Its styles
+│   ├── modal-nested.component.ts     Modal content that opens a nested dialog one level up
 │   ├── tooltip-strip.component.ts    Core/Tooltip strip: one tooltip for 48 cells
 │   ├── tooltip-strip.component.html  Its template, also shown in "Show code" of the strip stories
 │   └── tooltip-strip.component.scss  Its styles
@@ -190,11 +194,15 @@ Story-only components for wiring a story template can't hold (handlers, state). 
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `context-menu.component.ts` | `sb-context-menu`: two right-click targets that open a `role="menu"` template at the pointer through `open()` with `originPoint` (one passes `[popoverControllerFactory]`, one gets the factory from `NDWU_POPOVER_CONTROLLER_FACTORY` in the component `providers`), a click trigger with `[popoverCloseOnOriginClick]="false"`, arrow-key focus in the menu and a "Last action" line. Template and styles live in `context-menu.component.html` / `.scss`; the `Popover API/Popover Trigger` `ContextMenu` story imports the HTML with `?raw` for "Show code" | `NdwuPopoverTriggerDirective` has no `exportAs`, so `open()` and `close()` need a class (`viewChild` with `read`). The playground hotkeys (Ctrl+X/C/V/A, Delete) are left out: they are not popover behaviour and would swallow Ctrl+A / Ctrl+C in the preview. Webpack loads the `?raw` import as a string, so one HTML file serves both `templateUrl` and "Show code" ([ADR 007](docs/ADR/007-show-code.md)) |
+| `modal-confirm-close.component.ts` | `sb-modal-confirm-close`: its `setCloseHandler()` opens `confirm()` with `SB_CLOSE_CONFIRM_CONFIG` (Close / Stay) and closes only on `true`; the footer `Close` button calls `closeIfAllowed()`, and the confirmation closes when the check ends | Content of the `Core/Modal/Dialog` `ConfirmOnClose` story ("Confirm to close"), one of the playground dialog examples. The config is exported, so "Show code" prints the same one |
 | `modal-custom-slots.component.ts` | `sb-modal-custom-slots`: custom header and footer through `*ndwuModalHeader` / `*ndwuModalFooter`; closes with `true` (Save) or `false`. Template and styles live in `modal-custom-slots.component.html` / `.scss` | Shows the component slot API in dialog and drawer stories |
+| `modal-delayed-close.component.ts` | `sb-modal-delayed-close`: a footer toggle turns on a close delay; with it, the close handler answers `true` after `SB_CLOSE_DELAY_MS` (2 s) and shows a `role="status"` "Closing…" line and an indeterminate `ndwu-progress-bar` meanwhile, and the toggle is locked; without it, the handler answers `true` at once | Content of `ConfirmOnClose` ("Delayed close"): a close handler that answers later, while further close requests are ignored. The delay is exported, so "Show code" prints the same value |
 | `modal-form.component.ts` | `sb-modal-form`: two required `ndwu-input-field`s in `ndwu-form-container`, an `OK` button in `*ndwuModalFooter` that closes the modal with `{name, email}`. Styles live in `modal-form.component.scss`: the form container gets the margin and padding of the playground form dialog | Content of the dialog and drawer form stories. No `size` on the form container, so the size from `config.injector` (Size toolbar) applies ([ADR 005](docs/ADR/005-size-toolbar.md)). A `.ts` under `src/lib` would enter the package |
 | `modal-growing.component.ts` | `sb-modal-growing`: buttons that add and remove rows, three at a time. Template and styles live in `modal-growing.component.html` / `.scss` | Shows a dialog without a fixed height growing up to its max height |
 | `modal-initial-focus.component.ts` | `sb-modal-initial-focus`: a footer `Close` button with `cdkFocusInitial` | Shows `autoFocus: true` focusing the marked element |
+| `modal-injector.component.ts` | `sb-modal-injector`: injects `SbModalScopedService` (`@Injectable()` without `providedIn`, exported from the same file) as optional and shows its label, or a note that the dialog uses the root injector | Content of `CustomInjector`: the story provides the service through `moduleMetadata` `providers`, so it resolves only when the opener's injector is passed as `config.injector` ([ADR 005](docs/ADR/005-size-toolbar.md)) |
 | `modal-long-text.component.ts` | `sb-modal-long-text`: static guide text with headings and lists. Template and styles live in `modal-long-text.component.html` / `.scss` | Storybook has no markdown pipe and doesn't serve the playground's `.md` asset; long enough to make the modal body scroll |
+| `modal-nested.component.ts` | `sb-modal-nested`: reads `{level}` from `NDWU_MODAL_DATA`; its footer button opens the same component one level up with the parent's `stackingOnMobile` (else `replace`) and its own `Injector` as `config.injector`; closes that child when it is destroyed | Content of `NestedDialogs`: the mode is read from the dialog being opened, so the content passes it on. The opener closes only the modal its `open` returned, so the content closes its own child |
 | `tooltip-strip.component.ts` | `sb-tooltip-strip`: 48 cells share one `ndwuTooltip` (`triggerOn="manual"`, `tooltipOrigin`, template content); `mode` `click` anchors it to the focused cell with arrow-key navigation, `pointer` follows the mouse. Template and styles live in `tooltip-strip.component.html` / `.scss`; the `Core/Tooltip` strip stories import the HTML with `?raw` for "Show code" | `src/lib` holds library code only: Compodoc and the core icon scan read every non-story `.ts` there, so the demo lives here. "Show code" shows the template file, not the host element ([ADR 007](docs/ADR/007-show-code.md)) |
 
 ### Addons
@@ -302,7 +310,12 @@ with `userEvent` and checks `expect(await screen.findByRole(...)).toBeVisible()`
 
 Dialogs and drawers open from a button: `modalOpener` from `@sb/helpers/story-modal` (see
 [Helpers](#helpers)). Pass its `injector` into the config: the Size toolbar reaches the modal only through it
-([ADR 005](docs/ADR/005-size-toolbar.md)).
+([ADR 005](docs/ADR/005-size-toolbar.md)). Leave it out only to show the root injector, as `Core/Modal/Dialog`
+`CustomInjector` does on its `With default injector` opener.
+
+When it is destroyed, the opener closes the modal its `open` function returned. A modal opened from the content or
+from a footer `onClick` needs its own close: `sb-modal-nested` closes its child when it is destroyed, and
+`DialogOverDrawer` returns a `close` that closes the dialog and the drawer.
 
 ### New component families
 

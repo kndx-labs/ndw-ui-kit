@@ -33,6 +33,7 @@ export * from './radio/radio-button/ndwu-radio-button.component';
 export * from './radio/radio-group/ndwu-radio-group.component';
 export * from './router-loader/ndwu-router-loader.component';
 export * from './router-loader/ndwu-router-loader.types';
+export * from './select/';
 export * from './scrollbar/ndwu-scrollbar.component';
 export * from './scrollbar/ndwu-scrollbar.types';
 export * from './spokes-loader/ndwu-spokes-loader.component';

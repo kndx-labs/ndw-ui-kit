@@ -19,9 +19,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
-import {BreakpointObserver} from '@angular/cdk/layout';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {map} from 'rxjs';
 import {
   NdwuComboboxDirective,
   NdwuComboboxInputDirective,
@@ -30,11 +28,12 @@ import {
 import {NdwuLocalizeIfPipe, NdwuLocalizePipe, NdwuTranslationService} from '@ndw-ui-kit/core/l10n';
 import {NdwuPopoverTriggerDirective, ndwuCreateDropdownController} from '@ndw-ui-kit/core/popover';
 import {
-  HANDSET_BREAKPOINT,
   type OptionRow,
   buildOptionRows,
+  injectIsHandset,
   optionGroupHeaderId,
   optionRowKey,
+  trackExpansionTransitions,
   uniqueId,
 } from '@ndw-ui-kit/core/utils';
 import {NdwuResizeObserverDirective, NdwuSizeDirective} from '../../directives';
@@ -102,7 +101,6 @@ export class NdwuAutocompleteComponent implements NdwuControl {
   protected readonly destroyRef = inject(DestroyRef);
   protected readonly injector = inject(Injector);
   protected readonly translation = inject(NdwuTranslationService);
-  protected readonly breakpoint = inject(BreakpointObserver);
   protected readonly dropdownControllerFactory = ndwuCreateDropdownController;
 
   public readonly value = input<string>('');
@@ -151,12 +149,7 @@ export class NdwuAutocompleteComponent implements NdwuControl {
 
   private skipNextFocusOpen = false;
 
-  protected readonly isMobileViewport = toSignal(
-    this.breakpoint
-      .observe(HANDSET_BREAKPOINT)
-      .pipe(map((result) => result.matches)),
-    {initialValue: this.breakpoint.isMatched(HANDSET_BREAKPOINT)},
-  );
+  protected readonly isMobileViewport = injectIsHandset();
 
   protected readonly langChange = toSignal(this.translation.onLangChange$);
 
@@ -235,17 +228,17 @@ export class NdwuAutocompleteComponent implements NdwuControl {
       this.registry.setFocused(NDWU_INTERACTION_FOCUS_TYPE.INPUT, this.id, this.focused());
     });
 
-    effect(() => {
-      const expanded = this.combobox().expanded();
-
-      untracked(() => {
-        this.registry.setOverlayOpen(this.id, expanded);
-
-        if (!expanded) {
+    trackExpansionTransitions(
+      () => this.combobox().expanded(),
+      {
+        onOpen: () => this.registry.setOverlayOpen(this.id, true),
+        onClose: () => {
+          this.registry.setOverlayOpen(this.id, false);
           this.activateFirstRequested.set(false);
-        }
-      });
-    });
+        },
+      },
+      this.injector,
+    );
 
     effect(() => {
       const combobox = this.combobox();

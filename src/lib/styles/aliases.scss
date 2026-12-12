@@ -6,14 +6,14 @@
 @use 'styles/colors';
 
 $alias-color-primary-bg-default: colors.$brand-50;
+$callout-color-default: colors.$gray-50;
 $callout-color-disabled: colors.$gray-30;
 $callout-color-negative: colors.$red-50;
+$callout-color-positive: colors.$green-70;
+$callout-color-warning: colors.$yellow-60;
 $form-color-bg-default: colors.$gray-0;
 $form-color-bg-disabled: colors.$gray-10;
 $form-color-bg-readonly: colors.$gray-5;
-$form-color-callout-default: colors.$gray-50;
-$form-color-callout-positive: colors.$green-70;
-$form-color-callout-warning: colors.$yellow-60;
 $form-color-content-default: colors.$gray-80;
 $form-color-content-disabled: colors.$gray-30;
 $form-color-content-hover: colors.$gray-80;
@@ -26,7 +26,7 @@ $form-color-stroke-negative-default: colors.$red-40;
 $form-color-stroke-placeholder: colors.$gray-20;
 $ghost-color-bg-disabled: colors.$gray-10;
 $ghost-color-content-default: colors.$brand-50;
-$ghost-color-content-disabled: colors.$brand-50;
+$ghost-color-content-disabled: colors.$gray-40;
 $ghost-color-content-loading: colors.$brand-50;
 $ghost-color-content-negative-default: colors.$red-50;
 $ghost-color-content-negative-disabled: colors.$gray-40;

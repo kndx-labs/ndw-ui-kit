@@ -1,14 +1,24 @@
 @if (pageSizeOptions().length > 1) {
   <div class="ndwu-paginator__size">
-    <span class="ndwu-paginator__size-label">{{ effectiveTexts().itemsPerPage | localize }}</span>
-    <ndwu-select-field
+    <span
+      [id]="sizeLabelId"
+      class="ndwu-paginator__size-label"
+    >
+      {{ effectiveTexts().itemsPerPage | localize }}
+    </span>
+
+    <ndwu-form-field
       class="ndwu-paginator__select"
       [size]="sizeSvc.effectiveSize()"
-      [options]="pageSizeOptionList()"
-      [ngModel]="pageSize()"
-      [ngModelOptions]="{standalone: true}"
-      (ngModelChange)="onPageSizeChange($event)"
-    />
+    >
+      <ndwu-select
+        [size]="sizeSvc.effectiveSize()"
+        [options]="pageSizeOptionList()"
+        [value]="pageSize()"
+        [ariaLabelledby]="sizeLabelId"
+        (valueChange)="onPageSizeChange($event)"
+      />
+    </ndwu-form-field>
   </div>
 }
 <div class="ndwu-paginator__range">

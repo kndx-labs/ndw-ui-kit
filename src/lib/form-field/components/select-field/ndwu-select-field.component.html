@@ -1,7 +1,4 @@
-<ndwu-form-field
-  [size]="sizeSvc.size()"
-  [ndwuResizeObserver]="true"
->
+<ndwu-form-field [size]="sizeSvc.size()">
   @if (label()) {
     <ndwu-floating-label
       [label]="label()"
@@ -9,111 +6,31 @@
     />
   }
 
-  <div
-    ndwuCombobox
-    ndwuComboboxInput
-    ndwuComboboxPopoverBridge
-    [ndwuControlProvider]="this"
-    [readonly]="true"
-    [disabled]="disabled"
-    [ndwuPopoverTrigger]="panelTemplate"
-    [popoverControllerFactory]="dropdownControllerFactory"
-    [triggerOn]="'manual'"
-    [popoverClass]="panelClass()"
-    [popoverTrapFocus]="false"
-    [attr.id]="id"
-    [attr.aria-labelledby]="label() ? formField()?.labelId() : null"
-    [attr.aria-required]="ndwuRequired() ? 'true' : null"
-    [attr.aria-invalid]="isInvalid() ? 'true' : null"
-    [class.ndwu-form-field__input--invalid]="isInvalid()"
-    class="ndwu-select-field__trigger ndwu-form-field__input"
-    (focus)="focused.set(true)"
-    (blur)="onTriggerBlur()"
-  >
-    <span
-      class="ndwu-select-field__trigger-text"
-      [class.ndwu-select-field__trigger-text--placeholder]="empty"
-    >
-      {{ displayText | localizeIf: localizeLabels() }}
-    </span>
+  <ndwu-select
+    [size]="sizeSvc.size()"
+    [value]="inputValue"
+    [options]="options()"
+    [optionAdapter]="optionAdapter()"
+    [groups]="groups()"
+    [localizeLabels]="localizeLabels()"
+    [maxVisibleOptions]="maxVisibleOptions()"
+    [placeholder]="placeholder()"
+    [sheetTitle]="label()"
+    [closeButtonAriaLabel]="closeButtonAriaLabel()"
+    [required]="ndwuRequired()"
+    [disabled]="isDisabled"
+    [invalid]="isInvalid()"
+    [ariaLabelledby]="label() ? formField()?.labelId() ?? null : null"
+    [ariaDescribedby]="hasHelperMessage() ? hintId : null"
+    [optionTemplate]="optionTemplateDirective()?.templateRef ?? null"
+    (valueChange)="onValueChange($event)"
+    (blurred)="onBlur()"
+  />
 
-    <ndwu-icon
-      [name]="chevronIcon()"
-      aria-hidden="true"
-      class="ndwu-select-field__trigger-icon"
-    />
-  </div>
-
-  <ng-template #panelTemplate>
-    <ndwu-dropdown-panel
-      [sheet]="isMobileViewport()"
-      [triggerWidth]="triggerWidth()"
-    >
-      @if (isMobileViewport()) {
-        <div ndwuPanelHeader class="ndwu-select-field__panel-header">
-          <span class="ndwu-select-field__panel-label">{{ label() | localize }}</span>
-          <button
-            ndwuIconButton
-            variant="flat"
-            [icon]="ICON_NAME.CLOSE_S"
-            [attr.aria-label]="closeButtonAriaLabel() | localize"
-            class="ndwu-select-field__panel-close"
-            (click)="closePanel()"
-          >
-          </button>
-        </div>
-      }
-      <ndwu-styled-listbox
-        [size]="dropdownSize()"
-        [maxVisibleOptions]="maxVisibleOptions()"
-        [comboboxRef]="combobox()"
-        [values]="empty ? [] : [inputValue]"
-        selectionMode="explicit"
-        (valuesChange)="onSelectionChange($event)"
-      >
-        @for (row of renderRows(); track renderRowKey(row)) {
-          @if (row.kind === 'group') {
-            <ndwu-styled-group-header [id]="groupHeaderId(row.id)">
-              {{ row.label | localizeIf: localizeLabels() }}
-            </ndwu-styled-group-header>
-          } @else if (row.kind === 'option') {
-            <ndwu-styled-option
-              [value]="row.option.value"
-              [label]="row.option.label"
-              [disabled]="!!row.option.disabled"
-              [variant]="row.option.variant ?? 'default'"
-              [attr.aria-describedby]="
-                row.option.groupId
-                  ? groupHeaderId(row.option.groupId)
-                  : null
-              "
-            >
-              @if (optionTemplate(); as tpl) {
-                <span class="ndwu-select-field__option-template">
-                  <ng-container
-                    [ngTemplateOutlet]="tpl.templateRef"
-                    [ngTemplateOutletContext]="{
-                      $implicit: row.option,
-                      raw: rawByValue().get(row.option.value),
-                      label: (row.option.label | localizeIf: localizeLabels()),
-                      selected: row.option.value === inputValue,
-                      disabled: !!row.option.disabled,
-                    }"
-                  />
-                </span>
-              } @else {
-                {{ row.option.label | localizeIf: localizeLabels() }}
-              }
-            </ndwu-styled-option>
-          }
-        }
-      </ndwu-styled-listbox>
-    </ndwu-dropdown-panel>
-  </ng-template>
-
-  @if (errorMessage() || hint()) {
+  @if (hasHelperMessage()) {
     <ndwu-helper-message
       ndwuHint
+      [id]="hintId"
       [status]="errorMessage() ? 'error' : 'default'"
       [errorMessage]="errorMessage()"
       [helperMessage]="hint()"

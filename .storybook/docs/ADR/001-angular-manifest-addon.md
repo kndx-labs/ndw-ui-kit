@@ -110,10 +110,16 @@ in [the preset's README](../../addons/angular-manifest/README.md).
   upgrades.
 - It depends on `experimental_manifests`, a hook Storybook names as
   experimental.
-- The evaluator supports a subset of TypeScript. A `render` outside it gets
-  no snippet (log `angular-manifest: no snippet for <id>: <reason>`); a
-  story export that cannot be evaluated falls back silently to the meta
-  `render` or args.
+- The evaluator understands only part of TypeScript
+  ([the list](../../addons/angular-manifest/README.md#supported-subset)).
+  Two cases give a missing or a wrong snippet:
+  - a story's `render` uses code outside that part: the story gets no
+    snippet, and the log shows
+    `angular-manifest: no snippet for <id>: <reason>`;
+  - the evaluator can't compute the story object itself
+    (`export const Default = {…}`): the snippet is built from the meta
+    `render` or the meta args instead, with no log line, so it may not
+    match the story.
 - The evaluator can't resolve an `.html?raw` import: a story whose
   template comes from one gets the demo host element or no snippet. Modal
   story files have no `meta.component` and are skipped

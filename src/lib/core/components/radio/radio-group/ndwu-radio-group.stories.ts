@@ -1,5 +1,6 @@
 import {NDWU_SIZE, NdwuRadioButtonComponent, NdwuRadioGroupComponent} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, outputArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -20,6 +21,57 @@ interface RadioOption {
 
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'label',
+    keys: ['radio-label-color', 'radio-secondary-text-color'],
+  },
+  {
+    title: 'default',
+    keys: [
+      'radio-border-color',
+      'radio-bg',
+      'radio-checked-border-color',
+      'radio-checked-bg',
+      'radio-checked-dot-color',
+    ],
+  },
+  {
+    title: 'hover',
+    keys: [
+      'radio-hover-border-color',
+      'radio-hover-bg',
+      'radio-hover-dot-color',
+      'radio-checked-hover-border-color',
+      'radio-checked-hover-bg',
+      'radio-checked-hover-dot-color',
+    ],
+  },
+  {
+    title: 'active',
+    keys: [
+      'radio-active-border-color',
+      'radio-active-bg',
+      'radio-checked-active-border-color',
+      'radio-checked-active-bg',
+    ],
+  },
+  {
+    title: 'focus',
+    keys: ['radio-focus-border-color', 'radio-focus-bg', 'radio-focus-color'],
+  },
+  {
+    title: 'disabled',
+    keys: [
+      'radio-disabled-bg',
+      'radio-disabled-border-color',
+      'radio-disabled-dot-color',
+      'radio-label-disabled-color',
+      'radio-secondary-text-disabled-color',
+    ],
+  },
+];
 
 const DEFAULT_OPTIONS: readonly RadioOption[] = [
   {value: 'option1', label: 'Option 1'},
@@ -43,6 +95,7 @@ const meta: Meta<RadioStoryArgs> = {
   decorators: [moduleMetadata({imports: [NdwuRadioButtonComponent]})],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component:

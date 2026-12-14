@@ -97,7 +97,7 @@ in [the preset's README](../../addons/angular-manifest/README.md).
 - Agents get real selectors (`<button ndwu-button …>`), imports from the kit
   entry points and referenced types.
 - Snippets come from the story code, not from args only, through the same
-  transform as "Show code" ([ADR 007](007-show-code.md#manifest)).
+  transform as "Show code".
 - "Required" matches `input.required()`.
 - Components without stories still get an API-only entry with the import
   line.
@@ -120,10 +120,9 @@ in [the preset's README](../../addons/angular-manifest/README.md).
     (`export const Default = {…}`): the snippet is built from the meta
     `render` or the meta args instead, with no log line, so it may not
     match the story.
-- The evaluator can't resolve an `.html?raw` import: a story whose
-  template comes from one gets the demo host element or no snippet. Modal
-  story files have no `meta.component` and are skipped
-  ([ADR 007](007-show-code.md#manifest)).
+- The evaluator can't resolve an `.html?raw` import: a story whose code or
+  template comes from one gets the demo host element or no snippet. Story
+  files without `meta.component`, such as the modal ones, are skipped.
 - Own code to maintain: about 2,400 lines of TypeScript in the preset
   folder at merge, most of it in `static-eval.ts`, `compodoc.ts` and
   `preset.ts`.

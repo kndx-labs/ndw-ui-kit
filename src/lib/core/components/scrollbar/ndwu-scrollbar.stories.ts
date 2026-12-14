@@ -1,7 +1,8 @@
 import {NDWU_SIZE, NdwuScrollbarComponent, NdwuScrollbarPadding} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
 import {CssTokenGroup} from '@sb/addons/css-tokens/shared';
-import {SCROLLBAR_TOUCH_TEMPLATE, SbScrollbarTouchComponent} from '@sb/demos/scrollbar-touch.component';
+import {SbScrollbarTouchComponent} from '@sb/demos/scrollbar-touch.component';
+import scrollbarTouchTemplate from '@sb/demos/scrollbar-touch.component.html?raw';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType} from '@sb/helpers/arg-types';
 import {withRowLayout} from '@sb/helpers/story-layout';
@@ -29,8 +30,11 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   },
 ];
 
-const TOUCH_DEMO_NOTE = 'The handlers, signals and styles live in '
-  + '[scrollbar-touch.component.ts](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/scrollbar-touch.component.ts).';
+const TOUCH_DEMO_NOTE = 'The handlers and signals live in '
+  + '[scrollbar-touch.component.ts](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/scrollbar-touch.component.ts), '
+  + 'the template and styles in '
+  + '[scrollbar-touch.component.html](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/scrollbar-touch.component.html) and '
+  + '[scrollbar-touch.component.scss](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/scrollbar-touch.component.scss).';
 
 const DEMO_STYLES = `
   :host {
@@ -448,7 +452,7 @@ export const Touch: Story = {
     controls: {disable: true},
     docs: {
       source: {
-        code: SCROLLBAR_TOUCH_TEMPLATE,
+        code: scrollbarTouchTemplate.trimEnd(),
         language: 'html',
       },
       description: {

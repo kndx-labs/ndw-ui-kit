@@ -1,0 +1,117 @@
+<div
+  ndwuCombobox
+  ndwuComboboxInput
+  ndwuComboboxPopoverBridge
+  [readonly]="true"
+  [canOpen]="!readonly()"
+  [disabled]="disabled"
+  [ndwuResizeObserver]="true"
+  [ndwuPopoverTrigger]="panelTemplate"
+  [popoverControllerFactory]="dropdownControllerFactory"
+  [triggerOn]="'manual'"
+  [popoverClass]="panelClass()"
+  [popoverTrapFocus]="false"
+  [attr.id]="id"
+  [attr.aria-label]="(ariaLabel() | localize) || null"
+  [attr.aria-labelledby]="ariaLabelledby()"
+  [attr.aria-describedby]="ariaDescribedby()"
+  [attr.aria-readonly]="readonly() ? 'true' : null"
+  [attr.aria-required]="required() ? 'true' : null"
+  [attr.aria-invalid]="invalid() ? 'true' : null"
+  [class.ndwu-form-field__input--invalid]="invalid()"
+  class="ndwu-select__trigger ndwu-form-field__input"
+  (focus)="focused.set(true)"
+  (blur)="onTriggerBlur()"
+>
+  <span
+    class="ndwu-select__trigger-text"
+    [class.ndwu-select__trigger-text--placeholder]="empty"
+  >
+    {{ displayText() | localizeIf: localizeLabels() }}
+  </span>
+
+  <ndwu-icon
+    [name]="chevronIcon()"
+    aria-hidden="true"
+    class="ndwu-select__trigger-icon"
+  />
+</div>
+
+@if (name()) {
+  <input
+    type="hidden"
+    [name]="name()"
+    [value]="currentValue() ?? ''"
+    [disabled]="disabled"
+  />
+}
+
+<ng-template #panelTemplate>
+  <ndwu-dropdown-panel
+    [sheet]="isMobileViewport()"
+    [triggerWidth]="triggerWidth()"
+  >
+    @if (isMobileViewport()) {
+      <div
+        ndwuPanelHeader
+        class="ndwu-select__panel-header"
+      >
+        <span class="ndwu-select__panel-title">{{ sheetTitle() | localize }}</span>
+        <button
+          ndwuIconButton
+          variant="flat"
+          [icon]="ICON_NAME.CLOSE_S"
+          [attr.aria-label]="closeButtonAriaLabel() | localize"
+          class="ndwu-select__panel-close"
+          (click)="closePanel()"
+        >
+        </button>
+      </div>
+    }
+    <ndwu-styled-listbox
+      [size]="dropdownSize()"
+      [maxVisibleOptions]="maxVisibleOptions()"
+      [comboboxRef]="combobox()"
+      [values]="empty ? [] : [currentValue()]"
+      selectionMode="explicit"
+      (valuesChange)="onSelectionChange($event)"
+    >
+      @for (row of renderRows(); track renderRowKey(row)) {
+        @if (row.kind === 'group') {
+          <ndwu-styled-group-header [id]="groupHeaderId(row.id)">
+            {{ row.label | localizeIf: localizeLabels() }}
+          </ndwu-styled-group-header>
+        } @else if (row.kind === 'option') {
+          <ndwu-styled-option
+            [value]="row.option.value"
+            [label]="row.option.label"
+            [disabled]="!!row.option.disabled"
+            [variant]="row.option.variant ?? 'default'"
+            [attr.aria-describedby]="
+              row.option.groupId
+                ? groupHeaderId(row.option.groupId)
+                : null
+            "
+          >
+            @if (resolvedOptionTemplate(); as tpl) {
+              <span class="ndwu-select__option-template">
+                <ng-container
+                  [ngTemplateOutlet]="tpl"
+                  [ngTemplateOutletContext]="{
+                    $implicit: row.option,
+                    raw: rawByValue().get(row.option.value),
+                    label: (row.option.label | localizeIf: localizeLabels()),
+                    selected: row.option.value === currentValue(),
+                    disabled: !!row.option.disabled,
+                  }"
+                />
+              </span>
+            } @else {
+              {{ row.option.label | localizeIf: localizeLabels() }}
+            }
+          </ndwu-styled-option>
+        }
+      }
+    </ndwu-styled-listbox>
+  </ndwu-dropdown-panel>
+</ng-template>

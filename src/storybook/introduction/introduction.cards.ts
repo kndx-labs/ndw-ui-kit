@@ -253,6 +253,27 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Table',
+    name: 'Table',
+    docsId: 'table-table--docs',
+    description: 'Data table built from column, cell and row definitions, with empty state and sticky header.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Toolbar',
+    docsId: 'table-toolbar--docs',
+    description: 'Bar above a table with start and end slots in four sizes.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Skeleton',
+    docsId: 'table-skeleton--docs',
+    description: 'Pulsing table placeholder with set rows, columns and column widths.',
+    ready: false,
+  },
+  {
     group: 'Widgets',
     name: 'Empty State',
     docsId: 'widgets-empty-state--docs',
@@ -264,6 +285,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Schedule Editor',
     docsId: 'widgets-schedule-editor--docs',
     description: 'Weekly schedule grid with drag to add or remove time, full and thumbnail modes.',
+    ready: false,
+  },
+  {
+    group: 'Charts',
+    name: 'Heat Strip',
+    docsId: 'charts-heat-strip--docs',
+    description: 'Row of cells coloured by level with axis labels, a shared tooltip and markers.',
     ready: false,
   },
   {

@@ -15,6 +15,7 @@ import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {outputArgType} from '@sb/helpers/arg-types';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
 import {withResizableLayout, withStackLayout, withValueOutput} from '@sb/helpers/story-layout';
+import {literal} from '@sb/helpers/story-literal';
 
 type Story = StoryObj<NdwuScheduleEditorComponent>;
 
@@ -42,21 +43,7 @@ const SUNDAY_FIRST_WEEK_DAYS: NdwuWeekDay[] = [
   {day: 'sat', label: 'Sat'},
 ];
 
-const intervalsLiteral = (intervals: readonly NdwuScheduleInterval[]): string => {
-  return `[${intervals.map(([start, stop]) => `[${start}, ${stop}]`).join(', ')}]`;
-};
-
-const valueLiteral = (value: NdwuScheduleValue): string => {
-  const days = Object.entries(value).map(([day, intervals]) => `${day}: ${intervalsLiteral(intervals ?? [])}`);
-
-  return `{${days.join(', ')}}`;
-};
-
-const weekDaysLiteral = (weekDays: readonly NdwuWeekDay[]): string => {
-  return `[${weekDays.map(({day, label}) => `{day: '${day}', label: '${label}'}`).join(', ')}]`;
-};
-
-const SAMPLE_VALUE_LITERAL = valueLiteral(SAMPLE_VALUE);
+const SAMPLE_VALUE_LITERAL = literal(SAMPLE_VALUE);
 
 const EDITABLE_BINDINGS = '[value]="schedule()" (valueChange)="onValueChange($event)"';
 
@@ -88,13 +75,11 @@ const editorSourceTransform: typeof argsSourceTransform = (code, context) => {
   const value = context.args['value'] as NdwuScheduleValue;
   const weekDays = context.args['weekDays'] as NdwuWeekDay[];
   const bindings = [
-    ` [value]="${valueLiteral(value)}"`,
-    ...(weekDays === NDWU_DEFAULT_WEEK_DAYS ? [] : [` [weekDays]="${weekDaysLiteral(weekDays)}"`]),
+    ` [value]="${literal(value)}"`,
+    ...(weekDays === NDWU_DEFAULT_WEEK_DAYS ? [] : [` [weekDays]="${literal(weekDays)}"`]),
   ];
 
-  return argsSourceTransform(code, context)
-    .replace(` ${EDITABLE_BINDINGS}`, '')
-    .replace(' />', `${bindings.join('')} />`);
+  return argsSourceTransform(code, context).replace(` ${EDITABLE_BINDINGS}`, bindings.join(''));
 };
 
 const withFillLayout: Decorator = (storyFn, context) => {
@@ -240,7 +225,7 @@ export const FullDesktopSundayFirst: Story = {
     template: `<ndwu-schedule-editor
   forceLayout="desktop"
   mode="full"
-  [weekDays]="${weekDaysLiteral(SUNDAY_FIRST_WEEK_DAYS)}"
+  [weekDays]="${literal(SUNDAY_FIRST_WEEK_DAYS)}"
   ${EDITABLE_BINDINGS}
 />`,
   }),

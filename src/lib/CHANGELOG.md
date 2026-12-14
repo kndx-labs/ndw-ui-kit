@@ -1,3 +1,49 @@
+<a name="0.7.0"></a>
+# 0.7.0 (2026-12-11)
+
+### core/components
+| Commit       | Type     | Description                                                                                                                                         |
+| ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [1e63b283ee] | refactor | remove the modal `animationend` listener via `AbortController`                                                                                      |
+| [2880e34577] | fix      | fix field frame and textarea border color in the invalid and focused state ([#103])                                                                 |
+| [1ffceccc54] | fix      | set `type="button"` on tab items so they no longer submit forms ([#104])                                                                            |
+| [97b0793714] | fix      | dispose of the overlay when a modal throws on open ([#106])                                                                                         |
+| [20bef1e012] | feat     | add plain `<ndwu-select>` component, rebuild select-field and paginator on it, add `injectIsHandset` and `trackExpansionTransitions` utils ([#113]) |
+
+### form-field
+| Commit       | Type     | Description                                                                                                                  |
+| ------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| [75bf0ec466] | refactor | remove the `destroyRef$` constructor parameter from checkbox-field and schedule-editor-field, use the inherited `destroyRef` |
+| [7afd43a3af] | fix      | treat only `null`, `undefined` and `''` as empty in select-field, so `0` shows as selected ([#105])                          |
+
+### lib
+| Commit       | Type | Description                                                                 |
+| ------------ | ---- | --------------------------------------------------------------------------- |
+| [dd0134e799] | feat | add `PICTOGRAM_ROUTER_ROUTER_L` and `PICTOGRAM_ROUTER_ROUTER_XL` pictograms |
+
+### popover
+| Commit       | Type | Description                                                                                      |
+| ------------ | ---- | ------------------------------------------------------------------------------------------------ |
+| [fcf9fd07a1] | fix  | open focus-triggered popovers and tooltips only on `:focus-visible`, not on mouse focus ([#107]) |
+
+[1e63b283ee]: https://github.com/kndx-labs/ndw-ui-kit/commit/1e63b283ee31cde881c501b16dfd8361cb6beec6
+[2880e34577]: https://github.com/kndx-labs/ndw-ui-kit/commit/2880e34577d1d629c3e1bc623b7c48fb5ec6a88d
+[#103]: https://github.com/kndx-labs/ndw-ui-kit/pull/103
+[1ffceccc54]: https://github.com/kndx-labs/ndw-ui-kit/commit/1ffceccc5400b6ac1dd24d6a9122ebc62b59e0d8
+[#104]: https://github.com/kndx-labs/ndw-ui-kit/pull/104
+[97b0793714]: https://github.com/kndx-labs/ndw-ui-kit/commit/97b07937148620a9cdc9d5f5bcaf0ae8e9e9cf37
+[#106]: https://github.com/kndx-labs/ndw-ui-kit/pull/106
+[20bef1e012]: https://github.com/kndx-labs/ndw-ui-kit/commit/20bef1e012ffaff288ce799885f484c90154c731
+[#113]: https://github.com/kndx-labs/ndw-ui-kit/pull/113
+[75bf0ec466]: https://github.com/kndx-labs/ndw-ui-kit/commit/75bf0ec46659547d1a61ad057c7cd31f6628c554
+[7afd43a3af]: https://github.com/kndx-labs/ndw-ui-kit/commit/7afd43a3af8bca77414ef828d17cc82b79213464
+[#105]: https://github.com/kndx-labs/ndw-ui-kit/pull/105
+[dd0134e799]: https://github.com/kndx-labs/ndw-ui-kit/commit/dd0134e799a15aef6ba09ac37f536ccd330f9dbd
+[fcf9fd07a1]: https://github.com/kndx-labs/ndw-ui-kit/commit/fcf9fd07a149d5f30945f0fa53f5f2f516713f56
+[#107]: https://github.com/kndx-labs/ndw-ui-kit/pull/107
+
+<!-- CHANGELOG SPLIT MARKER -->
+
 <a name="0.6.0"></a>
 # 0.6.0 (2026-12-02)
 

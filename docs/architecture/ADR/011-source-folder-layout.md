@@ -3,17 +3,18 @@
 - Status: Accepted
 - Date: 2026-10-29
 - Issue(s): NDWU-147
+- Amended: 2026-12-10 (NDWU-211): rule 9 and layer 1 allow helpers that call `inject()`
 
 ## Context and Problem Statement
 
 Some folder names in `src/lib` overlap, so it isn't clear where new code goes:
 
-| # | Overlap | What each side holds |
-|---|---|---|
-| 1 | `core/components/form-field/` and the `form-field` entry point | The visual field frame (`ndwu-form-field`, floating label, hint, suffix, right icon, the `NdwuControl` contract) vs. the ready form fields with `ControlValueAccessor` and validation (`input-field`, `select-field`, ...) |
-| 2 | `core/components/popover/`, `core/components/tooltip/` and the `popover` entry point | The popover and tooltip components vs. the overlay engine with its `controllers/popover/` and `controllers/tooltip/` |
-| 3 | `form-field/components/file-upload/` and `widgets/file-upload/` | The file upload field wrapper vs. the file upload widget |
-| 4 | `utils/popover.ts` | Theme class helpers used by the modal and the overlays, plus `normalizeClass`, named after one of their users |
+| # | Overlap                                                                              | What each side holds                                                                                                                                                                                                       |
+|---|--------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1 | `core/components/form-field/` and the `form-field` entry point                       | The visual field frame (`ndwu-form-field`, floating label, hint, suffix, right icon, the `NdwuControl` contract) vs. the ready form fields with `ControlValueAccessor` and validation (`input-field`, `select-field`, ...) |
+| 2 | `core/components/popover/`, `core/components/tooltip/` and the `popover` entry point | The popover and tooltip components vs. the overlay engine with its `controllers/popover/` and `controllers/tooltip/`                                                                                                       |
+| 3 | `form-field/components/file-upload/` and `widgets/file-upload/`                      | The file upload field wrapper vs. the file upload widget                                                                                                                                                                   |
+| 4 | `utils/popover.ts`                                                                   | Theme class helpers used by the modal and the overlays, plus `normalizeClass`, named after one of their users                                                                                                              |
 
 Overlap 1 is also visible to consumers: `NdwuFormFieldComponent` comes from `@ndw-ui-kit/core`, while
 `@ndw-ui-kit/core/form-field` exports no form-field component, only `*-field` wrappers, `ndwu-helper-message` and
@@ -27,23 +28,23 @@ placing new code.
 All options keep exported names, selectors, CSS classes and CSS variables. They differ in how far they go
 beyond the four overlaps and in whether a public import path changes.
 
-| Option | Summary | Public import paths |
-|---|---|---|
-| A | Rename internal folders only: the field frame folder becomes `field-frame/` | Unchanged |
-| B | A, plus four internal moves so every folder follows the naming principle | Unchanged |
-| C | Keep the field frame folder; rename the `form-field` entry point to `forms`; move `helper-message` to the root entry | `@ndw-ui-kit/core/forms` added; `@ndw-ui-kit/core/form-field` deprecated; `NdwuHelperMessageComponent` from `@ndw-ui-kit/core` |
-| D | C, plus the internal moves from B | Same as C |
+| Option | Summary                                                                                                              | Public import paths                                                                                                            |
+|--------|----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| A      | Rename internal folders only: the field frame folder becomes `field-frame/`                                          | Unchanged                                                                                                                      |
+| B      | A, plus four internal moves so every folder follows the naming principle                                             | Unchanged                                                                                                                      |
+| C      | Keep the field frame folder; rename the `form-field` entry point to `forms`; move `helper-message` to the root entry | `@ndw-ui-kit/core/forms` added; `@ndw-ui-kit/core/form-field` deprecated; `NdwuHelperMessageComponent` from `@ndw-ui-kit/core` |
+| D      | C, plus the internal moves from B                                                                                    | Same as C                                                                                                                      |
 
 ### Comparison
 
-| | A | B | C | D |
-|---|---|---|---|---|
-| Moved files | 22 | 39 | 54, plus 3 new files in `forms/` | 67, plus 3 new files in `forms/` |
-| Edited files that don't move | 8 | 22 | 44, 30 of them in the playground | 53, 30 of them in the playground |
-| Files touched, docs included | 33 | 64 | 104 | 126 |
-| Public import paths | Unchanged | Unchanged | `@ndw-ui-kit/core/forms` added; `@ndw-ui-kit/core/form-field` deprecated until 0.4.0; `NdwuHelperMessageComponent` from `@ndw-ui-kit/core` | `@ndw-ui-kit/core/forms` added; `@ndw-ui-kit/core/form-field` deprecated until 0.4.0; `NdwuHelperMessageComponent` from `@ndw-ui-kit/core` |
-| Consumer edits | None | None | Import path (one `sed`) | Import path (one `sed`) |
-| Folders that don't follow the naming principle | `field-frame/`, `styled-dropdown/`, `button/icon/`, `core/components/interaction/` | `field-frame/` | `styled-dropdown/`, `button/icon/`, `core/components/interaction/` | None |
+|                                                | A                                                                                  | B              | C                                                                                                                                          | D                                                                                                                                          |
+|------------------------------------------------|------------------------------------------------------------------------------------|----------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| Moved files                                    | 22                                                                                 | 39             | 54, plus 3 new files in `forms/`                                                                                                           | 67, plus 3 new files in `forms/`                                                                                                           |
+| Edited files that don't move                   | 8                                                                                  | 22             | 44, 30 of them in the playground                                                                                                           | 53, 30 of them in the playground                                                                                                           |
+| Files touched, docs included                   | 33                                                                                 | 64             | 104                                                                                                                                        | 126                                                                                                                                        |
+| Public import paths                            | Unchanged                                                                          | Unchanged      | `@ndw-ui-kit/core/forms` added; `@ndw-ui-kit/core/form-field` deprecated until 0.4.0; `NdwuHelperMessageComponent` from `@ndw-ui-kit/core` | `@ndw-ui-kit/core/forms` added; `@ndw-ui-kit/core/form-field` deprecated until 0.4.0; `NdwuHelperMessageComponent` from `@ndw-ui-kit/core` |
+| Consumer edits                                 | None                                                                               | None           | Import path (one `sed`)                                                                                                                    | Import path (one `sed`)                                                                                                                    |
+| Folders that don't follow the naming principle | `field-frame/`, `styled-dropdown/`, `button/icon/`, `core/components/interaction/` | `field-frame/` | `styled-dropdown/`, `button/icon/`, `core/components/interaction/`                                                                         | None                                                                                                                                       |
 
 ### Naming principle
 
@@ -62,33 +63,33 @@ in how many of them they fix.
 
 Paths are relative to `src/lib/`. "Kept" means the path doesn't change.
 
-| Path on master | A | B | C | D |
-|---|---|---|---|---|
-| `core/components/form-field/` | `core/components/field-frame/` | `core/components/field-frame/` | Kept | Kept |
-| `core/components/form-field/frame/` | `core/components/field-frame/directives/` | `core/components/field-frame/directives/` | `core/components/form-field/directives/` | `core/components/form-field/directives/` |
-| `core/components/interaction/` | Kept | `core/services/` | Kept | `core/services/` |
-| `core/components/styled-dropdown/` | Kept | `core/components/dropdown-panel/` | Kept | `core/components/dropdown-panel/` |
-| `core/components/button/icon/` | Kept | `core/components/button/icon-button/` | Kept | `core/components/button/icon-button/` |
-| `popover/controllers/popover/` | `popover/controllers/popover-panel/` | `popover/controllers/popover-panel/` | `popover/controllers/popover-panel/` | `popover/controllers/popover-panel/` |
-| `utils/popover.ts` | `utils/theme-class.ts`; `normalizeClass` to a new `utils/class-list.ts` | `utils/theme-class.ts`; `normalizeClass` to a new `utils/class-list.ts` | `utils/theme-class.ts`; `normalizeClass` to `utils/coerce.ts` | `utils/theme-class.ts`; `normalizeClass` to `utils/coerce.ts` |
-| `form-field/` (entry `@ndw-ui-kit/core/form-field`) | Kept | Kept | `forms/` (entry `@ndw-ui-kit/core/forms`); `form-field/` becomes a deprecated alias | `forms/` (entry `@ndw-ui-kit/core/forms`); `form-field/` becomes a deprecated alias |
-| `form-field/deprecated.ts` | Kept | Kept | Kept, in the alias only | Kept, in the alias only |
-| `form-field/components/file-upload/` | `form-field/components/file-upload-field/` | `form-field/components/file-upload-field/` | `forms/components/file-upload-field/` | `forms/components/file-upload-field/` |
-| `form-field/components/helper-message/` | Kept | `form-field/parts/helper-message/` | `core/components/helper-message/` | `core/components/helper-message/` |
-| `form-field/classes/form-field-base.ts` (`NdwuFormFieldBase`, not exported) | Kept | Kept | `forms/classes/field-base.ts` (`NdwuFieldBase`) | `forms/classes/field-base.ts` (`NdwuFieldBase`) |
-| `form-field/form-field.utils.ts` | Kept | Kept | `forms/forms.utils.ts` | `forms/forms.utils.ts` |
+| Path on master                                                              | A                                                                       | B                                                                       | C                                                                                   | D                                                                                   |
+|-----------------------------------------------------------------------------|-------------------------------------------------------------------------|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| `core/components/form-field/`                                               | `core/components/field-frame/`                                          | `core/components/field-frame/`                                          | Kept                                                                                | Kept                                                                                |
+| `core/components/form-field/frame/`                                         | `core/components/field-frame/directives/`                               | `core/components/field-frame/directives/`                               | `core/components/form-field/directives/`                                            | `core/components/form-field/directives/`                                            |
+| `core/components/interaction/`                                              | Kept                                                                    | `core/services/`                                                        | Kept                                                                                | `core/services/`                                                                    |
+| `core/components/styled-dropdown/`                                          | Kept                                                                    | `core/components/dropdown-panel/`                                       | Kept                                                                                | `core/components/dropdown-panel/`                                                   |
+| `core/components/button/icon/`                                              | Kept                                                                    | `core/components/button/icon-button/`                                   | Kept                                                                                | `core/components/button/icon-button/`                                               |
+| `popover/controllers/popover/`                                              | `popover/controllers/popover-panel/`                                    | `popover/controllers/popover-panel/`                                    | `popover/controllers/popover-panel/`                                                | `popover/controllers/popover-panel/`                                                |
+| `utils/popover.ts`                                                          | `utils/theme-class.ts`; `normalizeClass` to a new `utils/class-list.ts` | `utils/theme-class.ts`; `normalizeClass` to a new `utils/class-list.ts` | `utils/theme-class.ts`; `normalizeClass` to `utils/coerce.ts`                       | `utils/theme-class.ts`; `normalizeClass` to `utils/coerce.ts`                       |
+| `form-field/` (entry `@ndw-ui-kit/core/form-field`)                         | Kept                                                                    | Kept                                                                    | `forms/` (entry `@ndw-ui-kit/core/forms`); `form-field/` becomes a deprecated alias | `forms/` (entry `@ndw-ui-kit/core/forms`); `form-field/` becomes a deprecated alias |
+| `form-field/deprecated.ts`                                                  | Kept                                                                    | Kept                                                                    | Kept, in the alias only                                                             | Kept, in the alias only                                                             |
+| `form-field/components/file-upload/`                                        | `form-field/components/file-upload-field/`                              | `form-field/components/file-upload-field/`                              | `forms/components/file-upload-field/`                                               | `forms/components/file-upload-field/`                                               |
+| `form-field/components/helper-message/`                                     | Kept                                                                    | `form-field/parts/helper-message/`                                      | `core/components/helper-message/`                                                   | `core/components/helper-message/`                                                   |
+| `form-field/classes/form-field-base.ts` (`NdwuFormFieldBase`, not exported) | Kept                                                                    | Kept                                                                    | `forms/classes/field-base.ts` (`NdwuFieldBase`)                                     | `forms/classes/field-base.ts` (`NdwuFieldBase`)                                     |
+| `form-field/form-field.utils.ts`                                            | Kept                                                                    | Kept                                                                    | `forms/forms.utils.ts`                                                              | `forms/forms.utils.ts`                                                              |
 
 Kept in every option: the `popover` entry point name, `core/components/popover/`, `core/components/tooltip/`,
 `widgets/file-upload/`, and `NdwuFormFieldComponent` with its `ndwu-form-field` selector.
 
 ### How each overlap ends
 
-| # | A, B | C, D |
-|---|---|---|
-| 1 | The two `form-field` names point to different things (the frame vs. the ready fields), so one has to change. A and B rename the internal one, which is cheaper: the frame folder is named after its role (`field-frame/`) and the entry point keeps `form-field` | The frame keeps `form-field/` (folder = component); the entry point becomes `forms` |
-| 2 | Same in all options: `core/components/popover/` and `tooltip/` hold the components of the same name. Unlike overlap 1, both `popover` names point to the same thing: the `popover` entry point is the overlay engine that the popover component is built on, so either folder leads to popover code. `controllers/popover/` becomes `popover-panel/` to match `NdwuPopoverPanelController`, so a third "popover" folder goes away | Same |
-| 3 | `form-field/components/file-upload-field/`: every wrapper folder is `<name>-field` | `forms/components/file-upload-field/` |
-| 4 | `theme-class.ts` + `class-list.ts`, named by topic | `theme-class.ts`; `normalizeClass` joins the existing `coerce.ts`, so no new file is needed |
+| # | A, B                                                                                                                                                                                                                                                                                                                                                                                                                              | C, D                                                                                        |
+|---|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| 1 | The two `form-field` names point to different things (the frame vs. the ready fields), so one has to change. A and B rename the internal one, which is cheaper: the frame folder is named after its role (`field-frame/`) and the entry point keeps `form-field`                                                                                                                                                                  | The frame keeps `form-field/` (folder = component); the entry point becomes `forms`         |
+| 2 | Same in all options: `core/components/popover/` and `tooltip/` hold the components of the same name. Unlike overlap 1, both `popover` names point to the same thing: the `popover` entry point is the overlay engine that the popover component is built on, so either folder leads to popover code. `controllers/popover/` becomes `popover-panel/` to match `NdwuPopoverPanelController`, so a third "popover" folder goes away | Same                                                                                        |
+| 3 | `form-field/components/file-upload-field/`: every wrapper folder is `<name>-field`                                                                                                                                                                                                                                                                                                                                                | `forms/components/file-upload-field/`                                                       |
+| 4 | `theme-class.ts` + `class-list.ts`, named by topic                                                                                                                                                                                                                                                                                                                                                                                | `theme-class.ts`; `normalizeClass` joins the existing `coerce.ts`, so no new file is needed |
 
 ### Option A: rename internal folders only
 
@@ -175,8 +176,7 @@ then holds only `<name>-field` wrappers. The alias keeps exporting it from the o
 C, plus `core/services/`, `dropdown-panel/` and `button/icon-button/` from B. `helper-message` goes to
 `core/components/` as in C, so `parts/` isn't needed.
 
-- Pros: everything in C and B; every folder follows the naming principle; `core/` has one folder per kind
-  (`components/`, `directives/`, `services/`, `tokens/`); `core/components/` holds only component folders and
+- Pros: everything in C and B; every folder follows the naming principle; `core/` has one folder per kind (`components/`, `directives/`, `services/`, `tokens/`); `core/components/` holds only component folders and
   `forms/components/` only wrappers.
 - Cons: everything in C; 67 moved files; B's path edits on top of C's.
 
@@ -233,17 +233,17 @@ Option B. It ends all four overlaps and applies the naming principle everywhere 
 changing a public import path, so consumers change nothing and no deprecation cycle is needed. Renaming the
 `form-field` entry point (C, D) stays possible later, in a release that breaks public paths anyway.
 
-| Path on master | After |
-|---|---|
-| `core/components/form-field/` | `core/components/field-frame/` |
-| `core/components/form-field/frame/` | `core/components/field-frame/directives/` |
-| `core/components/interaction/` | `core/services/` |
-| `core/components/styled-dropdown/` | `core/components/dropdown-panel/` |
-| `core/components/button/icon/` | `core/components/button/icon-button/` |
-| `popover/controllers/popover/` | `popover/controllers/popover-panel/` |
-| `utils/popover.ts` | `utils/theme-class.ts`; `normalizeClass` to a new `utils/class-list.ts` |
-| `form-field/components/file-upload/` | `form-field/components/file-upload-field/` |
-| `form-field/components/helper-message/` | `form-field/parts/helper-message/` |
+| Path on master                          | After                                                                   |
+|-----------------------------------------|-------------------------------------------------------------------------|
+| `core/components/form-field/`           | `core/components/field-frame/`                                          |
+| `core/components/form-field/frame/`     | `core/components/field-frame/directives/`                               |
+| `core/components/interaction/`          | `core/services/`                                                        |
+| `core/components/styled-dropdown/`      | `core/components/dropdown-panel/`                                       |
+| `core/components/button/icon/`          | `core/components/button/icon-button/`                                   |
+| `popover/controllers/popover/`          | `popover/controllers/popover-panel/`                                    |
+| `utils/popover.ts`                      | `utils/theme-class.ts`; `normalizeClass` to a new `utils/class-list.ts` |
+| `form-field/components/file-upload/`    | `form-field/components/file-upload-field/`                              |
+| `form-field/components/helper-message/` | `form-field/parts/helper-message/`                                      |
 
 Kept: the `popover` and `form-field` entry points, `core/components/popover/`, `core/components/tooltip/`,
 `widgets/file-upload/`, `NdwuFormFieldBase`, `form-field.utils.ts`, and every public import path, exported name,
@@ -259,15 +259,15 @@ From bottom to top. An entry point imports only from layers below it, through
 `@ndw-ui-kit/core/<entry>`; the one import inside a layer is `l10n/ngx-translate` → `l10n`. Relative imports stay
 inside one entry point.
 
-| # | Layer | Entry points | Holds |
-|---|---|---|---|
-| 1 | Foundation | `utils`, `l10n`, `l10n/ngx-translate` | Helpers and localization, no components |
-| 2 | Overlay engine | `popover` | Host, trigger directive, dropdown, tooltip and popover panel controllers, scroll lock. No component tokens or themed visuals |
-| 3 | Headless | `aria` | Keyboard and ARIA patterns (listbox, combobox). May use the overlay engine |
-| 4 | Components | `@ndw-ui-kit/core` (`core/components`, `core/directives`, `core/services`, `core/tokens`) | Visual components, including the field frame |
-| 5 | Widgets | `widgets` | Composite components kept out of the root entry, so apps that don't use them don't load them: empty state, file upload, schedule editor |
-| 6 | Fields | `form-field` | `ControlValueAccessor` wrappers of components and widgets, wrapper base classes, `ndwu-helper-message`, validation |
-| 7 | Feature modules | `table`, `schedule-actions` | Self-contained features on any layer below; `table` uses `form-field` for the paginator |
+| # | Layer           | Entry points                                                                              | Holds                                                                                                                                                           |
+|---|-----------------|-------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1 | Foundation      | `utils`, `l10n`, `l10n/ngx-translate`                                                     | Helpers and localization, no components. Helpers may use Angular DI but depend only on Angular and the CDK, not on the kit's own services, tokens or components |
+| 2 | Overlay engine  | `popover`                                                                                 | Host, trigger directive, dropdown, tooltip and popover panel controllers, scroll lock. No component tokens or themed visuals                                    |
+| 3 | Headless        | `aria`                                                                                    | Keyboard and ARIA patterns (listbox, combobox). May use the overlay engine                                                                                      |
+| 4 | Components      | `@ndw-ui-kit/core` (`core/components`, `core/directives`, `core/services`, `core/tokens`) | Visual components, including the field frame                                                                                                                    |
+| 5 | Widgets         | `widgets`                                                                                 | Composite components kept out of the root entry, so apps that don't use them don't load them: empty state, file upload, schedule editor                         |
+| 6 | Fields          | `form-field`                                                                              | `ControlValueAccessor` wrappers of components and widgets, wrapper base classes, `ndwu-helper-message`, validation                                              |
+| 7 | Feature modules | `table`, `schedule-actions`                                                               | Self-contained features on any layer below; `table` uses `form-field` for the paginator                                                                         |
 
 ## Where new code goes
 
@@ -282,8 +282,7 @@ inside one entry point.
    `form-field/validation/`.
 3. A part that `ndwu-form-field` projects or queries (label, hint, suffix, right icon) goes to
    `core/components/field-frame/directives/`. The `NdwuControl` contract and the directives that implement it on a
-   native element (`ndwuInput`) go to `core/components/field-frame/control/`; a component that implements it
-   (`ndwu-textarea`) keeps its own folder by rule 1.
+   native element (`ndwuInput`) go to `core/components/field-frame/control/`; a component that implements it (`ndwu-textarea`) keeps its own folder by rule 1.
 4. A directive shared by several components goes to `core/directives/`, a DI token to `core/tokens/`, a root
    service to `core/services/`.
 5. Overlay behavior (positioning, triggers, scroll lock) goes to `popover/`. A new overlay controller goes to
@@ -292,9 +291,14 @@ inside one entry point.
 6. Headless keyboard and ARIA patterns go to `aria/<pattern>/`.
 7. A composite component that most apps don't need goes to `widgets/<name>/`.
 8. Code used by only one feature module stays in that module (`table/`, `schedule-actions/`).
-9. A helper without DI that several entry points use goes to `utils/<topic>.ts`, named by what it does, not by
-   its first user. `utils` is public, so a helper used inside one entry point stays there
-   (`form-field/form-field.utils.ts`, `*.helpers.ts` next to its component).
+9. A helper used by several entry points goes to `utils/<topic>.ts`, named by
+   what it does, not by its first user. It may call `inject()`; such a helper
+   runs only in an injection context. Its name signals this with `inject*`, or
+   it takes an optional `Injector` (`trackExpansionTransitions()`). It depends
+   only on Angular and the CDK, never on the kit's own services, tokens or
+   components. Those live in higher layers. `utils` is public, so a helper used
+   inside one entry point stays there (`form-field/form-field.utils.ts`,
+   `*.helpers.ts` next to its component).
 10. Only `styles/*` SCSS is public. Component `*.tokens.scss` paths are internal and may move.
 
 ## Consequences
@@ -324,12 +328,12 @@ inside one entry point.
 
 ## Reference libraries
 
-| Concept | Angular Material + CDK | Taiga UI | PrimeNG | spartan/ui | ng-primitives |
-|---|---|---|---|---|---|
-| Field frame | `material/form-field` (parts in `form-field/directives/`) | `core/components/textfield` | `floatlabel`, `inputgroup` | `brain/field`, `helm/field` | `form-field` |
-| Ready controls | `material/input`, `material/select` | `kit/components/input-*` | `inputtext`, `select` | `helm/*`, forms glue in `brain/forms` | none |
-| Overlay engine | `cdk/overlay` | `cdk/portals` | `overlay` | `brain/overlay` | `portal` |
-| Small helpers | `cdk/coercion`, `cdk/platform` | `cdk/utils` | `dom`, `classnames`, `utils` | `helm/utils` | `utils` |
+| Concept        | Angular Material + CDK                                    | Taiga UI                    | PrimeNG                      | spartan/ui                            | ng-primitives |
+|----------------|-----------------------------------------------------------|-----------------------------|------------------------------|---------------------------------------|---------------|
+| Field frame    | `material/form-field` (parts in `form-field/directives/`) | `core/components/textfield` | `floatlabel`, `inputgroup`   | `brain/field`, `helm/field`           | `form-field`  |
+| Ready controls | `material/input`, `material/select`                       | `kit/components/input-*`    | `inputtext`, `select`        | `helm/*`, forms glue in `brain/forms` | none          |
+| Overlay engine | `cdk/overlay`                                             | `cdk/portals`               | `overlay`                    | `brain/overlay`                       | `portal`      |
+| Small helpers  | `cdk/coercion`, `cdk/platform`                            | `cdk/utils`                 | `dom`, `classnames`, `utils` | `helm/utils`                          | `utils`       |
 
 None of them uses "form-field"/"field" for ready controls, and none calls the overlay engine "popover". Taiga's
 `cdk` / `core` / `kit` / `addon-*` tiers map onto ndw-ui-kit's entry points.

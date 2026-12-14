@@ -6,6 +6,7 @@ import {
   NdwuConfirmModalConfig,
   NdwuDialogConfig,
   NdwuDialogContainerComponent,
+  NdwuDrawerContainerComponent,
   NdwuModalActionsDirective,
   NdwuModalBodyDirective,
   NdwuModalButton,
@@ -16,11 +17,15 @@ import {
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, moduleMetadata} from '@storybook/angular';
 import {expect, screen, waitFor} from 'storybook/test';
+import {SB_CLOSE_CONFIRM_CONFIG, SbModalConfirmCloseComponent} from '@sb/demos/modal-confirm-close.component';
 import {SbModalCustomSlotsComponent} from '@sb/demos/modal-custom-slots.component';
+import {SB_CLOSE_DELAY_MS, SbModalDelayedCloseComponent} from '@sb/demos/modal-delayed-close.component';
 import {SbModalFormComponent} from '@sb/demos/modal-form.component';
 import {SbModalGrowingComponent} from '@sb/demos/modal-growing.component';
 import {SbModalInitialFocusComponent} from '@sb/demos/modal-initial-focus.component';
+import {SbModalInjectorComponent, SbModalScopedService} from '@sb/demos/modal-injector.component';
 import {SbModalLongTextComponent} from '@sb/demos/modal-long-text.component';
+import {SbModalNestedComponent, SbModalNestedData} from '@sb/demos/modal-nested.component';
 import {SbModalOpenFn} from '@sb/helpers/modal-opener.component';
 import {
   AfterClosedArg,
@@ -672,6 +677,327 @@ export const AsyncTitleAndDescription: Story = {
     return {
       props: {afterClosed: args.afterClosed, openAsync},
       template: modalOpener('Open async title/description dialog', 'openAsync'),
+    };
+  },
+};
+
+const CONFIRM_CLOSE_CONFIG: NdwuDialogConfig = {
+  title: 'Confirm on close',
+  description: 'Close, ×, Escape and a backdrop click ask first.',
+};
+
+const DELAYED_CLOSE_CONFIG: NdwuDialogConfig = {
+  title: 'Delayed close',
+  description: 'Turn on the delay, then close the dialog.',
+};
+
+const openConfirmClose = openDialogWith(SbModalConfirmCloseComponent, CONFIRM_CLOSE_CONFIG);
+const openDelayedClose = openDialogWith(SbModalDelayedCloseComponent, DELAYED_CLOSE_CONFIG);
+
+const CLOSE_HANDLER_SOURCE = `${
+  modalSources(
+    modalSource('openDialog', CONFIRM_CLOSE_CONFIG, 'ConfirmCloseComponent'),
+    modalSource('openDialog', DELAYED_CLOSE_CONFIG, 'DelayedCloseComponent'),
+  )
+}
+
+@Component({
+  imports: [NdwuButtonComponent, NdwuModalActionsDirective, NdwuModalFooterDirective],
+  template: \`
+<p>Closing this dialog asks for confirmation.</p>
+
+<div *ndwuModalFooter ndwuModalActions>
+  <button ndwu-button variant="primary" label="Close" (click)="modalRef.closeIfAllowed()"></button>
+</div>
+\`,
+})
+export class ConfirmCloseComponent {
+  protected readonly modalRef = inject(NDWU_MODAL_REF);
+  private readonly modalService = inject(NdwuModalService);
+
+  constructor() {
+    this.modalRef.setCloseHandler(() => {
+      const confirmRef = this.modalService.confirm(${objectSource(SB_CLOSE_CONFIRM_CONFIG, 3)});
+
+      return confirmRef.afterClosed$.pipe(
+        map((result) => result === true),
+        finalize(() => confirmRef.close()),
+      );
+    });
+  }
+}
+
+@Component({
+  imports: [NdwuButtonComponent, NdwuModalActionsDirective, NdwuModalFooterDirective, NdwuProgressBarComponent],
+  template: \`
+<div role="status">
+  @if (isClosing()) {
+    <p>Closing…</p>
+  }
+</div>
+
+@if (isClosing()) {
+  <ndwu-progress-bar mode="indeterminate" label="Closing" />
+}
+
+<div *ndwuModalFooter ndwuModalActions>
+  <button
+    ndwu-button
+    variant="secondary"
+    [label]="isDelayed() ? 'Remove close delay' : 'Delay close'"
+    (click)="toggleDelay()"
+  ></button>
+  <button ndwu-button variant="primary" label="Close" (click)="modalRef.closeIfAllowed()"></button>
+</div>
+\`,
+})
+export class DelayedCloseComponent {
+  protected readonly modalRef = inject(NDWU_MODAL_REF);
+  protected readonly isDelayed = signal(false);
+  protected readonly isClosing = signal(false);
+
+  constructor() {
+    this.modalRef.setCloseHandler(() => {
+      if (!this.isDelayed()) {
+        return of(true);
+      }
+
+      this.isClosing.set(true);
+
+      return timer(${SB_CLOSE_DELAY_MS}).pipe(map(() => true));
+    });
+  }
+
+  protected toggleDelay(): void {
+    if (this.isClosing()) {
+      return;
+    }
+
+    this.isDelayed.update((isDelayed) => !isDelayed);
+  }
+}`;
+
+export const ConfirmOnClose: Story = {
+  parameters: modalStoryParameters(
+    CLOSE_HANDLER_SOURCE,
+    '`setCloseHandler()` runs before `closeIfAllowed()`, Escape, a backdrop click, × and config footer buttons without `onClick`; content buttons only when they call `closeIfAllowed()`. `true` closes. The handler may answer later: while it runs, more close requests are ignored. `close()` skips the handler and cancels a pending check. Content code: `.storybook/demos/modal-confirm-close.component.ts`, `.storybook/demos/modal-delayed-close.component.ts`.',
+  ),
+  decorators: [withRowLayout],
+  render: (args) => {
+    return {
+      props: {afterClosed: args.afterClosed, openConfirmClose, openDelayedClose},
+      template: lines([
+        modalOpener('Confirm to close', 'openConfirmClose'),
+        modalOpener('Delayed close', 'openDelayedClose'),
+      ]),
+    };
+  },
+};
+
+const VIEWPORT_NOTE = 'Switch the Viewport toolbar to a mobile size on the story page, then open the dialog.';
+
+const NESTED_CONFIG: NdwuDialogConfig<SbModalNestedData> = {
+  title: 'Parent dialog',
+  data: {level: 1},
+};
+
+const NESTED_STACK_CONFIG: NdwuDialogConfig<SbModalNestedData> = {...NESTED_CONFIG, stackingOnMobile: 'stack'};
+const NESTED_NONE_CONFIG: NdwuDialogConfig<SbModalNestedData> = {...NESTED_CONFIG, stackingOnMobile: 'none'};
+
+const openNested = openDialogWith(SbModalNestedComponent, NESTED_CONFIG);
+const openNestedStack = openDialogWith(SbModalNestedComponent, NESTED_STACK_CONFIG);
+const openNestedNone = openDialogWith(SbModalNestedComponent, NESTED_NONE_CONFIG);
+
+const NESTED_SOURCE = `${
+  modalSources(
+    modalSource('openDialog', NESTED_CONFIG, 'NestedDialogComponent'),
+    modalSource('openDialog', NESTED_STACK_CONFIG, 'NestedDialogComponent'),
+    modalSource('openDialog', NESTED_NONE_CONFIG, 'NestedDialogComponent'),
+  )
+}
+
+@Component({
+  imports: [NdwuButtonComponent, NdwuModalActionsDirective, NdwuModalFooterDirective],
+  template: \`
+@if (data.level === 1) {
+  <p>This is the parent dialog. Open a nested dialog from here.</p>
+} @else {
+  <p>This dialog was opened from the dialog below.</p>
+}
+
+<div *ndwuModalFooter ndwuModalActions>
+  <button ndwu-button variant="secondary" label="Open nested dialog" (click)="openNested()"></button>
+  <button ndwu-button variant="primary" label="Close" (click)="modalRef.closeIfAllowed()"></button>
+</div>
+\`,
+})
+export class NestedDialogComponent {
+  protected readonly modalRef = inject(NDWU_MODAL_REF);
+  protected readonly data = inject<{level: number}>(NDWU_MODAL_DATA);
+
+  private readonly modalService = inject(NdwuModalService);
+  private readonly injector = inject(Injector);
+  private childRef: NdwuModalRef | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.childRef?.close());
+  }
+
+  protected openNested(): void {
+    const level = this.data.level + 1;
+
+    this.childRef = this.modalService.openDialog(NestedDialogComponent, {
+      title: \`Nested dialog (level \${level})\`,
+      data: {level},
+      stackingOnMobile: this.modalRef.config.stackingOnMobile ?? 'replace',
+      injector: this.injector,
+    });
+  }
+}`;
+
+export const NestedDialogs: Story = {
+  parameters: modalStoryParameters(
+    NESTED_SOURCE,
+    `A dialog opened from another dialog. \`stackingOnMobile\` changes only the phone animation: by default (\`replace\`) the parent collapses while the child fades in and comes back after it closes, \`stack\` keeps the parent expanded under the child, \`none\` opens and closes without animation. On wider screens the modes look the same. The mode is read from the dialog being opened, so the content passes its own \`stackingOnMobile\` and \`injector\` to the child. ${VIEWPORT_NOTE} Content code: \`.storybook/demos/modal-nested.component.ts\`.`,
+  ),
+  decorators: [withRowLayout],
+  render: (args) => {
+    return {
+      props: {afterClosed: args.afterClosed, openNested, openNestedStack, openNestedNone},
+      template: lines([
+        modalOpener('Default (replace)', 'openNested'),
+        modalOpener('Stack', 'openNestedStack'),
+        modalOpener('None', 'openNestedNone'),
+      ]),
+    };
+  },
+};
+
+const INJECTOR_TITLE = 'Custom injector';
+
+const INJECTOR_CONFIG: NdwuDialogConfig = {title: INJECTOR_TITLE};
+
+const openWithInjector = openDialogWith(SbModalInjectorComponent, INJECTOR_CONFIG);
+const openWithoutInjector: SbModalOpenFn = ({modal}) => modal.openDialog(SbModalInjectorComponent, INJECTOR_CONFIG);
+
+const INJECTOR_SOURCE = `@Injectable()
+export class ScopedService {
+  public readonly label = 'Story component provider';
+}
+
+@Component({
+  providers: [ScopedService],
+  imports: [NdwuButtonComponent],
+  template: \`
+<button ndwu-button label="With custom injector" (click)="openWithInjector()"></button>
+<button ndwu-button label="With default injector" (click)="openWithoutInjector()"></button>
+\`,
+})
+export class InjectorExampleComponent {
+  private readonly modalService = inject(NdwuModalService);
+  private readonly injector = inject(Injector);
+
+  protected openWithInjector(): void {
+    this.modalService.openDialog(ScopedContentComponent, {
+      title: ${objectSource(INJECTOR_TITLE)},
+      injector: this.injector,
+    });
+  }
+
+  protected openWithoutInjector(): void {
+    this.modalService.openDialog(ScopedContentComponent, ${objectSource(INJECTOR_CONFIG, 2)});
+  }
+}
+
+export class ScopedContentComponent {
+  protected readonly scopedService = inject(ScopedService, {optional: true});
+}`;
+
+export const CustomInjector: Story = {
+  parameters: modalStoryParameters(
+    INJECTOR_SOURCE,
+    '`config.injector` is the parent injector of the content. With a component injector the content resolves that component\'s providers (here `ScopedService` from the story\'s `providers`); without it the root injector is used and the provider is missing. Content code: `.storybook/demos/modal-injector.component.ts`.',
+  ),
+  decorators: [withRowLayout, moduleMetadata({providers: [SbModalScopedService]})],
+  render: (args) => {
+    return {
+      props: {afterClosed: args.afterClosed, openWithInjector, openWithoutInjector},
+      template: lines([
+        modalOpener('With custom injector', 'openWithInjector'),
+        modalOpener('With default injector', 'openWithoutInjector'),
+      ]),
+    };
+  },
+};
+
+const OVER_DRAWER_TITLE = 'Drawer';
+const OVER_DRAWER_DESCRIPTION = 'Open a dialog on top of this drawer.';
+const OPEN_ON_TOP_LABEL = 'Open dialog on top';
+
+const OVER_DRAWER_DIALOG_CONFIG: NdwuDialogConfig = {
+  title: 'Dialog over a drawer',
+  description: 'Close it to return to the drawer.',
+  buttons: [CLOSE_BUTTON],
+};
+
+const openDrawerWithDialog: SbModalOpenFn = ({modal, injector}) => {
+  let dialogRef: NdwuModalRef | null = null;
+
+  const drawerRef = modal.openDrawer(NdwuDrawerContainerComponent, {
+    title: OVER_DRAWER_TITLE,
+    description: OVER_DRAWER_DESCRIPTION,
+    buttons: [
+      {
+        label: OPEN_ON_TOP_LABEL,
+        variant: 'primary',
+        onClick: () => {
+          dialogRef = modal.openDialog(NdwuDialogContainerComponent, {...OVER_DRAWER_DIALOG_CONFIG, injector});
+        },
+      },
+    ],
+    injector,
+  });
+
+  drawerRef.afterClosed$.subscribe(() => dialogRef?.close());
+
+  return {
+    afterClosed$: drawerRef.afterClosed$,
+    close: () => {
+      dialogRef?.close();
+      drawerRef.close();
+    },
+  };
+};
+
+const OVER_DRAWER_SOURCE = `let dialogRef: NdwuModalRef | null = null;
+
+const drawerRef = this.modalService.openDrawer(NdwuDrawerContainerComponent, {
+  title: ${objectSource(OVER_DRAWER_TITLE)},
+  description: ${objectSource(OVER_DRAWER_DESCRIPTION)},
+  buttons: [
+    {
+      label: ${objectSource(OPEN_ON_TOP_LABEL)},
+      variant: 'primary',
+      onClick: () => {
+        dialogRef = this.modalService.openDialog(NdwuDialogContainerComponent, ${
+  objectSource(OVER_DRAWER_DIALOG_CONFIG, 4)
+});
+      },
+    },
+  ],
+});
+
+drawerRef.afterClosed$.subscribe(() => dialogRef?.close());`;
+
+export const DialogOverDrawer: Story = {
+  parameters: modalStoryParameters(
+    OVER_DRAWER_SOURCE,
+    `A footer button with \`onClick\` opens a dialog over the drawer and does not close the drawer. On phones only dialogs take part in the switch animation, so the drawer stays in place under the dialog. Closing the drawer closes the dialog. ${VIEWPORT_NOTE}`,
+  ),
+  render: (args) => {
+    return {
+      props: {afterClosed: args.afterClosed, openDrawerWithDialog},
+      template: modalOpener('Open drawer', 'openDrawerWithDialog'),
     };
   },
 };

@@ -232,13 +232,7 @@ export class NdwuModalService {
     );
     const modalInjector = this.createModalInjector(controller, config);
 
-    this.applyOverlayTheme(overlayRef, config);
-
-    const containerRef = overlayRef.attach(
-      new ComponentPortal(descriptor.containerComponent, null, modalInjector),
-    );
-
-    attachContent?.(containerRef.instance, modalInjector, controller.ref);
+    this.attachModal(overlayRef, descriptor, config, modalInjector, controller.ref, attachContent);
 
     this.registerModalEvents(controller);
     this.trackOpenModal(controller);
@@ -246,6 +240,29 @@ export class NdwuModalService {
     this.transitionManager.onOpen(controller, isHandset);
 
     return controller.ref;
+  }
+
+  private attachModal<R, D>(
+    overlayRef: OverlayRef,
+    descriptor: (typeof NDWU_MODAL_TYPE_DESCRIPTORS)[NdwuModalType],
+    config: NdwuResolvedModalConfig<D>,
+    modalInjector: Injector,
+    modalRef: NdwuModalRef<R>,
+    attachContent: NdwuModalContentAttacher<R> | null,
+  ): void {
+    try {
+      this.applyOverlayTheme(overlayRef, config);
+
+      const containerRef = overlayRef.attach(
+        new ComponentPortal(descriptor.containerComponent, null, modalInjector),
+      );
+
+      attachContent?.(containerRef.instance, modalInjector, modalRef);
+    } catch (error) {
+      overlayRef.dispose();
+
+      throw error;
+    }
   }
 
   private trackOpenModal<R>(controller: NdwuModalController<R>): void {

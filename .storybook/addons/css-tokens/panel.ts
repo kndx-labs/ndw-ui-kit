@@ -198,9 +198,8 @@ const valueControl = (
   return createElement(TextControl, {key: controlKey, name, onChange, value: override ?? ''});
 };
 
-const TokenRow = (
-  {name, kind, storyId, generation, value, override, onEdit, onReset}: TokenRowProps,
-): ReactElement => {
+const TokenRow = (props: TokenRowProps): ReactElement => {
+  const {name, kind, storyId, generation, value, override, onEdit, onReset} = props;
   const onChange = useCallback((next?: string) => onEdit(name, generation, next), [onEdit, name, generation]);
   const overridden = override !== undefined;
   const computed = value?.computed ?? '';

@@ -16,6 +16,7 @@ import {
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, moduleMetadata} from '@storybook/angular';
 import {expect, screen, waitFor} from 'storybook/test';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {SbModalCustomSlotsComponent} from '@sb/demos/modal-custom-slots.component';
 import {SbModalFormComponent} from '@sb/demos/modal-form.component';
 import {SbModalGrowingComponent} from '@sb/demos/modal-growing.component';
@@ -45,6 +46,23 @@ const OK_BUTTON: NdwuModalButton = {label: 'OK', variant: 'primary'};
 const AUTO_FOCUS_OPTIONS = [true, false, 'dialog', 'first-tabbable', 'first-heading'];
 const DELAY_MS = 2000;
 
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'dialog',
+    keys: ['dialog-bg', 'dialog-title-color', 'dialog-description-color'],
+  },
+  {
+    title: 'shape',
+    kind: 'text',
+    keys: ['dialog-border-radius', 'dialog-padding-desktop', 'dialog-padding-mobile'],
+  },
+  {
+    title: 'spacing',
+    kind: 'text',
+    keys: ['modal-header-margin-bottom', 'modal-footer-gap', 'modal-footer-margin-top'],
+  },
+];
+
 const openDialogWith = (content: NdwuModalContentComponent, config: NdwuDialogConfig): SbModalOpenFn => {
   return ({modal, injector}) => modal.openDialog(content, {...config, injector});
 };
@@ -68,6 +86,7 @@ const meta: Meta<DialogStoryArgs> = {
   tags: ['autodocs'],
   decorators: [withModalOpener],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         // @dprint-ignore

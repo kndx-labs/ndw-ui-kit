@@ -1,5 +1,6 @@
 import {NdwuRouterLoaderComponent, NdwuRouterLoaderSize} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {textArgType} from '@sb/helpers/arg-types';
 import {withRowLayout} from '@sb/helpers/story-layout';
@@ -11,11 +12,19 @@ const SIZES: readonly NdwuRouterLoaderSize[] = ['L', 'XL'];
 const DURATIONS: readonly number[] = [750, 1500, 3000];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'router loader',
+    keys: ['router-loader-first-color', 'router-loader-second-color'],
+  },
+];
+
 const meta: Meta<NdwuRouterLoaderComponent> = {
   title: 'Core/Router Loader',
   component: NdwuRouterLoaderComponent,
   tags: ['autodocs'],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

@@ -10,6 +10,7 @@ import {
   NdwuTabsScrollMode,
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, iconArgType, outputArgType, textArgType} from '@sb/helpers/arg-types';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
@@ -37,6 +38,35 @@ const SELECTED_TAB_ID = 'tab2';
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 const SELECTION_PREFIX = '[selectedTabId]="selection[';
 const ITEM_INPUTS_TABLE = {category: 'item inputs'};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all variants',
+    keys: [
+      'tab-container-bg',
+      'tab-default-text',
+      'tab-hover-text',
+      'tab-selected-bg',
+      'tab-selected-text',
+      'tab-pressed-bg',
+      'tab-focus-outline',
+      'tab-focus-bg',
+      'tab-disabled-text',
+      'tab-disabled-selected-bg',
+      'tab-disabled-selected-text',
+    ],
+  },
+  {
+    title: 'default',
+    keys: ['tab-bordered-default-border', 'tab-hover-bg'],
+    if: {arg: 'variant', eq: 'default'},
+  },
+  {
+    title: 'bordered',
+    keys: ['tab-bordered-default-bg', 'tab-bordered-hover-bg', 'tab-bordered-selected-border'],
+    if: {arg: 'variant', eq: 'bordered'},
+  },
+];
 
 const PLAIN_TABS: readonly NdwuTabItem[] = [
   {id: 'tab1', label: 'Tab 1'},
@@ -156,6 +186,7 @@ const meta: Meta<TabsStoryArgs> = {
   component: NdwuTabsComponent,
   tags: ['autodocs'],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

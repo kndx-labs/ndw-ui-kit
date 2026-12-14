@@ -59,7 +59,7 @@ How the Storybook setup of the kit is built, and [how to write stories](#story-r
     ├── story-controlled.ts           withControlledArgs: syncs a controlled value back into args
     ├── story-form.ts                 Native form stories: submit handler, its argType, form template and decorators
     ├── story-form-control.ts         Reactive form stories: one FormControl per key, disabled/touched args, ReactiveFormsModule
-    ├── story-template.ts             Joins fixed story templates, one element per line, and groups them in rows
+    ├── story-template.ts             Joins fixed story templates, one element per line, groups them in rows, cleans `?raw` templates
     ├── story-translations.ts         withTranslations: story-level translation service with a key -> text map
     ├── router-url.component.ts       Wrapper that shows the current Router URL below a story
     ├── modal-opener.component.ts     Button that opens a modal through NdwuModalService and reports its result
@@ -67,7 +67,8 @@ How the Storybook setup of the kit is built, and [how to write stories](#story-r
     └── story-router.ts               Story-level Router providers, RouterLink import and URL wrapper
 ```
 
-Stories live next to their components: `src/lib/**/<component-file-name>.stories.ts`. The first model is
+Stories live next to their components: `src/lib/**/<component-file-name>.stories.ts`. Long templates may sit next to
+them as `<component-file-name>.stories.html` (see [Templates in files](#templates-in-files)). The first model is
 `src/lib/core/components/button/button/ndwu-button.stories.ts`. Pages that don't belong to one component, such as the
 home page and the registry pages, live in `src/storybook/` (see [Home page](#home-page),
 [Registry pages](#registry-pages)).
@@ -142,7 +143,7 @@ Imported by stories as `@sb/helpers/<file>`.
 | `story-form.ts` | `submitArgType`, `submitProps(args)` (prevents navigation, logs `FormData` entries), `nativeFormTemplate(fields)` (`<form (submit)>` with the fields and a submit button), `withNativeForm` (stack layout, `NdwuButtonComponent` import), spread with `decorators: [...withNativeForm]` | A native submit would navigate the preview iframe away; the entries show what `name` / `value` / `required` send. The `submit` prop name, the button and its import live in one file |
 | `story-form-control.ts` | `getStoryFormControl(key, {value, validators})` returns one `FormControl` per key (the story id from the render context in the meta `render`, a literal `'<component>-<story-kebab>[-<part>]'` in a fixed story), created on the first call. `setStoryFormControlState(control, {disabled, touched})` calls `disable()` / `enable()` and `markAsTouched()` / `markAsUntouched()` + `markAsPristine()` only when they differ from the last call for that control. `FormControlArgs`, `formControlArgTypes` (category `form control`), `DEFAULT_FORM_CONTROL_ARGS`, `FORM_CONTROL_ARGS` (for `argsToTemplate(args, {exclude})`), `withFormControl` (`ReactiveFormsModule` import) | A `-field` takes its value, disabled state and errors from a form control. `render` runs again on every arg change and the docs page remounts the story, so a control created in `render` would lose the typed value; the map keeps it. Getting the control and changing its state are separate, so a story without `disabled` / `touched` args only gets the control. Applying `touched` only on change keeps an error the user caused by blurring when another arg changes. The template binds `[formControl]="control"`: `argsSourceTransform` would drop `[formControl]="formControl"` from "Show code". The map also survives HMR: reload the page after changing a control's initial value or validators. `ReactiveFormsModule` adds `novalidate` to every `<form>`, so a file with a native-form story puts `withFormControl` on the stories that need it, not on the meta |
 | `story-router.ts` | Adds story-level in-memory Router providers, imports `RouterLink` and wraps the story in `sb-router-url`; `withRouter` is an array of three decorators (`applicationConfig`, `moduleMetadata`, `componentWrapperDecorator`), spread with `decorators: [...withRouter]` | Router setup stays local to stories that need it; the wrapper is excluded from "Show code" |
-| `story-template.ts` | `lines(items)` joins templates of a fixed story, one element per line; `group(items)` wraps them in a `<div>` row for `withStackLayout`; `dedent(template)` removes the common indentation of the lines after the first one of a multiline template literal | One shared helper replaces a copy in every story file |
+| `story-template.ts` | `lines(items)` joins templates of a fixed story, one element per line; `group(items)` wraps them in a `<div>` row for `withStackLayout`; `dedent(template)` removes the common indentation of the lines after the first one of a multiline template literal; `rawTemplate(raw)` drops own-line `<!-- eslint-… -->` lines of a `?raw` template and trims it | One shared helper replaces a copy in every story file. `rawTemplate` uses only calls the MCP manifest evaluator supports (no regex, no `trimEnd`), so stories with file templates keep their snippet |
 | `story-translations.ts` | `withTranslations(map)`: story-level `applicationConfig` that provides `NdwuTranslationService`; `instant` returns the map value or the key | Storybook has no translation service, so the default no-op one returns keys, `localizeHtml` passes every plain string on untrusted and `[innerHTML]` sanitizes it (inline `style` is removed). A story that shows trusted translated HTML needs a key that resolves. Story-level, so other stories keep raw keys |
 | `router-url.component.ts` | Projects its content and shows the current Router URL in a `sb-note` paragraph | A router story makes navigation visible without changing the Storybook iframe URL |
 | `modal-opener.component.ts` | `sb-modal-opener`: an `ndwu-button` that calls the story's `open` function with `{modal, injector, viewContainerRef, template}` and emits the `afterClosed$` result as `closed`; closes the modals it opened when it is destroyed | A modal opens from code, not from a template, so a story can't render it. A component can inject `NdwuModalService`, its own element injector (inside `sb-size-provider`, so passing it as `config.injector` lets the Size toolbar reach the modal) and a `ViewContainerRef` for `openTemplate`. A function covers every call form: `alert`, `confirm`, `openDialog`, `openDrawer`, `openTemplate` and follow-up calls on the ref. Closing on destroy keeps a remounted story from leaving a dialog whose injector belongs to a destroyed view |
@@ -150,8 +151,8 @@ Imported by stories as `@sb/helpers/<file>`.
 
 ### Demos
 
-Story-only components for wiring a story template can't hold (handlers, state). Imported by stories as
-`@sb/demos/<file>`.
+Story-only components for wiring a story template can't hold (handlers, state): step 2 of
+[Templates in files](#templates-in-files). Imported by stories as `@sb/demos/<file>`.
 
 | File | What it does | Why it is built this way |
 |---|---|---|
@@ -235,12 +236,33 @@ into rendered text such as `secondaryText`, which "Show code" copies.
 
 - Stories with controls set `parameters.docs.source.transform: argsSourceTransform` (`@sb/helpers/args-to-source`).
 - Fixed stories build a literal template from typed data in TS (`VARIANTS.map(...)`), without `@for` over props or
-  inline styles.
+  inline styles (long markup: [Templates in files](#templates-in-files)).
 - Layout and value output go into decorators from `@sb/helpers/story-layout`, which "Show code" leaves out.
 - Literal ids in fixed stories follow `<component>-<story-kebab>-<part>` (`toggle-external-label-input`): all stories
   render on one docs page, so an id must be unique there. `Default` uses generated ids.
 - Components the template uses besides `component:` go into `moduleMetadata({imports: [...]})` (`subcomponents` only
   adds their ArgTypes tab); fixed stories show their inputs.
+
+### Templates in files
+
+Pick the first step that fits:
+
+| Step | When | Where the template lives | "Show code" |
+|---|---|---|---|
+| 0 | A short template: a few attributes, or typed data mapped in TS | A string in TS (`lines`, `VARIANTS.map(...)`) | As is |
+| 1 | Long markup whose data, controls and args come from the story | `<component-file-name>.stories.html` next to the story (several: `<component-file-name>.<part>.stories.html`), imported as `./<name>.stories.html?raw` | The same file |
+| 2 | The example needs its own state, handlers, `viewChild` or DI | The same `.html` as `templateUrl` of a demo component in `.storybook/demos/` | The same file, `@sb/demos/<file>.html?raw` |
+
+- Short attribute lists, data (option arrays) and args bindings stay in TS.
+- Pass every `?raw` template through `rawTemplate` (`@sb/helpers/story-template`) for both `template` and
+  `docs.source.code`.
+- Args reach a file template through a string `.replace('<tag>', …)` on its root tag
+  (`ndwu-form-container.stories.ts`); a regex `.replace` is outside the manifest evaluator and drops the MCP snippet.
+- Put ESLint comments on their own line (`<!-- eslint-disable-next-line … -->` or a disable/enable pair):
+  `rawTemplate` removes them from "Show code".
+- `.stories.html` files are linted (`lint:ts-src`), not type-checked: no component hosts them.
+- Examples: `Core/Form Container` (step 1 with args), `Core/Dropdown/Autocomplete` `OptionTemplate` (step 1),
+  `Core/Tooltip` strip stories (step 2).
 
 ### CSS tokens
 
@@ -349,8 +371,8 @@ Then POST an MCP request to `http://localhost:8788/mcp`.
 
 | File | Storybook part |
 |---|---|
-| `angular.json` | `storybook` and `build-storybook` targets on the `ndw-ui-kit` project: port 6006, no browser auto-open (`open: false`), `experimentalZoneless`, `styles` + `includePaths: ["src/lib"]` for kit SCSS aliases, Compodoc on `tsconfig.lib.json` with private/protected/internal members off, output `dist/storybook`. `browserTarget: "ndw-ui-kit:build"` is required by the builder (without it, `start-storybook` fails); `lint` covers `.storybook/**/*.ts` and `.storybook/**/*.component.html` |
-| `package.json` | Scripts `storybook`, `build-storybook` (generate sprites first); `fmt`, `lint:ts-src`, `lint:styles` include `.storybook/`. Storybook packages, Compodoc, `@angular-devkit/build-angular` and its devkit peers pinned to the `@angular/build` / `@angular/cli` version, webpack pinned through `resolutions`; `@types/react` `~18.3` for the manager panel (`.storybook/addons/css-tokens`); `@storybook/addon-mcp` pinned to `10.6.5` (`10.6.8` has a peer conflict with Storybook `10.6.5`) |
+| `angular.json` | `storybook` and `build-storybook` targets on the `ndw-ui-kit` project: port 6006, no browser auto-open (`open: false`), `experimentalZoneless`, `styles` + `includePaths: ["src/lib"]` for kit SCSS aliases, Compodoc on `tsconfig.lib.json` with private/protected/internal members off, output `dist/storybook`. `browserTarget: "ndw-ui-kit:build"` is required by the builder (without it, `start-storybook` fails); `lint` covers `.storybook/**/*.ts`, `.storybook/**/*.component.html` and `src/**/*.stories.html` |
+| `package.json` | Scripts `storybook`, `build-storybook` (generate sprites first); `fmt`, `lint:ts-src`, `lint:styles` include `.storybook/`; `lint:ts-src` also lints `src/**/*.stories.html`. Storybook packages, Compodoc, `@angular-devkit/build-angular` and its devkit peers pinned to the `@angular/build` / `@angular/cli` version, webpack pinned through `resolutions`; `@types/react` `~18.3` for the manager panel (`.storybook/addons/css-tokens`); `@storybook/addon-mcp` pinned to `10.6.5` (`10.6.8` has a peer conflict with Storybook `10.6.5`) |
 | `tsconfig.json` | References `.storybook/tsconfig.json` |
 | `tsconfig.lib.json` | Includes only `src/lib/**`, excludes `**/*.stories.ts` |
 | `eslint.config.js` | `eslint-plugin-storybook` flat recommended config; the `sb-` selector override covers `.storybook/**/*.ts`, `src/**/*.stories.ts` and `src/storybook/**/*.ts` |

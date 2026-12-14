@@ -132,8 +132,8 @@ Titles follow the entry point: `Core/<Name>`, `Core/<Group>/<Name>` for families
 - The Accessibility panel runs axe on every story. To turn off a rule for one story, set
   `parameters.a11y.config.rules: [{id: '<rule-id>', enabled: false}]` and give the reason in the PR description.
 
-Everything else (args, descriptions, CSS tokens, controlled inputs, forms, overlays, dialogs): [Story
-recipes](.storybook/README.md#story-recipes).
+Everything else (args, descriptions, templates in files, CSS tokens, controlled inputs, forms, overlays, dialogs):
+[Story recipes](.storybook/README.md#story-recipes).
 
 ## Run the tests
 
@@ -182,11 +182,11 @@ or asset. To check the library in a real Angular app, use one of these:
 
 ## Code requirements
 
-| Tool      | Checks                                         | Command            | Config                               |
-|-----------|------------------------------------------------|--------------------|--------------------------------------|
-| dprint    | formatting of `src/**/*.ts`, `scripts/**/*.ts` | `yarn fmt`         | [dprint.json](dprint.json)           |
-| ESLint    | TypeScript and `*.component.html` templates    | `yarn lint:ts`     | [eslint.config.js](eslint.config.js) |
-| Stylelint | `src/**/*.scss` (relaxed for the playground)   | `yarn lint:styles` | [.stylelintrc.js](.stylelintrc.js)   |
+| Tool      | Checks                                                        | Command            | Config                               |
+|-----------|---------------------------------------------------------------|--------------------|--------------------------------------|
+| dprint    | formatting of `src/**/*.ts`, `scripts/**/*.ts`                | `yarn fmt`         | [dprint.json](dprint.json)           |
+| ESLint    | TypeScript, `*.component.html` and `*.stories.html` templates | `yarn lint:ts`     | [eslint.config.js](eslint.config.js) |
+| Stylelint | `src/**/*.scss` (relaxed for the playground)                  | `yarn lint:styles` | [.stylelintrc.js](.stylelintrc.js)   |
 
 ```shell
 yarn lint-all      # ESLint + Stylelint, reports only

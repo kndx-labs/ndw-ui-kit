@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, provideZonelessChangeDetection} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
-import {NdwuOptionTemplateDirective, type NdwuOption} from '@ndw-ui-kit/core';
+import {type NdwuOption, NdwuOptionTemplateDirective} from '@ndw-ui-kit/core';
 import {NdwuSelectFieldComponent} from './ndwu-select-field.component';
 
 @Component({
@@ -20,6 +20,30 @@ class SelectFieldTestHostComponent {
   ];
 
   public readonly ctrl = new FormControl<string | number>('a');
+}
+
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, NdwuSelectFieldComponent],
+  template: `
+    <ndwu-select-field
+      [options]="opts"
+      [formControl]="ctrl"
+      [label]="label"
+      [placeholder]="placeholder"
+    />
+  `,
+})
+class SelectFieldZeroValueTestHostComponent {
+  public readonly opts: NdwuOption[] = [
+    {value: 0, label: 'Zero'},
+    {value: 1, label: 'One'},
+  ];
+
+  public label = 'Label';
+  public placeholder = '';
+  public readonly ctrl = new FormControl<string | number | null | undefined>(0);
 }
 
 interface SelectOptionTemplateItem {
@@ -83,7 +107,7 @@ function createMatchMedia(matches: boolean): (query: string) => MediaQueryList {
 }
 
 async function openPanel<T>(fixture: ComponentFixture<T>): Promise<void> {
-  const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select-field__trigger');
+  const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select__trigger');
 
   if (!trigger) {
     throw new Error('Select field trigger not found.');
@@ -98,6 +122,21 @@ async function openPanel<T>(fixture: ComponentFixture<T>): Promise<void> {
     fixture.detectChanges();
     await fixture.whenStable();
   }
+}
+
+async function selectOption<T>(fixture: ComponentFixture<T>, label: string): Promise<void> {
+  await openPanel(fixture);
+
+  const option = [...document.body.querySelectorAll<HTMLElement>('ndwu-styled-option')]
+    .find((element) => element.textContent?.trim() === label);
+
+  if (!option) {
+    throw new Error(`Option ${label} not found.`);
+  }
+
+  option.click();
+  fixture.detectChanges();
+  await fixture.whenStable();
 }
 
 describe('NdwuSelectFieldComponent option state', () => {
@@ -150,6 +189,53 @@ describe('NdwuSelectFieldComponent option state', () => {
 
     expect(options.item(0).textContent?.trim()).toBe('A');
   });
+
+  it('shows FormControl value after it changes following user selection', async () => {
+    const fixture = TestBed.createComponent(SelectFieldTestHostComponent);
+
+    fixture.detectChanges();
+    await selectOption(fixture, 'B');
+
+    expect(fixture.componentInstance.ctrl.value).toBe('b');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('B');
+
+    fixture.componentInstance.ctrl.setValue('a');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('A');
+  });
+
+  it('shows empty display after FormControl reset following user selection', async () => {
+    const fixture = TestBed.createComponent(SelectFieldTestHostComponent);
+
+    fixture.detectChanges();
+    await selectOption(fixture, 'B');
+
+    expect(fixture.componentInstance.ctrl.value).toBe('b');
+
+    fixture.componentInstance.ctrl.reset();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('');
+  });
+
+  it('shows FormControl reset value following user selection', async () => {
+    const fixture = TestBed.createComponent(SelectFieldTestHostComponent);
+
+    fixture.detectChanges();
+    await selectOption(fixture, 'B');
+
+    expect(fixture.componentInstance.ctrl.value).toBe('b');
+
+    fixture.componentInstance.ctrl.reset('a');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.ndwu-select__trigger-text')?.textContent?.trim())
+      .toBe('A');
+  });
 });
 
 describe('NdwuSelectFieldComponent disabled option selection', () => {
@@ -189,7 +275,7 @@ describe('NdwuSelectFieldComponent disabled option selection', () => {
     fixture.detectChanges();
     await openPanel(fixture);
 
-    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select-field__trigger');
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select__trigger');
     const disabledOption = document.body.querySelectorAll<HTMLElement>('ndwu-styled-option').item(1);
 
     if (!trigger) {
@@ -215,7 +301,7 @@ describe('NdwuSelectFieldComponent disabled option selection', () => {
     fixture.detectChanges();
     await openPanel(fixture);
 
-    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select-field__trigger');
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select__trigger');
     const [optionA, optionB, optionC] = [...document.body.querySelectorAll<HTMLElement>('ndwu-styled-option')];
 
     if (!trigger || !optionA || !optionB || !optionC) {
@@ -279,7 +365,7 @@ describe('NdwuSelectFieldComponent option template', () => {
 
     expect(customContent.map((element) => element.textContent?.trim())).toEqual(['aa|A|true', 'zz|B|false']);
 
-    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select-field__trigger');
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ndwu-select__trigger');
     const optionB = [...document.body.querySelectorAll<HTMLElement>('.custom')]
       .find((content) => content.textContent?.startsWith('zz|'))
       ?.closest<HTMLElement>('ndwu-styled-option');
@@ -308,5 +394,75 @@ describe('NdwuSelectFieldComponent option template', () => {
     fixture.detectChanges();
 
     expect(trigger.getAttribute('aria-activedescendant')).toBe(optionB.id);
+  });
+});
+
+describe('NdwuSelectFieldComponent zero value', () => {
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', TestResizeObserver);
+    vi.stubGlobal('matchMedia', createMatchMedia(false));
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: vi.fn(),
+    });
+
+    TestBed.configureTestingModule({
+      imports: [SelectFieldZeroValueTestHostComponent],
+      providers: [provideZonelessChangeDetection()],
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+
+    if (originalScrollIntoView) {
+      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
+    } else {
+      Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+    }
+  });
+
+  it('renders option zero as selected text and floats label without placeholder', () => {
+    const fixture = TestBed.createComponent(SelectFieldZeroValueTestHostComponent);
+
+    fixture.detectChanges();
+
+    const hostElement = fixture.nativeElement as HTMLElement;
+    const triggerText = hostElement.querySelector<HTMLElement>('.ndwu-select__trigger-text');
+    const label = hostElement.querySelector<HTMLElement>('.ndwu-form-field__label');
+
+    expect(triggerText?.textContent?.trim()).toBe('Zero');
+    expect(triggerText?.classList).not.toContain('ndwu-select__trigger-text--placeholder');
+    expect(label?.classList).toContain('ndwu-form-field__label--floating');
+  });
+
+  it.each([null, undefined, ''])(
+    'shows placeholder when value is %s',
+    (value) => {
+      const fixture = TestBed.createComponent(SelectFieldZeroValueTestHostComponent);
+
+      fixture.componentInstance.placeholder = 'Choose one';
+      fixture.componentInstance.ctrl.setValue(value);
+      fixture.detectChanges();
+
+      const hostElement = fixture.nativeElement as HTMLElement;
+      const triggerText = hostElement.querySelector<HTMLElement>('.ndwu-select__trigger-text');
+
+      expect(triggerText?.textContent?.trim()).toBe('Choose one');
+      expect(triggerText?.classList).toContain('ndwu-select__trigger-text--placeholder');
+    },
+  );
+
+  it('marks option zero selected when panel opens', async () => {
+    const fixture = TestBed.createComponent(SelectFieldZeroValueTestHostComponent);
+
+    fixture.detectChanges();
+    await openPanel(fixture);
+
+    const zeroOption = [...document.body.querySelectorAll<HTMLElement>('ndwu-styled-option')]
+      .find((option) => option.textContent?.trim() === 'Zero');
+
+    expect(zeroOption?.getAttribute('aria-selected')).toBe('true');
   });
 });

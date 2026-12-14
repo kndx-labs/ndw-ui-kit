@@ -4,6 +4,7 @@ export * from './coerce';
 export * from './deep-merge';
 export * from './dom';
 export * from './escape';
+export * from './expansion-tracking';
 export * from './file.utils';
 export * from './option-rows';
 export * from './size-flags';

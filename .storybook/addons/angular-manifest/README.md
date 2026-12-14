@@ -34,12 +34,12 @@ computes the values instead. It never runs story code.
 | Access | Own properties, `?.`, computed keys, destructuring with defaults and rest |
 | TypeScript | `as`, `satisfies`, `!` and type assertions are ignored; type-only imports and exports are skipped |
 | Functions | Arrow functions, function expressions and declarations, object methods; no `async` or generators |
-| Function bodies | `const`, `let`, `var`, function declarations and `return`; expression statements are skipped, not run |
+| Function bodies | `const`, `let`, `var`, function declarations, `return` and `if` / `else` with block-scoped branches; expression statements are skipped, not run |
 | Array methods | `map`, `filter`, `flatMap`, `find`, `some`, `every`, `join`, `slice`, `includes`, `concat` |
 | String methods | `toLowerCase`, `toUpperCase`, `trim`, `replace`, `replaceAll`, `split`, `startsWith`, `endsWith`, `includes`, `slice` |
 | Globals | `Object.keys`, `Object.values`, `Object.entries`, `Object.fromEntries`, `Array.isArray`, `String`, `Number`, `Boolean` |
 
-Any other expression, statement in a function body, method or global throws `Unresolvable`: `if`, loops, `new`, class
+Any other expression, statement in a function body, method or global throws `Unresolvable`: loops, `new`, class
 expressions, `this`, assignment expressions, `async`, namespace imports. Other top-level statements are ignored. A
 top-level class throws only when it is read.
 

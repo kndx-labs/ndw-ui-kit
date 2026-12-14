@@ -1,5 +1,11 @@
 import {lines} from './story-template';
 
+/**
+ * Prints story data (arrays, objects, strings, primitives) as TypeScript literals for story templates and "Show code".
+ * Written in the subset the `angular-manifest` static evaluator supports, so stories that use it get snippets in
+ * `/manifests/components.json`.
+ */
+
 const IDENTIFIER_START = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_$';
 const IDENTIFIER_PART = `${IDENTIFIER_START}0123456789`;
 
@@ -35,13 +41,19 @@ const objectLiteral = (value: object, format: (item: unknown) => string): string
 };
 
 export const literal = (value: unknown): string => {
-  return Array.isArray(value)
-    ? `[${value.map((item) => literal(item)).join(', ')}]`
-    : isPrimitive(value)
-    ? String(value)
-    : isString(value)
-    ? quote(value)
-    : objectLiteral(value as object, literal);
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => literal(item)).join(', ')}]`;
+  }
+
+  if (isPrimitive(value)) {
+    return String(value);
+  }
+
+  if (isString(value)) {
+    return quote(value);
+  }
+
+  return objectLiteral(value as object, literal);
 };
 
 export const indent = (template: string): string => {

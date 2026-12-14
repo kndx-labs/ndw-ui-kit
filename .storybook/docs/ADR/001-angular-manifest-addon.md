@@ -17,13 +17,17 @@ For an agent to write correct code, the manifest must carry real selectors
 with a correct "required" flag, import lines from the kit entry points,
 referenced types and story snippets.
 
-Storybook 10.6.5 builds no component entries for Angular by itself:
-`@storybook/angular` has no `experimental_manifests` hook, and the one in
-`@storybook/addon-docs` only adds MDX docs and attaches them to components
-already in the manifest. The third-party `storybook-addon-angular-manifest`
-builds this manifest for Angular, but it broke attribute selectors
-(`<ndwu-button>` instead of `<button ndwu-button>`), built snippets from
-args only and marked every input as required.
+Storybook generates the component manifest only in some frameworks. Its
+[framework support table](https://storybook.js.org/docs/ai/reference/manifests#framework-support)
+lists `@storybook/angular` (Webpack), the framework the kit uses, as not
+supported; `@storybook/angular-vite` generates it by default. In
+Storybook 10.6.5 the only `experimental_manifests` hook among the
+installed Storybook packages is the one in `@storybook/addon-docs`, and
+it only adds MDX docs and attaches them to components already in the
+manifest. The third-party `storybook-addon-angular-manifest` builds this
+manifest for Angular, but it broke attribute selectors (`<ndwu-button>`
+instead of `<button ndwu-button>`), built snippets from args only and
+marked every input as required.
 
 ## Considered Options
 

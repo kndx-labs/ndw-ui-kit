@@ -272,22 +272,33 @@ const meta: Meta<NdwuScrollbarComponent> = {
       description: 'Scrolling axis; content overflowing on the other axis is clipped',
     },
     ndwuScrollbarAutoHide: booleanArgType(
-      'Hides the tracks until the content is scrolled on touch-first (coarse pointer) screens, where the tracks overlay the content instead of reserving space; no effect when the primary pointer is fine (mouse, trackpad), even after a touch',
+      [
+        'Hides the tracks until the content is scrolled on touch-first (coarse pointer) screens,',
+        'where the tracks overlay the content instead of reserving space;',
+        'no effect when the primary pointer is fine (mouse, trackpad), even after a touch',
+      ].join(' '),
     ),
     ndwuScrollbarHideDelay: {
       control: 'number',
-      description:
-        'Milliseconds the scrollbar stays active after the last scroll or drag end; applies after a touch or pen press or on a coarse-pointer screen',
+      description: [
+        'Milliseconds the scrollbar stays active after the last scroll or drag end;',
+        'applies after a touch or pen press or on a coarse-pointer screen',
+      ].join(' '),
       table: {defaultValue: {summary: '1000'}},
     },
     ndwuScrollbarDisabled: booleanArgType(
-      'Turns the box into a pass-through wrapper: content grows on both axes, tracks and their gutter go away. The call site drops its own height cap',
+      [
+        'Turns the box into a pass-through wrapper: content grows on both axes,',
+        'tracks and their gutter go away. The call site drops its own height cap',
+      ].join(' '),
     ),
     ndwuScrollbarPrintable: booleanArgType('`false` lets the content escape the box when the page is printed'),
     ndwuScrollbarPadding: {
       control: 'object',
-      description:
-        'Track inset from the host edges, `{left, right, top, bottom}` as CSS lengths (px, %, `calc()`); use `0px`, not `0`',
+      description: [
+        'Track inset from the host edges, `{left, right, top, bottom}` as CSS lengths (px, %, `calc()`);',
+        'use `0px`, not `0`',
+      ].join(' '),
       table: {defaultValue: {summary: '{}'}},
     },
     ndwuScrollbarContentPadding: {
@@ -297,8 +308,10 @@ const meta: Meta<NdwuScrollbarComponent> = {
     },
     ndwuScrollbarTouchTargetSize: {
       control: 'text',
-      description:
-        'Minimum cross size of the active thumb\'s touch target after a touch or pen press, as a CSS length; empty uses the `--ndwu-scrollbar-touch-target-size` token (44px)',
+      description: [
+        'Minimum cross size of the active thumb\'s touch target after a touch or pen press, as a CSS length;',
+        'empty uses the `--ndwu-scrollbar-touch-target-size` token (44px)',
+      ].join(' '),
     },
   },
   args: {
@@ -456,8 +469,11 @@ export const Touch: Story = {
         language: 'html',
       },
       description: {
-        story:
-          `What the library detected for this device, and an area to try the touch target and auto-hide. Viewport emulation produces no touches: check on a real phone or tablet. ${TOUCH_DEMO_NOTE}`,
+        story: [
+          'What the library detected for this device, and an area to try the touch target and auto-hide.',
+          'Viewport emulation produces no touches: check on a real phone or tablet.',
+          TOUCH_DEMO_NOTE,
+        ].join(' '),
       },
     },
   },

@@ -77,6 +77,9 @@ export class NdwuTimingButtonComponent implements OnInit {
     return this.loading() && !this.disabled();
   });
 
+  public readonly timerEnded = output<NdwuTimerEndReason>();
+
+  /** @deprecated Use `timerEnded` instead. Will be removed in the next minor release. */
   public readonly timerEnd = output<NdwuTimerEndReason>();
 
   protected readonly remainingSeconds = signal<number>(0);
@@ -165,6 +168,7 @@ export class NdwuTimingButtonComponent implements OnInit {
     if (this.state() === 'counting') {
       this.setFillWidth(1);
       this.stopCountdown();
+      this.timerEnded.emit('user');
       this.timerEnd.emit('user');
     }
   }
@@ -203,6 +207,7 @@ export class NdwuTimingButtonComponent implements OnInit {
       if (ratio >= 1) {
         this.stopCountdown();
         this.emitNativeClick();
+        this.timerEnded.emit('timeout');
         this.timerEnd.emit('timeout');
 
         return;

@@ -64,7 +64,12 @@ export class NdwuFileUploadHeaderComponent {
   public readonly headerActionTexts = input<NdwuTranslationTexts['header']>();
   public readonly headerToggleTexts = input<NdwuTranslationTexts['header']>();
 
+  public readonly cancelAllRequested = output<void>();
+  public readonly retryAllRequested = output<void>();
+
+  /** @deprecated Use `cancelAllRequested` instead. Will be removed in the next minor release. */
   public readonly cancelAll = output<void>();
+  /** @deprecated Use `retryAllRequested` instead. Will be removed in the next minor release. */
   public readonly retryAll = output<void>();
 
   public readonly isCollapsed = model(false);
@@ -216,10 +221,12 @@ export class NdwuFileUploadHeaderComponent {
   }
 
   protected onCancelAll(): void {
+    this.cancelAllRequested.emit();
     this.cancelAll.emit();
   }
 
   protected onRetryAll(): void {
+    this.retryAllRequested.emit();
     this.retryAll.emit();
   }
 }

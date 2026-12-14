@@ -24,6 +24,9 @@ export class NdwuTabsComponent {
   public readonly scrollContainerWidth = input<string>('auto');
   public readonly tabWidthMode = input<NdwuTabWidthMode>('content');
 
+  public readonly selectedTabIdChange = output<string>();
+
+  /** @deprecated Use `selectedTabIdChange` instead. Will be removed in the next minor release. */
   public readonly tabChange = output<string>();
 
   protected readonly hostClass = computed(() => {
@@ -44,6 +47,7 @@ export class NdwuTabsComponent {
       return;
     }
 
+    this.selectedTabIdChange.emit(tab.id);
     this.tabChange.emit(tab.id);
   }
 

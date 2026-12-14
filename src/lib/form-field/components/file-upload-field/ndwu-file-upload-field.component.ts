@@ -41,7 +41,12 @@ export class NdwuFileUploadFieldComponent extends NdwuFormFieldBase<NdwuFileInpu
   public readonly translationTexts = input<NdwuTranslationTexts>();
 
   public readonly filesChange = output<NdwuFileInputValue[]>();
+  public readonly uploadRequested = output<NdwuFileInputValue[]>();
+  public readonly cancelRequested = output<NdwuFileInputValue[]>();
+
+  /** @deprecated Use `uploadRequested` instead. Will be removed in the next minor release. */
   public readonly uploadRequest = output<NdwuFileInputValue[]>();
+  /** @deprecated Use `cancelRequested` instead. Will be removed in the next minor release. */
   public readonly cancelRequest = output<NdwuFileInputValue[]>();
 
   private readonly fileUpload = viewChild(NdwuFileUploadComponent);
@@ -67,6 +72,16 @@ export class NdwuFileUploadFieldComponent extends NdwuFormFieldBase<NdwuFileInpu
   public onFilesChange(files: NdwuFileInputValue[]): void {
     this.handleChange(files);
     this.filesChange.emit(files);
+  }
+
+  protected onUploadRequested(files: NdwuFileInputValue[]): void {
+    this.uploadRequested.emit(files);
+    this.uploadRequest.emit(files);
+  }
+
+  protected onCancelRequested(files: NdwuFileInputValue[]): void {
+    this.cancelRequested.emit(files);
+    this.cancelRequest.emit(files);
   }
 
   public onBlur(): void {

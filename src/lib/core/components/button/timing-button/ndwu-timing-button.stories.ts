@@ -55,7 +55,10 @@ const meta: Meta<TimingButtonStoryArgs> = {
       description: 'Shows a spinner and pauses the countdown',
     },
     size: sizeArgType(SIZES),
-    timerEnd: outputArgType('timerEnd', 'Emits `\'user\'` on click or `\'timeout\'` when the countdown reaches zero'),
+    timerEnded: outputArgType(
+      'timerEnded',
+      'Emits `\'user\'` on click or `\'timeout\'` when the countdown reaches zero',
+    ),
     click: eventArgType('click', 'Native click event; also emitted when the countdown times out'),
   },
   args: {

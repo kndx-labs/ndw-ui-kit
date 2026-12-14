@@ -70,6 +70,28 @@ or `*.tokens.scss` files.
 - Boolean variables: `isX`, `hasY`, `areZ`.
 - Observable / Subscription variables: `$` suffix (e.g. `data$`, `sub$`).
 
+## Outputs
+
+- Something that happened: past tense (`opened`, `blurred`, `removed`).
+- The change half of a two-way binding: `<input>Change`, named exactly after the input, so `[(<input>)]` works.
+- A request the consumer has to carry out: `<action>Requested` (`uploadRequested`, `cancelRequested`). When it fires,
+  nothing is uploaded or canceled yet.
+
+```typescript
+// Correct
+public readonly selectedTabId = input<string | null>(null);
+public readonly selectedTabIdChange = output<string>();
+public readonly uploadRequested = output<NdwuFileInputValue[]>();
+
+// Wrong
+public readonly tabChange = output<string>();
+public readonly uploadRequest = output<NdwuFileInputValue[]>();
+```
+
+Exceptions: `filesChange` (there is no `files` input) and `page` (same as `MatPaginator.page`).
+
+A renamed public output stays for one minor release as a `@deprecated` output that emits together with the new one.
+
 ## Files and Folders
 
 - File names follow Angular Style Guide: `kebab-case`

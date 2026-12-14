@@ -15,6 +15,9 @@ export class NdwuResizeObserverDirective implements OnDestroy {
 
   /** True observes the host element; false disconnects the observer. */
   public readonly ndwuResizeObserver = input<boolean>(true);
+  public readonly elementResized = output<NdwuResizeObserverEntry>();
+
+  /** @deprecated Use `elementResized` instead. Will be removed in the next minor release. */
   public readonly elementResize = output<NdwuResizeObserverEntry>();
 
   public readonly width = signal<number>(0);
@@ -45,6 +48,7 @@ export class NdwuResizeObserverDirective implements OnDestroy {
         this.width.set(width);
         this.height.set(height);
         this.measured.set(true);
+        this.elementResized.emit({width, height});
         this.elementResize.emit({width, height});
       }
     });

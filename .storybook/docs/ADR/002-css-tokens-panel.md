@@ -6,7 +6,7 @@
 
 ## Context and Problem Statement
 
-Storybook had no way to try the kit's `--ndwu-*` CSS tokens: changing a
+Storybook had no way to edit the kit's `--ndwu-*` CSS tokens: changing a
 token meant editing code.
 
 The kit theme emits component tokens on `:root` and again on
@@ -122,7 +122,7 @@ How to list a component's tokens:
 
 ### Pros:
 
-- Any listed token can be tried in Storybook without editing code, per
+- Any listed token can be edited in Storybook without changing code, per
   story, in both themes.
 - Overrides reach overlays and survive theme switches and re-renders.
 - Defaults are read from the themes' `:root` rules, not duplicated in

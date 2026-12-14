@@ -184,12 +184,15 @@ const valueControl = (
   onChange: (next?: string) => void,
 ): ReactElement => {
   if (kind === 'color') {
-    return createElement(ColorControl, {
-      key: controlKey,
-      name,
-      onChange,
-      ...(override === undefined ? {} : {value: override}),
-    });
+    return createElement(
+      ColorControl,
+      {
+        key: controlKey,
+        name,
+        onChange,
+        ...(override === undefined ? {} : {value: override}),
+      },
+    );
   }
 
   return createElement(TextControl, {key: controlKey, name, onChange, value: override ?? ''});

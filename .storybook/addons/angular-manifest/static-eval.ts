@@ -38,6 +38,8 @@ const CALLABLES = new WeakSet<object>();
 const PARSER_PLUGINS: parser.ParserPlugin[] = ['typescript', 'decorators-legacy'];
 const RAW_SUFFIX = '?raw';
 
+const isFile = (path: string): boolean => existsSync(path) && statSync(path).isFile();
+
 /**
  * Marks a function as callable by the evaluator. Only functions wrapped by it (the evaluator's closures, whitelisted
  * methods, the globals, `BUILTIN_PACKAGES`) can be invoked.
@@ -702,7 +704,7 @@ export class StaticEvaluator {
     const stripped = base.replace(/\.js$/, '');
 
     return [`${stripped}.ts`, join(stripped, 'index.ts'), base]
-      .find((candidate) => existsSync(candidate) && statSync(candidate).isFile()) ?? null;
+      .find(isFile) ?? null;
   }
 
   private importValue(source: string, name: string, from: string, depth: number): unknown {
@@ -738,7 +740,7 @@ export class StaticEvaluator {
 
     const file = this.resolvePath(source.slice(0, -RAW_SUFFIX.length), from);
 
-    if (!file || !existsSync(file) || !statSync(file).isFile()) {
+    if (!file || !isFile(file)) {
       throw new Unresolvable(`module ${source}`);
     }
 

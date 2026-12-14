@@ -254,8 +254,8 @@ Pick the first step that fits:
 | 2 | The example needs its own state, handlers, `viewChild` or DI | The same `.html` as `templateUrl` of a demo component in `.storybook/demos/` | The same file, `@sb/demos/<file>.html?raw` |
 
 - Short attribute lists, data (option arrays) and args bindings stay in TS.
-- Pass every `?raw` template through `rawTemplate` (`@sb/helpers/story-template`) for both `template` and
-  `docs.source.code`.
+- Pass every `?raw` template through `rawTemplate` (`@sb/helpers/story-template`) wherever the story uses it
+  (`template` or `docs.source.code`).
 - Args reach a file template through a string `.replace('<tag>', …)` on its root tag
   (`ndwu-form-container.stories.ts`); a regex `.replace` is outside the manifest evaluator and drops the MCP snippet.
 - Put ESLint comments on their own line (`<!-- eslint-disable-next-line … -->` or a disable/enable pair):

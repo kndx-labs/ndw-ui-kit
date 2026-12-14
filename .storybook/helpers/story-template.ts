@@ -38,7 +38,11 @@ export const group = (items: readonly string[]): string => {
 export const rawTemplate = (raw: string): string => {
   return raw
     .split('\n')
-    .filter((line) => !line.trim().startsWith(LINT_COMMENT))
+    .filter((line) => {
+      const text = line.trim();
+
+      return !(text.startsWith(LINT_COMMENT) && text.endsWith('-->'));
+    })
     .join('\n')
     .trim();
 };

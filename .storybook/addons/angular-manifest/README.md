@@ -47,6 +47,7 @@ top-level class throws only when it is read.
 
 | Import | Resolved as |
 |---|---|
+| `?raw` suffix (`./x.stories.html?raw`, `@sb/demos/x.component.html?raw`) | Checked first. Default import only: the text of the file at the path without the suffix, relative to the importing file or under a `paths` alias, used as written (no `.ts` / `index.ts` candidates); the file joins the mtime cache. A named import or a missing file is `Unresolvable` |
 | Relative (`./story-args`) | Read as a file and evaluated |
 | `@ndw-ui-kit/*` | Not read as files; a variable of the Compodoc JSON (`CompodocValues.variable`, which falls back to the variable's source file) |
 | Other non-relative with a `/*` wildcard in `paths` of `.storybook/tsconfig.json`, such as `@sb/*` | Read as a file under the alias target |

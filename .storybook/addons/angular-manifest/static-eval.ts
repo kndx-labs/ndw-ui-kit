@@ -36,6 +36,7 @@ const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const SHORT_CIRCUIT = Symbol('short-circuit');
 const CALLABLES = new WeakSet<object>();
 const PARSER_PLUGINS: parser.ParserPlugin[] = ['typescript', 'decorators-legacy'];
+const RAW_SUFFIX = '?raw';
 
 /**
  * Marks a function as callable by the evaluator. Only functions wrapped by it (the evaluator's closures, whitelisted
@@ -681,16 +682,18 @@ export class StaticEvaluator {
     }
   }
 
-  private resolveFile(source: string, from: string): string | null {
-    let base: string | null = null;
-
+  private resolvePath(source: string, from: string): string | null {
     if (source.startsWith('.')) {
-      base = resolve(dirname(from), source);
-    } else {
-      const alias = Object.entries(this.options.aliases).find(([prefix]) => source.startsWith(prefix));
-
-      base = alias ? join(alias[1], source.slice(alias[0].length)) : null;
+      return resolve(dirname(from), source);
     }
+
+    const alias = Object.entries(this.options.aliases).find(([prefix]) => source.startsWith(prefix));
+
+    return alias ? join(alias[1], source.slice(alias[0].length)) : null;
+  }
+
+  private resolveFile(source: string, from: string): string | null {
+    const base = this.resolvePath(source, from);
 
     if (!base) {
       return null;
@@ -703,6 +706,10 @@ export class StaticEvaluator {
   }
 
   private importValue(source: string, name: string, from: string, depth: number): unknown {
+    if (source.endsWith(RAW_SUFFIX)) {
+      return this.rawImport(source, name, from);
+    }
+
     const resolvePackage = this.options.packages(source);
 
     if (resolvePackage) {
@@ -722,6 +729,22 @@ export class StaticEvaluator {
     }
 
     return thunk();
+  }
+
+  private rawImport(source: string, name: string, from: string): string {
+    if (name !== 'default') {
+      throw new Unresolvable(`export ${name} of ${source}`);
+    }
+
+    const file = this.resolvePath(source.slice(0, -RAW_SUFFIX.length), from);
+
+    if (!file || !existsSync(file) || !statSync(file).isFile()) {
+      throw new Unresolvable(`module ${source}`);
+    }
+
+    this.files.add(file);
+
+    return readFileSync(file, 'utf8');
   }
 
   private findExport(file: string, name: string, depth: number): Thunk | null {

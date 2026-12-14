@@ -93,6 +93,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Core',
+    name: 'Autocomplete',
+    docsId: 'core-dropdown-autocomplete--docs',
+    description: 'Text input with filtered suggestions, groups, a footer and custom option templates.',
+    ready: false,
+  },
+  {
+    group: 'Core',
     name: 'Tooltip',
     docsId: 'core-tooltip--docs',
     description: 'Hint on hover or tap with text, HTML or template content.',
@@ -236,6 +243,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Textarea Field',
     docsId: 'form-field-textarea-field--docs',
     description: 'Textarea with label, hint and validation for reactive forms.',
+    ready: false,
+  },
+  {
+    group: 'Form Field',
+    name: 'Autocomplete Field',
+    docsId: 'form-field-autocomplete-field--docs',
+    description: 'Autocomplete with label, hint and validation for reactive forms.',
     ready: false,
   },
   {

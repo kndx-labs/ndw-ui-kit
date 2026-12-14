@@ -12,6 +12,7 @@ import {booleanArgType, outputArgType, sizeArgType, textArgType} from '@sb/helpe
 import {SizeArg} from '@sb/helpers/story-args';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
 import {withStackLayout} from '@sb/helpers/story-layout';
+import {arrayLiteral} from '@sb/helpers/story-literal';
 import {lines} from '@sb/helpers/story-template';
 
 type SelectStoryArgs = NdwuSelectComponent & SizeArg;
@@ -30,6 +31,26 @@ const GROUPS: readonly NdwuOptionGroup[] = [
 ];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
+const listBinding = (name: string, items: readonly unknown[]): string => {
+  return `[${name}]="${arrayLiteral(items)}"`.split('\n').join('\n    ');
+};
+
+const OPTIONS_BINDING = listBinding('options', OPTIONS);
+const GROUPS_BINDING = listBinding('groups', GROUPS);
+
+const listSource = (code: string, name: string, items: readonly unknown[] | undefined): string => {
+  const binding = items === undefined || items.length === 0 ? '' : `\n    ${listBinding(name, items)}`;
+
+  return code.replace(`\n    [${name}]="${name}"`, binding);
+};
+
+const selectSourceTransform: typeof argsSourceTransform = (code, context) => {
+  const options = context.args['options'] as readonly NdwuOption[] | undefined;
+  const groups = context.args['groups'] as readonly NdwuOptionGroup[] | undefined;
+
+  return argsSourceTransform(listSource(listSource(code, 'options', options), 'groups', groups), context);
+};
+
 const meta: Meta<SelectStoryArgs> = {
   title: 'Core/Select',
   component: NdwuSelectComponent,
@@ -43,7 +64,7 @@ const meta: Meta<SelectStoryArgs> = {
           'Single selection control without an Angular forms dependency; controlled through `value` and `valueChange`. Put the select in `ndwu-form-field` and set `size` and `readonly` on both the frame and the select.',
       },
       source: {
-        transform: argsSourceTransform,
+        transform: selectSourceTransform,
       },
     },
   },
@@ -82,7 +103,9 @@ const meta: Meta<SelectStoryArgs> = {
     [required]="required"
   />
   <ndwu-select
-    ${argsToTemplate(args, {exclude: ['ariaLabelledby']})}
+    [options]="options"
+    [groups]="groups"
+    ${argsToTemplate(args, {exclude: ['ariaLabelledby', 'options', 'groups']})}
     [ariaLabelledby]="field.labelId()"
   />
 </ndwu-form-field>`,
@@ -99,14 +122,13 @@ export const States: Story = {
   parameters: FIXED_STORY_PARAMETERS,
   decorators: [withStackLayout],
   render: () => ({
-    props: {options: OPTIONS},
     template: lines([
       `<ndwu-form-field
   #disabledField
 >
   <ndwu-floating-label label="Disabled" />
   <ndwu-select
-    [options]="options"
+    ${OPTIONS_BINDING}
     value="de"
     [disabled]="true"
     [ariaLabelledby]="disabledField.labelId()"
@@ -118,7 +140,7 @@ export const States: Story = {
 >
   <ndwu-floating-label label="Readonly" />
   <ndwu-select
-    [options]="options"
+    ${OPTIONS_BINDING}
     value="fr"
     [readonly]="true"
     [ariaLabelledby]="readonlyField.labelId()"
@@ -129,7 +151,7 @@ export const States: Story = {
 >
   <ndwu-floating-label label="Invalid" />
   <ndwu-select
-    [options]="options"
+    ${OPTIONS_BINDING}
     value="jp"
     [invalid]="true"
     [ariaLabelledby]="invalidField.labelId()"
@@ -147,12 +169,11 @@ export const Groups: Story = {
 >
   <ndwu-floating-label label="Country" />
   <ndwu-select
-    [options]="options"
-    [groups]="groups"
+    ${OPTIONS_BINDING}
+    ${GROUPS_BINDING}
     value="de"
     [ariaLabelledby]="field.labelId()"
   />
 </ndwu-form-field>`,
-    props: {options: OPTIONS, groups: GROUPS},
   }),
 };

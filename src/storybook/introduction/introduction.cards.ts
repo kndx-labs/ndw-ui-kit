@@ -253,6 +253,27 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Table',
+    name: 'Table',
+    docsId: 'table-table--docs',
+    description: 'Data table built from column, cell and row definitions, with empty state and sticky header.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Toolbar',
+    docsId: 'table-toolbar--docs',
+    description: 'Bar above a table with start and end slots in four sizes.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Skeleton',
+    docsId: 'table-skeleton--docs',
+    description: 'Pulsing table placeholder with set rows, columns and column widths.',
+    ready: false,
+  },
+  {
     group: 'Widgets',
     name: 'Empty State',
     docsId: 'widgets-empty-state--docs',

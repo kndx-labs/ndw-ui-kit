@@ -120,6 +120,9 @@
   display: table-cell;
   padding: spacing.$spacing-12;
   border-top: 1px solid var(--ndwu-table-border-color);
+  color: var(--ndwu-table-cell-color);
+  font-size: typography.$fontSize-small;
+  line-height: tokens.$text-line-height;
 }
 
 // `!important`: must beat the cell's own `position`.

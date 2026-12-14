@@ -12,7 +12,7 @@ import {SbContextMenuComponent} from '@sb/demos/context-menu.component';
 import contextMenuTemplate from '@sb/demos/context-menu.component.html?raw';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, outputArgType} from '@sb/helpers/arg-types';
-import {lines} from '@sb/helpers/story-template';
+import {lines, rawTemplate} from '@sb/helpers/story-template';
 
 const CONTROLLER_FACTORIES = {
   ndwuCreateDropdownController,
@@ -173,7 +173,7 @@ export const ContextMenu: Story = {
         ]),
       },
       source: {
-        code: contextMenuTemplate.trimEnd(),
+        code: rawTemplate(contextMenuTemplate),
         language: 'html',
       },
     },

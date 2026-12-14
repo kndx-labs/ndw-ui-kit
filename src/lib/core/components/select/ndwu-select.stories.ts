@@ -31,7 +31,7 @@ type SelectStoryArgs = NdwuSelectComponent & SizeArg;
 
 type Story = StoryObj<SelectStoryArgs>;
 
-interface SelectFieldTemplate {
+interface SelectInFormFieldTemplate {
   ref: string;
   label: string;
   select: readonly string[];
@@ -123,20 +123,14 @@ const TRANSLATED_OPTIONS: readonly NdwuOption[] = [
   {value: 'jp', label: 'countries.japan'},
 ];
 
-const listAttribute = (name: string, items: readonly unknown[]): string => `[${name}]="${arrayLiteral(items)}"`;
+const listBinding = (name: string, items: readonly unknown[]): string => `[${name}]="${arrayLiteral(items)}"`;
 
-const listBinding = (name: string, items: readonly unknown[]): string => {
-  return listAttribute(name, items)
-    .split('\n')
-    .join('\n    ');
-};
-
-const OPTIONS_ATTRIBUTE = listAttribute('options', OPTIONS);
-const GROUPS_ATTRIBUTE = listAttribute('groups', GROUPS);
-const COUNTRIES_ATTRIBUTE = listAttribute('options', COUNTRIES);
+const OPTIONS_BINDING = listBinding('options', OPTIONS);
+const GROUPS_BINDING = listBinding('groups', GROUPS);
+const COUNTRIES_BINDING = listBinding('options', COUNTRIES);
 
 const listSource = (code: string, name: string, items: readonly unknown[] | undefined): string => {
-  const binding = items === undefined || items.length === 0 ? '' : `\n    ${listBinding(name, items)}`;
+  const binding = items === undefined || items.length === 0 ? '' : `\n${indent(indent(listBinding(name, items)))}`;
 
   return code.replace(`\n    [${name}]="${name}"`, binding);
 };
@@ -148,7 +142,9 @@ const selectSourceTransform: typeof argsSourceTransform = (code, context) => {
   return argsSourceTransform(listSource(listSource(code, 'options', options), 'groups', groups), context);
 };
 
-const selectField = ({ref, label, select, field = [], optionTemplate, hint}: SelectFieldTemplate): string => {
+const selectInFormField = (
+  {ref, label, select, field = [], optionTemplate, hint}: SelectInFormFieldTemplate,
+): string => {
   const describedBy = hint === undefined ? [] : [`ariaDescribedby="${hint.id}"`];
   const attributes = [...select, `[ariaLabelledby]="${ref}.labelId()"`, ...describedBy]
     .map((attribute) => indent(indent(attribute)));
@@ -169,8 +165,8 @@ const selectField = ({ref, label, select, field = [], optionTemplate, hint}: Sel
 
 const ENVIRONMENT_OPTION = lines([
   '<ng-template [ndwuOptionTemplate]="environments" let-raw="raw" let-label="label">',
-  '  @if (raw; as item) {',
-  '    <ndwu-icon [name]="item.icon" aria-hidden="true" />',
+  '  @if (raw?.icon; as icon) {',
+  '    <ndwu-icon [name]="icon" aria-hidden="true" />',
   '  }',
   '  <ndwu-option-label>{{ label }}</ndwu-option-label>',
   '  @switch (raw?.status) {',
@@ -186,13 +182,6 @@ const ENVIRONMENT_OPTION = lines([
   '  }',
   '</ng-template>',
 ]);
-
-const DYNAMIC_OPTIONS_DOCS = {
-  source: {
-    code: selectDynamicOptionsTemplate.trimEnd(),
-    language: 'html',
-  },
-};
 
 const DYNAMIC_OPTIONS_NOTE = 'The handlers and signals live in '
   + '[select-dynamic-options.component.ts](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/select-dynamic-options.component.ts), '
@@ -321,21 +310,21 @@ export const States: Story = {
   decorators: [withStackLayout],
   render: () => ({
     template: lines([
-      selectField({
+      selectInFormField({
         ref: 'disabledField',
         label: 'Disabled',
-        select: [OPTIONS_ATTRIBUTE, 'value="de"', '[disabled]="true"'],
+        select: [OPTIONS_BINDING, 'value="de"', '[disabled]="true"'],
       }),
-      selectField({
+      selectInFormField({
         ref: 'readonlyField',
         label: 'Readonly',
         field: ['[readonly]="true"'],
-        select: [OPTIONS_ATTRIBUTE, 'value="fr"', '[readonly]="true"'],
+        select: [OPTIONS_BINDING, 'value="fr"', '[readonly]="true"'],
       }),
-      selectField({
+      selectInFormField({
         ref: 'invalidField',
         label: 'Invalid',
-        select: [OPTIONS_ATTRIBUTE, 'value="jp"', '[invalid]="true"'],
+        select: [OPTIONS_BINDING, 'value="jp"', '[invalid]="true"'],
       }),
     ]),
   }),
@@ -354,10 +343,10 @@ export const Groups: Story = {
     },
   },
   render: () => ({
-    template: selectField({
+    template: selectInFormField({
       ref: 'field',
       label: 'Country',
-      select: [listAttribute('options', GROUPED_OPTIONS), GROUPS_ATTRIBUTE, 'value="de"'],
+      select: [listBinding('options', GROUPED_OPTIONS), GROUPS_BINDING, 'value="de"'],
     }),
   }),
 };
@@ -377,15 +366,15 @@ export const MaxVisibleOptions: Story = {
   decorators: [withStackLayout],
   render: () => ({
     template: lines([
-      selectField({
+      selectInFormField({
         ref: 'defaultField',
         label: 'Default height',
-        select: ['placeholder="Choose a country"', COUNTRIES_ATTRIBUTE],
+        select: ['placeholder="Choose a country"', COUNTRIES_BINDING],
       }),
-      selectField({
+      selectInFormField({
         ref: 'fourField',
         label: '4 visible options',
-        select: ['placeholder="Choose a country"', COUNTRIES_ATTRIBUTE, '[maxVisibleOptions]="4"'],
+        select: ['placeholder="Choose a country"', COUNTRIES_BINDING, '[maxVisibleOptions]="4"'],
       }),
     ]),
   }),
@@ -405,10 +394,10 @@ export const DangerOptions: Story = {
     },
   },
   render: () => ({
-    template: selectField({
+    template: selectInFormField({
       ref: 'field',
       label: 'Action',
-      select: ['placeholder="Choose an action"', listAttribute('options', ACTIONS)],
+      select: ['placeholder="Choose an action"', listBinding('options', ACTIONS)],
     }),
   }),
 };
@@ -439,7 +428,7 @@ export const OptionTemplate: Story = {
   render: () => ({
     template: lines([
       `@let environments = ${arrayLiteral(ENVIRONMENTS)};`,
-      selectField({
+      selectInFormField({
         ref: 'field',
         label: 'Environment',
         select: ['placeholder="Choose an environment"', '[options]="environments"'],
@@ -453,7 +442,10 @@ export const DynamicOptions: Story = {
   parameters: {
     ...FIXED_STORY_PARAMETERS,
     docs: {
-      ...DYNAMIC_OPTIONS_DOCS,
+      source: {
+        code: selectDynamicOptionsTemplate.trimEnd(),
+        language: 'html',
+      },
       description: {
         story: [
           'The panel height follows the option count. A click outside closes the panel,',
@@ -484,10 +476,10 @@ export const LongOptions: Story = {
   },
   decorators: [withNarrowLayout],
   render: () => ({
-    template: selectField({
+    template: selectInFormField({
       ref: 'field',
       label: 'Network',
-      select: ['placeholder="Choose a network"', listAttribute('options', LONG_OPTIONS)],
+      select: ['placeholder="Choose a network"', listBinding('options', LONG_OPTIONS)],
     }),
   }),
 };
@@ -507,10 +499,10 @@ export const HiddenOption: Story = {
   },
   decorators: [moduleMetadata({imports: [NdwuHintDirective, NdwuHelperMessageComponent]})],
   render: () => ({
-    template: selectField({
+    template: selectInFormField({
       ref: 'field',
       label: 'Region',
-      select: [listAttribute('options', HIDDEN_OPTIONS), 'value="legacy"'],
+      select: [listBinding('options', HIDDEN_OPTIONS), 'value="legacy"'],
       hint: {id: 'regionHint', text: 'Legacy region is no longer offered'},
     }),
   }),
@@ -533,15 +525,15 @@ export const LocalizeLabels: Story = {
   decorators: [withTranslations(TRANSLATIONS), withStackLayout],
   render: () => ({
     template: lines([
-      selectField({
+      selectInFormField({
         ref: 'translatedField',
         label: 'Translated',
-        select: [listAttribute('options', TRANSLATED_OPTIONS), 'value="de"'],
+        select: [listBinding('options', TRANSLATED_OPTIONS), 'value="de"'],
       }),
-      selectField({
+      selectInFormField({
         ref: 'rawField',
         label: 'As is',
-        select: [listAttribute('options', TRANSLATED_OPTIONS), 'value="de"', '[localizeLabels]="false"'],
+        select: [listBinding('options', TRANSLATED_OPTIONS), 'value="de"', '[localizeLabels]="false"'],
       }),
     ]),
   }),
@@ -563,11 +555,11 @@ export const Sizes: Story = {
   render: () => ({
     template: lines(
       SIZES.map((size) =>
-        selectField({
+        selectInFormField({
           ref: `${size.toLowerCase()}Field`,
           label: `Size ${size}`,
           field: [`size="${size}"`],
-          select: [`size="${size}"`, 'placeholder="Choose a country"', COUNTRIES_ATTRIBUTE],
+          select: [`size="${size}"`, 'placeholder="Choose a country"', COUNTRIES_BINDING],
         })
       ),
     ),
@@ -578,10 +570,10 @@ export const OpenedForAccessibility: Story = {
   tags: ['!autodocs'],
   parameters: FIXED_STORY_PARAMETERS,
   render: () => ({
-    template: selectField({
+    template: selectInFormField({
       ref: 'field',
       label: 'Country',
-      select: [listAttribute('options', ACCESSIBILITY_OPTIONS), GROUPS_ATTRIBUTE, 'value="de"'],
+      select: [listBinding('options', ACCESSIBILITY_OPTIONS), GROUPS_BINDING, 'value="de"'],
     }),
   }),
   play: async ({canvas}) => {

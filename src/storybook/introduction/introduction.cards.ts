@@ -270,7 +270,10 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     group: 'Table',
     name: 'Table',
     docsId: 'table-table--docs',
-    description: 'Data table built from column, cell and row definitions, with empty state and sticky header.',
+    description: [
+      'Data table built from column, cell and row definitions, with empty state, sticky header,',
+      'row selection, detail rows and a full example.',
+    ].join(' '),
     ready: false,
   },
   {
@@ -285,6 +288,41 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Skeleton',
     docsId: 'table-skeleton--docs',
     description: 'Pulsing table placeholder with set rows, columns and column widths.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Sort',
+    docsId: 'table-sort--docs',
+    description: 'Click-to-sort headers that cycle a column through ascending, descending and no sort.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Paginator',
+    docsId: 'table-paginator--docs',
+    description: 'Page buttons, range text and page size select under a table.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Column Resize',
+    docsId: 'table-column-resize--docs',
+    description: 'Header handle that sets a column width by drag or keyboard.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Column Pin',
+    docsId: 'table-column-pin--docs',
+    description: 'Header button that keeps a column at the left edge while the table scrolls sideways.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Row Drag',
+    docsId: 'table-row-drag--docs',
+    description: 'Row reordering by drag or keyboard with a grip handle.',
     ready: false,
   },
   {

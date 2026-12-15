@@ -29,12 +29,6 @@ import {type NdwuTabWidthMode} from './ndwu-tabs.types';
 export class NdwuTabItemComponent {
   private readonly translation = inject(NdwuTranslationService);
 
-  protected onMousedown(event: MouseEvent): void {
-    if (this.disabled()) {
-      event.preventDefault();
-    }
-  }
-
   public readonly label = input.required<string>();
   public readonly isTabStop = input(true);
   public readonly panelId = input<string | null>(null);
@@ -111,4 +105,10 @@ export class NdwuTabItemComponent {
 
     return value;
   });
+
+  protected onMousedown(event: MouseEvent): void {
+    if (this.disabled()) {
+      event.preventDefault();
+    }
+  }
 }

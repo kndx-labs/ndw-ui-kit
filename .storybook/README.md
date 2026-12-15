@@ -260,7 +260,9 @@ A card in `src/storybook/introduction/introduction.cards.ts` has the docs id `<t
 
 Overlays render outside the story root and only when open: add one `!autodocs` story whose `play` opens the overlay
 with `userEvent` and checks `expect(await screen.findByRole(...)).toBeVisible()` (`storybook/test`; `screen`, not
-`canvas`), so the a11y addon checks the open content.
+`canvas`), so the a11y addon checks the open content. Then wait for the content too, such as
+`screen.findByText(...)`: the role can appear before the first change detection fills the overlay, and axe would check
+an empty one.
 
 ### Dialogs and drawers
 
@@ -383,8 +385,11 @@ a11y: {
 | `// NDWU-176: <rule> off, no ticket yet: <cause>` | A library issue without a ticket yet |
 | `// <rule> off by design: <reason>` | Not a defect, such as disabled content (WCAG 1.4.3 exempts inactive UI) |
 
-Use meta `parameters` only when every story of the file fails the same rule. A story's `rules` and `context.exclude`
-arrays replace the meta and `preview.ts` arrays, so repeat the inherited entries there.
+Use meta `parameters` only when every story of the file fails the same rule. A cause shared by many stories gets a
+`selector` that skips only the failing elements in `preview.ts` instead of a switch per story: `color-contrast` skips
+unfloated `ndwu-floating-label`s and select placeholders, `aria-hidden-focus` skips CDK focus-trap anchors. A story's
+`rules` and `context.exclude` arrays replace the meta and `preview.ts` arrays, so a story with its own `rules` loses
+these narrowings; if it then fails on them, repeat the `preview.ts` entries in it.
 
 Known gaps:
 

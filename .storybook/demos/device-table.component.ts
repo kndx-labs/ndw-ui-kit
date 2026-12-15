@@ -30,7 +30,7 @@ import {
   NdwuTableToolbarComponent,
 } from '@ndw-ui-kit/core/table';
 import {NdwuEmptyStateComponent} from '@ndw-ui-kit/core/widgets';
-import {DEVICES, Device, TABLE_TEXTS} from '../helpers/story-table';
+import {DEVICES, Device, TABLE_TEXTS, toggleId} from '../helpers/story-table';
 
 const NAME_PREFIXES = ['Guest', 'Lab', 'Office', 'Mesh', 'Repeater'] as const;
 const BANDS = ['2.4 GHz', '5 GHz'] as const;
@@ -105,11 +105,6 @@ export class SbDeviceTableComponent {
 
   protected readonly visibleRows = this.dataSource.page;
 
-  constructor() {
-    this.rows.set(DEVICES);
-    this.pageSize.set(5);
-  }
-
   private readonly pageSelectedCount = computed(() => {
     const ids = this.selectedIds();
 
@@ -128,12 +123,17 @@ export class SbDeviceTableComponent {
     return count > 0 && count < this.visibleRows().length;
   });
 
+  constructor() {
+    this.rows.set(DEVICES);
+    this.pageSize.set(5);
+  }
+
   protected isSelected(device: Device): boolean {
     return this.selectedIds().has(device.id);
   }
 
   protected toggleRow(device: Device): void {
-    this.selectedIds.update((ids) => this.toggled(ids, device.id));
+    this.selectedIds.update((ids) => toggleId(ids, device.id));
   }
 
   protected toggleAll(): void {
@@ -155,14 +155,14 @@ export class SbDeviceTableComponent {
   }
 
   protected toggleExpand(device: Device): void {
-    this.expandedIds.update((ids) => this.toggled(ids, device.id));
+    this.expandedIds.update((ids) => toggleId(ids, device.id));
   }
 
   protected isExpanded(device: Device): boolean {
     return this.expandedIds().has(device.id);
   }
 
-  protected isDetailRow = (_index: number, _row: Device): boolean => true;
+  protected readonly isDetailRow =(_index: number, _row: Device): boolean => true;
 
   protected toggleLoading(): void {
     this.loading.update((loading) => !loading);
@@ -173,7 +173,7 @@ export class SbDeviceTableComponent {
   }
 
   protected toggleEnabled(device: Device): void {
-    this.toggledIds.update((ids) => this.toggled(ids, device.id));
+    this.toggledIds.update((ids) => toggleId(ids, device.id));
   }
 
   protected onRowMenu(device: Device): void {
@@ -189,7 +189,7 @@ export class SbDeviceTableComponent {
     const device = this.nextDevice();
 
     this.rows.update((rows) => [...rows, device]);
-    this.pageIndex.set(Math.max(0, Math.ceil(this.rows().length / this.pageSize()) - 1));
+    this.pageIndex.set(Math.max(0, Math.ceil(this.dataSource.length() / this.pageSize()) - 1));
     this.lastAction.set(`Added ${device.name}`);
   }
 
@@ -239,15 +239,6 @@ export class SbDeviceTableComponent {
     this.rows.update((rows) => rows.filter((device) => !ids.has(device.id)));
     this.selectedIds.update((set) => new Set([...set].filter((id) => !ids.has(id))));
     this.expandedIds.update((set) => new Set([...set].filter((id) => !ids.has(id))));
-  }
-
-  private toggled(ids: ReadonlySet<number>, id: number): ReadonlySet<number> {
-    const next = new Set(ids);
-
-    if (!next.delete(id)) {
-      next.add(id);
-    }
-
-    return next;
+    this.toggledIds.update((set) => new Set([...set].filter((id) => !ids.has(id))));
   }
 }

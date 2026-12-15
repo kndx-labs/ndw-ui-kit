@@ -24,9 +24,7 @@
     (input)="onFilterChange($event)"
   />
 
-  @if (lastAction(); as action) {
-    <span ndwuTableToolbarEnd class="toolbar-action" role="status">{{ action }}</span>
-  }
+  <span ndwuTableToolbarEnd class="toolbar-action" role="status">{{ lastAction() }}</span>
   <span ndwuTableToolbarEnd class="toolbar-count">Selected: {{ selectedCount() }}/{{ rows().length }}</span>
   <button
     ndwuTableToolbarEnd
@@ -52,7 +50,7 @@
     [trackBy]="trackById"
     [multiTemplateDataRows]="true"
     [(ndwuSort)]="dataSource.sort"
-    (ndwuSortChange)="pageIndex.set(0)"
+    (ndwuSortChange)="dataSource.pageIndex.set(0)"
   >
     <ng-container ndwuColumnDef="select">
       <th ndwuHeaderCell *ndwuHeaderCellDef class="select-cell col-select">

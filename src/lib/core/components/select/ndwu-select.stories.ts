@@ -103,8 +103,7 @@ const meta: Meta<SelectStoryArgs> = {
   <ndwu-select
     [options]="options"
     [groups]="groups"
-    ${argsToTemplate(args, {exclude: ['ariaLabelledby', 'options', 'groups']})}
-    [ariaLabelledby]="field.labelId()"
+    ${argsToTemplate(args, {exclude: ['options', 'groups']})}
   />
 </ndwu-form-field>`,
   }),

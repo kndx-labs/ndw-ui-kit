@@ -2,6 +2,7 @@ import {computed, signal} from '@angular/core';
 import {NDWU_SIZE, NdwuCheckboxComponent} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
 import {expect, fn, userEvent, within} from 'storybook/test';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, outputArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {AriaArgs, SizeArg} from '@sb/helpers/story-args';
@@ -17,12 +18,61 @@ type Story = StoryObj<CheckboxStoryArgs>;
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'default',
+    keys: [
+      'checkbox-border-color',
+      'checkbox-bg',
+      'checkbox-label-color',
+      'checkbox-secondary-text-color',
+      'checkbox-checkmark-color',
+    ],
+  },
+  {
+    title: 'hover',
+    keys: ['checkbox-hover-border-color', 'checkbox-hover-bg'],
+  },
+  {
+    title: 'active',
+    keys: ['checkbox-active-border-color', 'checkbox-active-bg'],
+  },
+  {
+    title: 'focus',
+    keys: ['checkbox-focus-border-color', 'checkbox-focus-bg', 'checkbox-focus-color'],
+  },
+  {
+    title: 'focus rings',
+    kind: 'text',
+    keys: ['checkbox-focus-ring', 'checkbox-checked-focus-ring', 'checkbox-invalid-focus-ring'],
+  },
+  {
+    title: 'checked',
+    keys: ['checkbox-checked-border-color', 'checkbox-checked-bg'],
+  },
+  {
+    title: 'disabled',
+    keys: [
+      'checkbox-disabled-bg',
+      'checkbox-disabled-border-color',
+      'checkbox-disabled-checkmark-color',
+      'checkbox-label-disabled-color',
+      'checkbox-secondary-text-disabled-color',
+    ],
+  },
+  {
+    title: 'invalid',
+    keys: ['checkbox-invalid-border-color', 'checkbox-invalid-hover-border-color'],
+  },
+];
+
 const meta: Meta<CheckboxStoryArgs> = {
   title: 'Core/Checkbox',
   component: NdwuCheckboxComponent,
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component:

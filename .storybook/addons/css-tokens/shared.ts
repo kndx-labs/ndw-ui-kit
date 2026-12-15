@@ -11,9 +11,12 @@ export type CssTokenCondition =
   | {readonly arg: string; readonly eq: unknown}
   | {readonly arg: string; readonly neq: unknown};
 
+export type CssTokenKind = 'color' | 'text';
+
 export interface CssTokenGroup {
   readonly title: string;
   readonly keys: readonly string[];
+  readonly kind?: CssTokenKind;
   readonly if?: CssTokenCondition;
 }
 

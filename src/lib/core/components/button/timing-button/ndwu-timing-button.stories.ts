@@ -1,5 +1,6 @@
 import {NDWU_ICON_NAME, NDWU_SIZE, NdwuTimingButtonComponent} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {eventArgType, iconArgType, outputArgType, sizeArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -15,12 +16,42 @@ type Story = StoryObj<TimingButtonStoryArgs>;
 const SIZES = Object.values(NDWU_SIZE);
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'primary',
+    keys: [
+      'timing-button-primary-fill-bg',
+      'timing-button-primary-bg',
+      'timing-button-primary-text',
+      'timing-button-primary-icon-color',
+      'timing-button-primary-hover-bg',
+      'timing-button-primary-hover-fill-bg',
+      'timing-button-primary-active-bg',
+      'timing-button-primary-focus-bg',
+      'timing-button-primary-focus-border',
+      'timing-button-primary-focus-outline',
+      'timing-button-primary-disabled-bg',
+      'timing-button-primary-disabled-text',
+      'timing-button-primary-disabled-icon-color',
+      'timing-button-primary-preloading-bg',
+      'timing-button-primary-preloading-text',
+      'timing-button-primary-loading-bg',
+    ],
+  },
+  {
+    title: 'width (when the width input is empty)',
+    kind: 'text',
+    keys: ['timing-button-width'],
+  },
+];
+
 const meta: Meta<TimingButtonStoryArgs> = {
   title: 'Core/Button/Timing Button',
   component: NdwuTimingButtonComponent,
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: 'Button with a countdown that ends on user click or timeout.',

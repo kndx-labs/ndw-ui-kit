@@ -4,9 +4,11 @@ import {
   booleanAttribute,
   computed,
   contentChild,
+  effect,
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
@@ -99,6 +101,7 @@ export class NdwuMultiSelectFieldComponent<T = NdwuOption> extends NdwuSelectFie
   protected readonly triggerWidth = computed(() => this.triggerResize().width());
 
   public readonly label = input<string>('');
+  public readonly readonly = input(false, {transform: booleanAttribute});
   public readonly placeholder = input<string>('');
   public readonly hint = input<string>('');
   public readonly ndwuRequired = input(false, {transform: booleanAttribute});
@@ -206,6 +209,12 @@ export class NdwuMultiSelectFieldComponent<T = NdwuOption> extends NdwuSelectFie
 
   constructor() {
     super([], 'ndwu-multi-select-trigger-');
+
+    effect(() => {
+      if (this.readonly() && this.combobox()?.expanded()) {
+        untracked(() => this.combobox()?.close());
+      }
+    });
   }
 
   protected override onPanelOpened(): void {

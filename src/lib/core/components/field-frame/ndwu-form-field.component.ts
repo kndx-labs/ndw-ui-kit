@@ -35,6 +35,12 @@ export class NdwuFormFieldComponent {
   public readonly labelId = signal<string>(uniqueId('ndwu-label-'));
 
   public readonly control = contentChild(NDWU_CONTROL, {descendants: true});
+
+  /**
+   * @deprecated since 0.7.1, removed in 0.8.0. Set `readonly` on the control
+   * (`input[ndwuInput]`, `ndwu-textarea`, `ndwu-autocomplete`, `ndwu-select`);
+   * the frame reads it from the control.
+   */
   public readonly readonly = input(false, {transform: booleanAttribute});
 
   protected readonly labels = contentChildren(NdwuFloatingLabelComponent, {descendants: true});
@@ -42,7 +48,8 @@ export class NdwuFormFieldComponent {
   protected readonly suffixes = contentChildren(NdwuSuffixDirective, {descendants: true});
   protected readonly rightIcons = contentChildren(NdwuRightIconDirective, {descendants: true});
 
-  protected readonly hasLabel = computed(() => this.labels().length > 0);
+  public readonly hasLabel = computed(() => this.labels().length > 0);
+  protected readonly effectiveReadonly = computed(() => this.readonly() || (this.control()?.readonly?.() ?? false));
   protected readonly hasHint = computed(() => this.hints().length > 0);
   protected readonly hasSuffix = computed(() => this.suffixes().length > 0);
   protected readonly hasRightIcon = computed(() => {

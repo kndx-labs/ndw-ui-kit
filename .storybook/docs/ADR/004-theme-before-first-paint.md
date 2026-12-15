@@ -5,180 +5,169 @@
 
 ## Context and Problem Statement
 
-The kit has two themes, the classes `ndwu-theme-light` and
-`ndwu-theme-dark`. Popovers look up the theme on ancestors of the
-trigger ([`theme-class.ts`](../../../src/lib/utils/theme-class.ts));
-modals take it from their `theme` option, else from `body`. The Theme
-toolbar keeps its value in the `theme` global, a Storybook value shared
-by all stories; a link carries the value in the URL `globals` parameter
-(`theme:dark`).
+Kit has two themes, classes `ndwu-theme-light` and `ndwu-theme-dark`.
+Popovers look up theme on trigger ancestors
+([`theme-class.ts`](../../../src/lib/utils/theme-class.ts)); modals take
+it from their `theme` option, else from `body`. Theme toolbar keeps its
+value in `theme` global, Storybook value shared by all stories; link
+carries value in URL `globals` parameter (`theme:dark`).
 
-The theme must reach three parts of Storybook:
+Theme must reach three parts of Storybook:
 
-- the stories in the preview iframe;
-- the docs frame: React DOM outside the stories, styled by the Storybook
-  theme, not by the kit theme class;
-- the manager UI: outside the preview iframe, without kit styles.
+- stories in preview iframe;
+- docs frame: React DOM outside stories, styled by Storybook theme, not
+  by kit theme class;
+- manager UI: outside preview iframe, without kit styles.
 
 Problems:
 
-- a decorator that sets the class after render leaves a dialog opened on
-  story load without a theme;
-- Storybook's bundles load after the first paint, so a theme applied only
-  from them shows a light frame first on a reload or a dark link. Head
-  snippets, HTML that Storybook adds to the `<head>` of the manager and
-  of the preview iframe, run before the first paint;
-- the backgrounds addon animates the canvas colour over 0.3s, so in the
-  dark theme the accessibility (a11y) addon's axe checker could compare
-  the text with the still-light background and report contrast errors
-  that don't exist;
-- the toolbar used to switch only the components, not the manager UI and
-  the docs frame;
-- a story switch flashed the light theme.
+- decorator that sets class after render leaves dialog opened on
+  story load without theme;
+- Storybook's bundles load after first paint, so theme applied only from
+  them shows light frame first on reload or dark link. Head snippets,
+  HTML that Storybook adds to `<head>` of manager and of preview iframe,
+  run before first paint;
+- backgrounds addon animates canvas colour over 0.3s, so in dark theme,
+  accessibility (a11y) addon's axe checker could compare text with
+  still-light background and report contrast errors that don't exist;
+- toolbar used to switch only components, not manager UI and docs frame;
+- story switch flashed light theme.
 
 ## Considered Options
 
-1. **addon-themes' `withThemeByClassName`.** Rejected: it sets the class
-   after render, so a dialog opened on story load had no theme.
-2. **Apply the theme only from the decorator** (the first version of the
-   Theme toolbar with its own decorator). Rejected: the
-   decorator loads with Storybook's bundles after the first paint, so a
-   reload or a dark link showed a light frame first.
+1. **addon-themes' `withThemeByClassName`.** Rejected: sets class after
+   render, so dialog opened on story load had no theme.
+2. **Apply the theme only from the decorator** (first version of Theme
+   toolbar with its own decorator). Rejected: decorator loads with
+   Storybook's bundles after first paint, so reload or dark link
+   showed light frame first.
 3. **Head snippets in `manager-head.html` / `preview-head.html`.**
-   Rejected: both snippets run the same URL check. Two static HTML files
-   would each hold a copy of it; in `main.ts` they share one `IS_DARK_URL`
-   expression.
+   Rejected: both snippets run same URL check. Two static HTML
+   files would each hold copy of it; in `main.ts`
+   they share one `IS_DARK_URL` expression.
 4. **Head snippets in `main.ts` (`managerHead` / `previewHead`), a
    custom `withTheme` decorator on the addon-themes toolbar, the kit
    surface colour on the canvas with its animation off, a themed
-   manager and a themed docs container.** Accepted: the head snippets
-   theme the frame before the first paint, the decorator themes the story
-   before it renders, and the manager and docs frame follow the toolbar.
+   manager and a themed docs container.** Accepted: head snippets theme
+   the frame before first paint, decorator themes story before it renders,
+   and manager and docs frame follow toolbar.
 
 ## Decision Outcome
 
-Option 4 was chosen. Head snippets set the dark theme before the first
-paint; after load the decorator, the manager and the docs container
-follow the Theme toolbar.
+Option 4 was chosen. Head snippets set dark theme before first paint;
+after load, decorator, manager and docs container follow Theme toolbar.
 
 ### Before the first paint
 
-[`main.ts`](../../main.ts) adds inline scripts to the manager and preview
-heads (`managerHead` / `previewHead`). Before the first paint they check
-the URL `globals` for `theme:dark` (the `IS_DARK_URL` expression). Only
-`theme:dark` is checked: light is the default, so a light or missing
-value needs nothing before the first paint. When `theme:dark` is there,
-the manager script sets `color-scheme: dark` on the manager's `html`,
-and the preview script adds `ndwu-theme-dark` to the preview's `html`.
+[`main.ts`](../../main.ts) adds inline scripts to manager and preview
+heads (`managerHead` / `previewHead`). Before first paint they check URL
+`globals` for `theme:dark` (`IS_DARK_URL` expression). Only `theme:dark`
+checked: light is default, so light or missing value needs nothing
+before first paint. With `theme:dark` present, manager script sets
+`color-scheme: dark` on manager's `html`, preview script adds
+`ndwu-theme-dark` to preview's `html`.
 
-A style rule in `previewHead` paints `html`, `body`, `.sb-wrapper`,
+Style rule in `previewHead` paints `html`, `body`, `.sb-wrapper`,
 `.sb-preparing-story` and `.sb-preparing-docs` with
-`var(--ndwu-color-gray-0)` under `html.ndwu-theme-dark`, so the loading
-screens are dark too. The rule stays active after loading: `withTheme`
-keeps `ndwu-theme-dark` on `html` in the dark theme, so the rule also
-paints the canvas `body` (`.sb-show-main`).
+`var(--ndwu-color-gray-0)` under `html.ndwu-theme-dark`, so loading
+screens dark too. Rule stays active after loading: `withTheme`
+keeps `ndwu-theme-dark` on `html` in dark theme, so rule also
+paints canvas `body` (`.sb-show-main`).
 
-The snippets hold no colour values. The manager script sets only
-`color-scheme`. The preview rule uses a kit token: the kit stylesheet is
-render-blocking and comes right after the preview head, so the token
-already has its dark value.
+Snippets hold no colour values. Manager script sets only `color-scheme`.
+Preview rule uses kit token: kit stylesheet is render-blocking and comes
+right after preview head, so token already has its dark value.
 
 ### Stories
 
-Stories get the theme from the `withTheme` decorator
+Stories get theme from `withTheme` decorator
 ([`with-theme.decorator.ts`](../../decorators/with-theme.decorator.ts)).
-The decorator:
+Decorator:
 
-- uses the `@storybook/addon-themes` toolbar: it registers the `light`
-  / `dark` names and reads the `theme` global through the addon's
-  `DecoratorHelpers`;
-- sets the `ndwu-theme-*` class on `html` and `body` before the story
-  renders. Unknown values fall back to light;
-- writes the class on `html` too, because `previewHead` put
-  `ndwu-theme-dark` there before the first paint. A switch to light
-  removes that class;
-- sets the `sb-no-transitions` class on `html` when the story id
-  changes, and removes the class two animation frames after the
-  decorator call. [`styles.scss`](../../styles.scss) turns off all
-  transitions under `sb-no-transitions`, so components don't animate
-  from the light theme;
-- doesn't set `sb-no-transitions` on a Theme toolbar
-  switch within one story.
+- uses `@storybook/addon-themes` toolbar: registers `light` / `dark`
+  names, reads `theme` global through addon's `DecoratorHelpers`;
+- sets `ndwu-theme-*` class on `html` and `body` before story renders.
+  Unknown values fall back to light;
+- writes class on `html` too, because `previewHead` put `ndwu-theme-dark`
+  there before first paint. Switch to light removes that class;
+- sets `sb-no-transitions` class on `html` when story id changes,
+  removes it two animation frames after decorator call.
+  [`styles.scss`](../../styles.scss) turns off all transitions under
+  `sb-no-transitions`, so components don't animate from light theme;
+- doesn't set `sb-no-transitions` on Theme toolbar switch in one story.
 
 ### Canvas
 
-The canvas and the docs story blocks use the kit surface colour of the
-current theme: [`preview.ts`](../../preview.ts) sets the initial value of
-the `backgrounds` global to `surface`, `var(--ndwu-color-gray-0)`.
-`styles.scss` turns off the transition of `.sb-show-main` and
-`.docs-story`, so the colour changes at once.
+Docs story blocks and canvas use kit surface colour of current theme:
+[`preview.ts`](../../preview.ts) sets initial value of `backgrounds`
+global to `surface`, `var(--ndwu-color-gray-0)`.
+`styles.scss` turns off transition of `.sb-show-main` and `.docs-story`,
+so colour changes at once.
 
 ### Manager UI
 
-The manager UI follows the Theme toolbar. [`manager.ts`](../../manager.ts)
-starts with the theme from the URL `globals`, so a dark link doesn't open
-light, and switches it with `api.setOptions` on `SET_GLOBALS` /
-`GLOBALS_UPDATED`.
+Manager UI follows Theme toolbar. [`manager.ts`](../../manager.ts) starts
+with theme from URL `globals`, so dark link doesn't open light, and
+switches it with `api.setOptions` on `SET_GLOBALS` / `GLOBALS_UPDATED`.
 
-The themes come from `storybookTheme(globals)` in
+Themes come from `storybookTheme(globals)` in
 [`theming/storybook-themes.ts`](../../theming/storybook-themes.ts): light
-and dark `create()` themes with the brand title, `colorSecondary` and the
-logo. The dark theme uses `logo-dark.svg`, a white logo, because the
-manager can't recolour its logo with a CSS `filter`, as the home page
-does. The dark theme also sets `appPreviewBg` to the kit's dark
-background, so the preview loader and iframe are not white. The manager is
-outside the preview iframe and doesn't load kit styles, so these colours
-are literals. The logo paths are relative (`sb-assets/logo.svg` /
-`logo-dark.svg`), so the logo also loads when Storybook is deployed under
-a sub-path. `manager.ts` and the docs container share these themes.
+and dark `create()` themes with brand title, `colorSecondary` and logo.
+Dark theme uses `logo-dark.svg`, white logo, because manager can't
+recolour its logo with CSS `filter`, as home page does. Dark theme also
+sets `appPreviewBg` to kit's dark background, so preview loader and
+iframe not white. Manager is outside preview iframe and doesn't load kit
+styles, so these colours are literals. Logo paths are relative
+(`sb-assets/logo.svg` / `logo-dark.svg`), so logo also loads when
+Storybook deployed under sub-path. `manager.ts` and
+docs container share these themes.
 
 ### Docs frame
 
-The docs frame uses `ThemedDocsContainer`
+Docs frame uses `ThemedDocsContainer`
 ([`theming/themed-docs-container.ts`](../../theming/themed-docs-container.ts)),
-set as `docs.container` in `preview.ts`: the addon-docs `DocsContainer`
-themed by `storybookTheme`. It takes the globals of the page's primary
-story; a page without stories takes the last globals seen on the channel,
-the event bus between the manager and the preview (`SET_GLOBALS` /
-`GLOBALS_UPDATED`); their first value comes from the URL. The container
-switches the theme on `GLOBALS_UPDATED`.
+set as `docs.container` in `preview.ts`: addon-docs `DocsContainer`
+themed by `storybookTheme`. Container takes globals of page's primary
+story; page without stories takes last globals seen on channel, event
+bus between manager and preview (`SET_GLOBALS` / `GLOBALS_UPDATED`); their
+first value comes from URL. Container switches theme on `GLOBALS_UPDATED`.
 
 ## Consequences
 
-A possible future direction: default to the OS colour scheme
-(`prefers-color-scheme`). It would need a check in both head snippets,
-in `storybookTheme` and in the decorator's default theme.
+Possible future direction: default to OS colour scheme
+(`prefers-color-scheme`). Would need check in both head snippets, in
+`storybookTheme` and in decorator's default theme.
 
 ### Pros:
 
-- A reload, a dark link or a story switch shows no light frame, and
-  dialogs opened on story load get the theme.
-- The manager UI, the docs frame and the components switch together.
-- Components don't animate from the light theme on a story switch.
-- axe reports no false contrast errors from the canvas colour animation.
-- Both head snippets live in `main.ts` and share one `IS_DARK_URL`
-  expression; they carry no colour values.
+- Reload, dark link or story switch shows no light frame; dialogs opened
+  on story load get theme.
+- Manager UI, docs frame and components switch together.
+- Components don't animate from light theme on story switch.
+- axe reports no false contrast errors from canvas colour animation.
+- Both head snippets live in `main.ts`, share one `IS_DARK_URL`
+  expression; carry no colour values.
 
 ### Cons:
 
-- The theme comes only from the URL and the toolbar, not from the OS: a
-  light link opens light with the OS in dark mode.
-- The theme names, classes and manager colours (`#007bbe`, `#1e2533`)
-  are literals in `main.ts`, `decorators/with-theme.decorator.ts` and
-  `theming/storybook-themes.ts`, and the URL `globals` are parsed twice
-  (`IS_DARK_URL`, `urlGlobals`): a rename, a new theme or a kit colour
-  change needs matching edits, and nothing checks them.
-- The inline scripts are JavaScript inside TS template strings: no type
+- Theme comes only from URL and toolbar, not from OS: light link opens
+  light with OS in dark mode.
+- Theme names, classes and manager colours (`#007bbe`, `#1e2533`) are
+  literals in `main.ts`, `decorators/with-theme.decorator.ts` and
+  `theming/storybook-themes.ts`, and URL `globals` parsed twice
+  (`IS_DARK_URL`, `urlGlobals`): rename, new theme or kit colour change
+  needs matching edits, and nothing checks them.
+- Inline scripts are JavaScript inside TS template strings: no type
   checking, linting or formatting reaches them.
-- In the dark theme the `previewHead` rule, not the backgrounds addon,
-  paints the canvas (`html.ndwu-theme-dark body` beats `.sb-show-main`,
-  both `!important`). Both give `--ndwu-color-gray-0` today, but another
-  Backgrounds option or a story's `parameters.backgrounds` would change
-  the canvas in the light theme only.
-- Transitions are skipped for two animation frames after a story switch,
-  not until the story has painted, so a later render is not covered; a
-  Theme switch within one story animates components (`ndwu-button`
-  colours), and the canvas colour change is never animated.
+- In dark theme, `previewHead` rule, not backgrounds addon, paints canvas
+  (`html.ndwu-theme-dark body` beats `.sb-show-main`, both `!important`).
+  Both give `--ndwu-color-gray-0` today, but another Backgrounds option
+  or a story's `parameters.backgrounds` would change canvas
+  in light theme only.
+- Transitions skipped for two animation frames after story switch, not
+  until story has painted, so later render not covered; Theme switch
+  within one story animates components (`ndwu-button` colours), and
+  canvas colour change never animated.
 - `manager.ts`, `theming/storybook-themes.ts` and
   `theming/themed-docs-container.ts` use `storybook/internal` APIs, which
-  may break on upgrades; `@storybook/addon-themes` stays a dependency.
+  may break on upgrades; `@storybook/addon-themes` stays dependency.

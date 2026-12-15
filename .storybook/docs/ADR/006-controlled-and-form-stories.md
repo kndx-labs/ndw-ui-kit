@@ -5,188 +5,183 @@
 
 ## Context and Problem Statement
 
-A controlled component takes its value through an input and reports a
-new value through a `<name>Change` output (`checked` / `checkedChange`,
-`value` / `valueChange`). The story then has to write the new value
-back into its args; this ADR calls that a write-back. Without one:
+Controlled component takes its value through input, reports new value
+through `<name>Change` output (`checked` / `checkedChange`, `value` /
+`valueChange`). Story then must write new value back into its args; this
+ADR calls that write-back. Without one:
 
-- the native element shows the user's change, but the arg and the
-  Controls panel keep the old value;
-- a component that keeps no value of its own loses even the visible
-  change. `Widgets/Schedule Editor` renders only the bound `value`, so
-  a drag disappears unless the story writes `valueChange` back.
+- native element shows user's change, but arg and
+  Controls panel keep old value;
+- component that keeps no value of its own loses even visible change.
+  `Widgets/Schedule Editor` renders only bound `value`, so drag
+  disappears unless story writes `valueChange` back.
 
-Besides `Default`, a component page has fixed stories: stories with
-Controls disabled, each showing one aspect of the component.
+Besides `Default`, component page has fixed stories: stories with
+Controls disabled, each showing one aspect of component.
 
 Storybook adds constraints:
 
-- "Show code", the snippet app developers copy
+- "Show code", snippet that app developers copy
   ([CONTRIBUTING.md](../../../CONTRIBUTING.md#writing-stories)), leaves
   decorators out (`docs.source.excludeDecorators` in
-  [`preview.ts`](../../preview.ts)) and calls `render` again outside the
-  hooks context, where `useArgs` throws. Storybook's Angular source
-  decorator and the kit's
+  [`preview.ts`](../../preview.ts)) and calls `render` again outside
+  hooks context, where `useArgs` throws. Storybook's Angular
+  source decorator and kit's
   [`withLiveSource`](../../decorators/with-live-source.decorator.ts)
   both call `render` again after every render;
-- on the story's own page Storybook updates the props without a remount
-  (a remount destroys the story and renders it again) while the template
-  string stays the same; a template change remounts the story;
-- Storybook's Angular docs renderer remounts the story on every update,
-  of args or of globals (a toolbar switch), so on the docs page a
-  focused element would lose focus, e.g. while arrow keys move
-  through a radio group;
-- a toolbar change that adds or removes a wrapper decorator (Size to
-  or from `component default` or an unsupported size,
+- on story's own page Storybook updates props without remount (remount
+  destroys story, renders it again) while template string stays same;
+  template change remounts story;
+- Storybook's Angular docs renderer remounts story on every update, of
+  args or of globals (toolbar switch), so on docs page, focused element
+  would lose focus, e.g. while arrow keys move through radio group;
+- toolbar change that adds or removes wrapper decorator (Size to or from
+  `component default` or unsupported size,
   [`with-size.decorator.ts`](../../decorators/with-size.decorator.ts);
   Locale to or from `no localization`,
   [`with-locale.decorator.ts`](../../decorators/with-locale.decorator.ts))
-  changes the template and remounts the story;
+  changes template, remounts story;
 - `argsSourceTransform`
   ([`args-to-source.ts`](../../helpers/args-to-source.ts)) rewrites every
   `[name]="name"` binding and `{{ name }}` interpolation from
-  `args[name]` and drops every `(name)="name($event)"` binding: a prop
-  that is not an arg vanishes from "Show code", and a prop named like an
-  arg shows the arg's value;
+  `args[name]`, drops every `(name)="name($event)"` binding:
+  prop that is not arg vanishes from "Show code"; prop named like
+  arg shows arg's value;
 - `ReactiveFormsModule` adds `novalidate` to every `<form>` without
-  `ngNoForm` or `ngNativeValidate`, so the browser no longer blocks a
-  submit with an empty `required` field.
+  `ngNoForm` or `ngNativeValidate`, so browser no longer blocks submit
+  with empty `required` field.
 
-A `*-field` component (`ndwu-input-field`, `ndwu-textarea-field`) is a
-`ControlValueAccessor` wrapper: it takes its value, its disabled state
-and its errors from a form control. Storybook had no pattern for the
-form controls of `*-field` stories. The pattern has to fit these facts:
+`*-field` component (`ndwu-input-field`, `ndwu-textarea-field`) is
+`ControlValueAccessor` wrapper: takes its value, disabled state and
+errors from form control. Storybook had no pattern for form controls of
+`*-field` stories. Pattern must fit these facts:
 
-- `render` runs again on every arg change, and the docs page remounts
-  the story. A form control created in `render` would lose the typed
-  value; a whole-form story (`Examples/User Profile Form`) would lose
-  the values of all its fields;
-- a field shows a validation error once its form control is touched or
-  dirty, and a blur marks the form control as touched;
-- a validator without an `errorLabel` shows a kit key such as
-  `ndwu.validation.required`. Only the Locale toolbar translates the
-  key; under `no localization` the key itself shows;
-- a `*-field` that wraps a core component takes the core component's
-  inputs, and the core component's page already documents them.
+- `render` runs again on every arg change, docs page remounts story.
+  Form control created in `render` would lose typed value; whole-form
+  story (`Examples/User Profile Form`) would lose values of all its fields;
+- field shows validation error once its form control is touched or dirty;
+  blur marks form control touched;
+- validator without `errorLabel` shows kit key such as
+  `ndwu.validation.required`. Only Locale toolbar translates key; under
+  `no localization` key itself shows;
+- `*-field` that wraps core component takes core component's inputs,
+  and core component's page already documents them.
 
-A native form story should show what `name`, `value` and `required` send,
-but a native submit would navigate the preview iframe away.
+Native form story should show what `name`, `value` and `required` send,
+but native submit would navigate preview iframe away.
 
-Problem: within these constraints, keep the args, the Controls panel and
-the rendered story in sync for controlled inputs, and bind form fields
-as an app does.
+Problem: within these constraints, keep args, Controls panel and rendered
+story in sync for controlled inputs, and bind form fields as app does.
 
 ## Considered Options
 
-The decision answers three questions: how a controlled input writes its
-value back, where a `*-field` story gets its form control, and how a
-native form story works.
+Decision answers three questions: how controlled input writes value back,
+where `*-field` story gets its form control, how native form story works.
 
 How a controlled input writes its value back:
 
-1. **No write-back, plain args.** Rejected: a user change updates the
-   native element, but the arg and the Controls panel keep the old value.
+1. **No write-back, plain args.** Rejected: user change updates native
+   element, but arg and Controls panel keep old value.
 2. **`useArgs` inside `render`.** Rejected: "Show code" calls `render`
-   outside the hooks context, where `useArgs` throws.
+   outside hooks context, where `useArgs` throws.
 3. **A controlled `Default` on the docs page as well as on its own
-   page.** Rejected: the Angular docs renderer remounts the story on every
-   update, so the focused element loses focus.
+   page.** Rejected: Angular docs renderer remounts story on every
+   update, so focused element loses focus.
 
 Where a `*-field` story gets its form control:
 
-4. **Create the `FormControl` in `render`.** Rejected: `render` runs again
-   on every arg change and the docs page remounts the story, so the typed
+4. **Create the `FormControl` in `render`.** Rejected: `render`
+   runs again on every arg change, docs page remounts story, so typed
    value would be lost.
 5. **Bind `[formControl]="formControl"`.** Rejected: `formControl`
-   would be a prop, not an arg, so `argsSourceTransform` would drop
-   the binding from "Show code".
-6. **Apply `touched` on every render.** Rejected: while the `touched` arg
-   is `false`, every render would mark the form control untouched again,
-   so an error the user caused by blurring would disappear when another
-   arg changes.
-7. **One call that gets the control and sets its state** (the first
+   would be prop, not arg, so `argsSourceTransform` would drop
+   binding from "Show code".
+6. **Apply `touched` on every render.** Rejected: while `touched` arg is
+   `false`, every render would mark form control untouched again, so error
+   that user caused by blurring would disappear when another arg changes.
+7. **One call that gets the control and sets its state** (first
    `storyFormControl(key, {value, validators, disabled, touched})`).
    Replaced later by `getStoryFormControl` and
-   `setStoryFormControlState`: a story without `disabled` / `touched` args
-   now calls only the getter.
+   `setStoryFormControlState`: story without `disabled` / `touched` args
+   now calls only getter.
 
 How a native form story works:
 
 8. **`withFormControl` on the meta of a file with a native form story
-   that relies on native `required` validation.** Rejected: the
-   `novalidate` that `ReactiveFormsModule` adds lets that form submit with
-   an empty `required` field.
-9. **Let the native submit run.** Rejected: it would navigate
-   the preview iframe away.
+   that relies on native `required` validation.** Rejected:
+   `novalidate` that `ReactiveFormsModule` adds lets that form submit
+   with empty `required` field.
+9. **Let the native submit run.** Rejected:
+   would navigate preview iframe away.
 
 The chosen option:
 
 10. **`withControlledArgs` with an uncontrolled docs page, a `FormControl`
-    from a module-level `Map` and native form helpers.** Accepted: `useArgs`
-    stays out of `render`, the docs page keeps focus, a typed value
-    survives re-renders and remounts, and a native form keeps its
-    validation without leaving the iframe.
+    from a module-level `Map` and native form helpers.** Accepted:
+    `useArgs` stays out of `render`, docs page keeps focus, typed value
+    survives re-renders and remounts, and native form keeps its
+    validation without leaving iframe.
 
 ## Decision Outcome
 
-Option 10 was chosen. A controlled input writes its value back through a
-decorator, a `*-field` story takes its form control from a module-level
-`Map`, and native form stories use shared helpers.
+Option 10 was chosen. Controlled input writes its value back through
+decorator, `*-field` story takes its form control from module-level
+`Map`, native form stories use shared helpers.
 
 ### Controlled inputs
 
 [`story-controlled.ts`](../../helpers/story-controlled.ts) exports
-`withControlledArgs(output, toArgs)`, a story decorator. `output` accepts
-only function-valued args whose key ends in `Change`. On the docs page
-(`viewMode === 'docs'`) the decorator returns the story unchanged, so
-docs stories stay uncontrolled. Otherwise it calls `useArgs` and passes
-the story args with the output wrapped: the wrapper calls the original
-arg, which logs the action, and then `updateArgs(toArgs(value))`.
+`withControlledArgs(output, toArgs)`, story decorator. `output` accepts
+only function-valued args whose key ends in `Change`. On docs page
+(`viewMode === 'docs'`) decorator returns story unchanged, so docs
+stories stay uncontrolled. Otherwise it calls `useArgs`, passes story
+args with output wrapped: wrapper calls original arg (which logs action),
+then `updateArgs(toArgs(value))`.
 
-`Default` gets a `withControlledArgs('<name>Change', toArgs)` decorator;
-fixed stories stay uncontrolled literals. On the checkbox a click also
-clears `indeterminate`, so its `toArgs` is
+`Default` gets `withControlledArgs('<name>Change', toArgs)` decorator;
+fixed stories stay uncontrolled literals. On checkbox, click also clears
+`indeterminate`, so its `toArgs` is
 `(checked) => ({checked, indeterminate: false})`
 ([`ndwu-checkbox.stories.ts`](../../../src/lib/core/components/checkbox/ndwu-checkbox.stories.ts)).
-`toArgs` returns only keys that are in `meta.args` and never `undefined`:
-`argsToTemplate` binds only the args that are not `undefined`, so a new
-key or an `undefined` value adds or drops a binding, which changes the
-template and remounts the story.
+`toArgs` returns only keys in `meta.args`, never `undefined`:
+`argsToTemplate` binds only args that are not `undefined`, so
+new key or `undefined` value adds or drops binding, which changes
+template and remounts story.
 
-`Widgets/Schedule Editor` keeps no value of its own, so a drag
-stays only when `valueChange` is written back. Besides `withControlledArgs`
-in `Default`, the `render` of `Default` and of every fixed story that takes
-drags keeps the value in a `signal`, so a drag stays on the docs page too
-(in `Default` until a value in the Controls panel changes). A source
-transform puts the literal value back into "Show code"
+`Widgets/Schedule Editor` keeps no value of its own, so drag stays only
+when `valueChange` is written back. Besides `withControlledArgs` in
+`Default`, `render` of `Default` and of every fixed story that takes
+drags keeps value in `signal`, so drag stays on docs page too (in
+`Default` until value in Controls panel changes). Source transform puts
+literal value back into "Show code"
 ([`ndwu-schedule-editor.stories.ts`](../../../src/lib/widgets/schedule-editor/ndwu-schedule-editor.stories.ts)).
 
-A story that shows wiring between components (`Core/Checkbox`
+Story that shows wiring between components (`Core/Checkbox`
 `Indeterminate`, parent and children wired with signals) may keep state
-in `props` as signals. Its bindings must not have the form `argsToTemplate`
+in `props` as signals. Its bindings must not have form that `argsToTemplate`
 writes (`[checked]="checked"`, `(checkedChange)="checkedChange($event)"`):
-`argsSourceTransform` rewrites or drops such a binding whether or not the
-name is an arg. `[checked]="allChecked()"` and
+`argsSourceTransform` rewrites or drops such binding whether or not name
+is arg. `[checked]="allChecked()"` and
 `(checkedChange)="toggleAll($event)"` stay as written.
 
 ### Native form stories
 
 [`story-form.ts`](../../helpers/story-form.ts) exports:
 
-- `submitArgType`, an `eventArgType('submit', ...)`;
-- `submitProps(args)`: calls `preventDefault()` and passes
-  `[...new FormData(form)]` to the `submit` action, so the Actions panel
-  shows `[name, value]` pairs;
+- `submitArgType`: built by `eventArgType('submit', ...)`;
+- `submitProps(args)`: calls `preventDefault()`, passes
+  `[...new FormData(form)]` to `submit` action, so Actions panel shows
+  `[name, value]` pairs;
 - `nativeFormTemplate(fields)`: `<form (submit)="submit($event)">` with
-  the fields and a submit `ndwu-button`;
-- `withNativeForm`: `withStackLayout` and a `moduleMetadata` import of
+  fields and submit `ndwu-button`;
+- `withNativeForm`: `withStackLayout` and `moduleMetadata` import of
   `NdwuButtonComponent`, spread as `decorators: [...withNativeForm]`.
-  `.sb-stack` stacks a direct `<form>` child.
+  `.sb-stack` stacks direct `<form>` child.
 
-Native `required` validation still runs. The `submit` prop name, the
-button and its import live in one file. Used by: the `NativeForm`
-stories of Checkbox, Radio and Toggle and of Input Field, which adds a
-reset button; `Examples/User Profile Form` `Autofill`
+Native `required` validation still runs. `submit` prop name, button and
+its import live in one file. Used by: `NativeForm` stories of Checkbox,
+Radio and Toggle and of Input Field, which adds reset button;
+`Examples/User Profile Form` `Autofill`
 uses `submitArgType` and `submitProps`.
 
 ### Form control for every `*-field`
@@ -194,61 +189,57 @@ uses `submitArgType` and `submitProps`.
 [`story-form-control.ts`](../../helpers/story-form-control.ts) exports:
 
 - `getStoryFormControl(key, {value, validators})` returns one
-  `FormControl` per key from a module-level `Map`, created on the first
-  call. In the meta `render` the key is the story id
-  (`render: (args, {id}) => ...`); a fixed story uses a literal
-  `'<component>-<story-kebab>[-<part>]'`, e.g.
-  `'input-field-states-error'`; a `<part>` built from a constant keeps
-  the constant's value, e.g. `'input-field-sizes-XL'`. With several
-  fields in one story, the props are
-  named `<part>Control` (`errorControl`, `xlControl`).
-- `getStoryFormGroup(key, create)` returns one `FormGroup` per
-  key from a second module-level `Map`, built by `create` on the first
-  call, so a whole form keeps its typed values across re-renders, docs
-  remounts and toolbar changes (`Examples/User Profile Form`).
+  `FormControl` per key from module-level `Map`, created on first call.
+  In meta `render`, key is story id (`render: (args, {id}) => ...`);
+  fixed story uses literal `'<component>-<story-kebab>[-<part>]'`, e.g.
+  `'input-field-states-error'`; `<part>` built from constant keeps
+  constant's value, e.g. `'input-field-sizes-XL'`. With several fields in
+  one story, props named `<part>Control` (`errorControl`, `xlControl`).
+- `getStoryFormGroup(key, create)` returns one `FormGroup` per key from
+  second module-level `Map`, built by `create` on first call, so whole
+  form keeps typed values across re-renders, docs remounts and toolbar
+  changes (`Examples/User Profile Form`).
 - `setStoryFormControlState(control, {disabled, touched})` calls
-  `disable()` / `enable()` and `markAsTouched()` / `markAsUntouched()` +
-  `markAsPristine()` only when the value differs from the last
-  call for that control.
-- `withFormControl`, a `moduleMetadata` import of `ReactiveFormsModule`.
+  `disable()` / `enable()` and `markAsTouched()` /
+  `markAsUntouched()` + `markAsPristine()` only when value differs from
+  last call for that control.
+- `withFormControl`: `moduleMetadata` import of `ReactiveFormsModule`.
 
-Rules for a `*-field` story:
+Rules for `*-field` story:
 
-- In `Default` of a `*-field` the args `disabled` and `touched`
+- In `Default` of `*-field`, args `disabled` and `touched`
   (`formControlArgTypes`, category `form control`;
-  `DEFAULT_FORM_CONTROL_ARGS`) go to `setStoryFormControlState` and stay
-  out of the template through
-  `argsToTemplate(args, {exclude: FORM_CONTROL_ARGS})`.
-- The template binds `[formControl]="control"`.
-- `withFormControl` goes on the meta when no native form story in the
-  file relies on native `required` validation
+  `DEFAULT_FORM_CONTROL_ARGS`) go to `setStoryFormControlState`, stay out
+  of template through `argsToTemplate(args, {exclude: FORM_CONTROL_ARGS})`.
+- Template binds `[formControl]="control"`.
+- `withFormControl` goes on meta when no native form story in file
+  relies on native `required` validation
   ([`ndwu-textarea-field.stories.ts`](../../../src/lib/form-field/components/textarea-field/ndwu-textarea-field.stories.ts);
   `Examples/User Profile Form`, whose `Autofill` native form has no
   `required` field), else on each story that needs it
   ([`ndwu-input-field.stories.ts`](../../../src/lib/form-field/components/input-field/ndwu-input-field.stories.ts)).
-- A `*-field` story binds no `FormControl` only when it shows
-  another binding on purpose, such as `ngModel`
+- `*-field` story binds no `FormControl` only when it shows another
+  binding on purpose, such as `ngModel`
   (`Form Field/Input Field` `NgModel`).
-- Validators get an English `errorLabel`, except in stories that show the
-  kit's default error keys, such as `ndwu.validation.required`, through
-  the Locale toolbar (`Form Field/Input Field` `DefaultErrorLabels`).
+- Validators get English `errorLabel`, except in stories that show kit's
+  default error keys, such as `ndwu.validation.required`, through Locale
+  toolbar (`Form Field/Input Field` `DefaultErrorLabels`).
 
 File shape, by kind of `*-field`:
 
-- one that wraps a core component (`ndwu-textarea-field`) gets a short file:
-  - Controls show only the wrapper's own inputs and `disabled` /
-    `touched`. The meta sets `parameters.controls.include` and
-    `parameters.docs.controls.include` from one shared const; the docs
-    Controls table reads only the second;
-  - two more stories: an error after the form control is touched, and
-    the disabled state set through the form control;
-  - its description links the core component's page;
-- one without a core component (`ndwu-input-field`) gets full stories;
-- one that wraps a widget and adds no inputs
-  (`ndwu-schedule-editor-field`) gets the widget's inputs as controls.
-  When the form control's disabled and error states have no visible
-  effect, its story file leaves out `disabled` / `touched` and the
-  error and disabled stories.
+- one that wraps core component (`ndwu-textarea-field`) gets short file:
+  - Controls show only wrapper's own inputs and `disabled` / `touched`.
+    Meta sets `parameters.controls.include` and
+    `parameters.docs.controls.include` from one shared const; docs
+    Controls table reads only second one;
+  - two more stories: error after form control is touched, and disabled
+    state set through form control;
+  - its description links core component's page;
+- one without core component (`ndwu-input-field`) gets full stories;
+- one that wraps widget and adds no inputs (`ndwu-schedule-editor-field`)
+  gets widget's inputs as controls. When form control's disabled and
+  error states have no visible effect, its story file leaves out
+  `disabled` / `touched` args and error and disabled stories.
 
 How to write these stories:
 [Story recipes → Controlled inputs](../../README.md#controlled-inputs),
@@ -259,37 +250,37 @@ How to write these stories:
 
 ### Pros:
 
-- On a story's own page a click or typing writes the value back into the
-  args without a remount; on the docs page the focused element keeps focus.
-- "Show code" keeps working (no hooks in `render`, decorators left
-  out) and shows `[formControl]="control"`.
-- A typed value survives arg changes and the docs-page remount, a whole
-  form survives a toolbar change, and a blur error survives an arg change.
-- Fields are bound as an app binds them: the form control sets the
-  value, the disabled state and the validity.
+- On story's own page, click or typing writes value back into args
+  without remount; on docs page, focused element keeps focus.
+- "Show code" keeps working (no hooks in `render`, decorators
+  left out) and shows `[formControl]="control"`.
+- Typed value survives arg changes and docs-page remount, whole form
+  survives toolbar change, blur error survives arg change.
+- Fields bound as app binds them: form control sets value,
+  disabled state and validity.
 - Native form stories show what `name` / `value` / `required` send, keep
-  native validation and don't navigate the iframe away.
-- Shared helpers keep the story files of later components short.
+  native validation, don't navigate iframe away.
+- Shared helpers keep story files of later components short.
 
 ### Cons:
 
-- On the docs page `Default` is uncontrolled: a click there doesn't update
-  the Controls panel, and a Schedule Editor drag stays only until a value
-  in the Controls panel changes.
-- `toArgs` must return only `meta.args` keys and never `undefined`, or the
-  story remounts. This rule and the uncontrolled docs page rely on how the
-  Angular renderer remounts today: re-check them after a Storybook upgrade,
-  such as the move to `@storybook/angular-vite`
+- On docs page `Default` is uncontrolled: click there doesn't
+  update Controls panel, and Schedule Editor drag stays only until
+  value in Controls panel changes.
+- `toArgs` must return only `meta.args` keys, never `undefined`, or
+  story remounts. This rule and uncontrolled docs page rely on how
+  Angular renderer remounts today: re-check them after Storybook
+  upgrade, such as move to `@storybook/angular-vite`
   ([README → Build](../../README.md#build)).
-- A `*-field` story syncs one way: a blurred field is touched while the
+- `*-field` story syncs one way: blurred field is touched while
   `touched` arg stays `false`, and setting it to `true` then changes
-  nothing; "Reset controls" leaves the typed value until the page reloads.
-- The module-level control `Map` has two costs: it survives hot module
-  replacement (HMR), so reload the page after changing a control's
-  initial value or validators; and every fixed story needs a literal
-  form control key written by hand.
-- `withFormControl` can't go on the meta of a file with a native form
-  story that relies on native `required` validation.
-- A wiring story must not bind a prop in the form `argsToTemplate`
-  writes (`[name]="name"`, `(name)="name($event)"`) or show it as
+  nothing; "Reset controls" leaves typed value until page reloads.
+- Module-level control `Map` has two costs: it survives hot module
+  replacement (HMR), so reload page after changing control's initial
+  value or validators; and every fixed story needs literal form control
+  key written by hand.
+- `withFormControl` can't go on meta of file with native form story
+  that relies on native `required` validation.
+- Wiring story must not bind prop in form that `argsToTemplate` writes
+  (`[name]="name"`, `(name)="name($event)"`) or show it as
   `{{ name }}`: `argsSourceTransform` rewrites or drops it.

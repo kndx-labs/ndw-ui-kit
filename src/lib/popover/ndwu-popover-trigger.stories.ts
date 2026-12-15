@@ -47,7 +47,7 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
     docs: {
       description: {
         component:
-          'Low-level directive that opens any content (template, component or string) in an overlay on click, hover, focus or `open()`. The controller factory decides the overlay: dropdown, popover panel or tooltip. The content brings its own panel. `ndwuPopover` and `ndwuTooltip` are built on it. The directive adds no ARIA: set `aria-haspopup` and `aria-expanded` on the host. Export the directive with `#trigger="ndwuPopoverTrigger"` and bind `[attr.aria-expanded]="trigger.isOpen()"`; the same reference gives `open()`, `close()` and `toggle()` in the template (see `ContextMenu`).',
+          'Low-level directive that opens any content (template, component or string) in an overlay on click, hover, focus or `open()`. The controller factory decides the overlay: dropdown, popover panel or tooltip. The content brings its own panel. `ndwuPopover` and `ndwuTooltip` are built on it. The directive adds no ARIA: set `aria-haspopup` and `aria-expanded` on the host. Get the directive instance with `#trigger="ndwuPopoverTrigger"` and bind `[attr.aria-expanded]="trigger.isOpen()"`; the same reference gives `open()`, `close()` and `toggle()` in the template (see `ContextMenu`).',
       },
       source: {
         transform: argsSourceTransform,

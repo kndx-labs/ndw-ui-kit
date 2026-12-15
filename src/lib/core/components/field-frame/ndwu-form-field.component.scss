@@ -269,6 +269,14 @@ ndwu-form-field {
       }
     }
 
+    &[aria-readonly='true']:focus {
+      @include mixins.focus-ring(var(--ndwu-form-field-focus-ring));
+
+      & {
+        border-color: transparent;
+      }
+    }
+
     &:focus:not([readonly], [aria-readonly='true']),
     &--focused:not([aria-readonly='true']) {
       @include mixins.focus-ring(var(--ndwu-form-field-focus-ring));

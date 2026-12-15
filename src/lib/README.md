@@ -840,6 +840,8 @@ providers: [
 ##### Multi-select custom trigger display
 
 Use `ndwuMultiSelectDisplay` to render a custom trigger template for multiselect.
+`NdwuMultiSelectDisplayDirective` comes from `@ndw-ui-kit/core` and works on
+both `ndwu-multi-select` and `ndwu-multi-select-field`.
 The template context provides both the original selected options (`selectedOptions`)
 and the internal normalized option list (`normalizedOptions`):
 

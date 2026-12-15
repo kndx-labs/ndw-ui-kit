@@ -63,7 +63,7 @@ const preview: Preview = {
       },
     },
     a11y: {
-      test: 'todo',
+      test: 'error',
       context: {
         exclude: ['sb-debug-panel'],
       },

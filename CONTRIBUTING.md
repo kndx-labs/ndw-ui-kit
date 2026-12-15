@@ -129,8 +129,9 @@ Titles follow the entry point: `Core/<Name>`, `Core/<Group>/<Name>` for families
 - Leave `size` unset and don't pin a theme (no `globals.theme`), so the toolbars apply.
 - A component ready for review gets `tags: ['autodocs', 'ready']`; a new docs page gets a card in
   `src/storybook/introduction/introduction.cards.ts`.
-- The Accessibility panel runs axe on every story. To turn off a rule for one story, set
-  `parameters.a11y.config.rules: [{id: '<rule-id>', enabled: false}]` and give the reason in the PR description.
+- The Accessibility panel runs axe on every story, and CI fails on any violation (`yarn test:storybook`). To turn off
+  a rule for one story, add `{id: '<rule-id>', enabled: false}` to `parameters.a11y.config.rules` with a one-line
+  comment naming the ticket: [Accessibility checks](.storybook/README.md#accessibility-checks).
 
 Everything else (args, descriptions, CSS tokens, controlled inputs, forms, overlays, dialogs): [Story
 recipes](.storybook/README.md#story-recipes).
@@ -243,8 +244,9 @@ secondary entry point. New tokenized components follow the
 
 ### Checks before a PR
 
-No CI job runs lint, tests or the build. Run `yarn prepare` once to install the Husky git hooks; they don't run these
-checks, so run them yourself:
+CI (`.github/workflows/ci.yml`) runs lint, tests, the release build and the Storybook accessibility check on every
+pull request. Run `yarn prepare` once to install the Husky git hooks; they don't run these checks, so run them
+yourself before you push:
 
 ```shell
 yarn lint-all
@@ -252,6 +254,9 @@ yarn test
 yarn build
 yarn check-base-icons
 ```
+
+If you changed stories or component markup, also run `yarn test:storybook` against Storybook on port 6006
+([Accessibility checks](.storybook/README.md#accessibility-checks)).
 
 If you changed anything in `scripts/`, also run `yarn build:to-publish`.
 

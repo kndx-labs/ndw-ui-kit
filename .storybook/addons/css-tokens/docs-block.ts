@@ -1,11 +1,11 @@
 import {DocsPage, Heading, useOf} from '@storybook/addon-docs/blocks';
 import {Fragment, type ReactElement, createElement, memo, useLayoutEffect, useRef, useState} from 'react';
 import {styled} from 'storybook/theming';
-import {resetCssTokens, rootTokenSources} from './preview';
+import {resetCssTokens, rootTokenDefaults} from './preview';
 import {type CssTokenGroup, type CssTokensParameters, cssTokenName, groupTokenNames} from './shared';
 
 interface CssTokenRow {
-  readonly source?: string;
+  readonly default?: string;
   readonly light: string;
   readonly dark: string;
 }
@@ -16,11 +16,6 @@ interface CssTokensTableProps {
   readonly groups: readonly CssTokenGroup[];
 }
 
-interface ValueCellProps {
-  readonly value: string | undefined;
-}
-
-const HEADING_ID = 'css-tokens';
 const HEADING_TEXT = 'CSS tokens';
 const HINT =
   'Defaults of the component\'s CSS tokens in the light and dark themes. Try other values in the CSS tokens tab of a story with Controls.';
@@ -58,22 +53,22 @@ const Swatch = styled.span(({theme}) => ({
 
 const readRows = (groups: readonly CssTokenGroup[], light: Element, dark: Element): CssTokenRows => {
   const names = groupTokenNames(groups);
-  const sources = rootTokenSources(names);
+  const defaults = rootTokenDefaults(names);
   const lightStyle = getComputedStyle(light);
   const darkStyle = getComputedStyle(dark);
 
   return Object.fromEntries(names.map((name) => {
-    const source = sources[name];
+    const defaultValue = defaults[name];
 
     return [name, {
-      ...(source === undefined ? {} : {source}),
+      ...(defaultValue === undefined ? {} : {default: defaultValue}),
       light: lightStyle.getPropertyValue(name).trim(),
       dark: darkStyle.getPropertyValue(name).trim(),
     }];
   }));
 };
 
-const ValueCell = ({value}: ValueCellProps): ReactElement => {
+const valueCell = (value: string | undefined): ReactElement => {
   if (!value) {
     return createElement('td', null, NO_VALUE);
   }
@@ -89,12 +84,12 @@ const ValueCell = ({value}: ValueCellProps): ReactElement => {
   return createElement('td', null, swatch, createElement('code', null, value));
 };
 
-const sourceCell = (row: CssTokenRow | undefined): ReactElement => {
+const defaultCell = (row: CssTokenRow | undefined): ReactElement => {
   if (row === undefined) {
     return createElement('td', null, NO_VALUE);
   }
 
-  return createElement('td', null, row.source === undefined ? NOT_SET : createElement('code', null, row.source));
+  return createElement('td', null, row.default === undefined ? NOT_SET : createElement('code', null, row.default));
 };
 
 const groupBody = (group: CssTokenGroup, groupIndex: number, rows: CssTokenRows): ReactElement => {
@@ -109,9 +104,9 @@ const groupBody = (group: CssTokenGroup, groupIndex: number, rows: CssTokenRows)
         'tr',
         {key: `${groupIndex}:${name}`},
         createElement('th', {scope: 'row'}, createElement('code', null, name)),
-        sourceCell(row),
-        createElement(ValueCell, {value: row?.light}),
-        createElement(ValueCell, {value: row?.dark}),
+        defaultCell(row),
+        valueCell(row?.light),
+        valueCell(row?.dark),
       );
     }),
   );
@@ -148,7 +143,7 @@ const CssTokensTable = ({groups}: CssTokensTableProps): ReactElement => {
     createElement('div', {'ref': dark, 'className': 'ndwu-theme-dark', 'hidden': true, 'aria-hidden': true}),
     createElement(
       Scroll,
-      {'tabIndex': 0, 'role': 'region', 'aria-labelledby': HEADING_ID},
+      {'tabIndex': 0, 'role': 'region', 'aria-label': HEADING_TEXT},
       createElement(
         Table,
         {'aria-label': HEADING_TEXT},
@@ -159,7 +154,7 @@ const CssTokensTable = ({groups}: CssTokensTableProps): ReactElement => {
   );
 };
 
-export const CssTokensDocsBlock = (): ReactElement | null => {
+const CssTokensDocsBlock =(): ReactElement | null => {
   const {preparedMeta} = useOf('meta', ['meta']);
   const groups = (preparedMeta.parameters as CssTokensParameters).cssTokens ?? EMPTY_GROUPS;
 

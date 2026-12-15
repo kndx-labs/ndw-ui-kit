@@ -11,6 +11,7 @@ import {
 } from '@ndw-ui-kit/core';
 import {NdwuHelperMessageComponent} from '@ndw-ui-kit/core/form-field';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, outputArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -25,6 +26,21 @@ type Story = StoryObj<TextareaStoryArgs>;
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const RESIZE_DIRECTIONS: readonly NdwuTextareaResizeDirection[] = ['vertical', 'horizontal', 'both'];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'textarea',
+    keys: [
+      'textarea-loading-bg',
+      'textarea-loading-text',
+      'textarea-gutter-bg',
+      'textarea-gutter-border-color',
+      'textarea-gutter-text',
+      'textarea-resizer-color',
+    ],
+  },
+];
+
 const SAMPLE_TEXT = 'This is a textarea';
 
 const SAMPLE_CONFIG = [
@@ -44,6 +60,7 @@ const meta: Meta<TextareaStoryArgs> = {
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

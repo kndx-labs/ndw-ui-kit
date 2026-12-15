@@ -1,15 +1,24 @@
 import {NdwuSpokesLoaderComponent} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType} from '@sb/helpers/arg-types';
 
 type Story = StoryObj<NdwuSpokesLoaderComponent>;
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'spokes loader',
+    keys: ['spokes-loader-color'],
+  },
+];
 
 const meta: Meta<NdwuSpokesLoaderComponent> = {
   title: 'Core/Spokes Loader',
   component: NdwuSpokesLoaderComponent,
   tags: ['autodocs'],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

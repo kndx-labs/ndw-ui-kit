@@ -1,6 +1,7 @@
 import {NDWU_BUTTON_VARIANT, NDWU_SIZE, NdwuButtonComponent, NdwuButtonVariant} from '@ndw-ui-kit/core';
 import {NdwuEmptyStateComponent} from '@ndw-ui-kit/core/widgets';
 import {Meta, Parameters, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {
   adaptiveSizeArgType,
@@ -28,6 +29,13 @@ const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const SIZES_LARGEST_FIRST = [NDWU_SIZE.XL, NDWU_SIZE.L];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 const SIZE_FLAGS = viewportSizeFlags(NDWU_SIZE.XL, NDWU_SIZE.L);
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'empty state',
+    keys: ['empty-state-bg', 'empty-state-border', 'empty-state-title-color', 'empty-state-description-color'],
+  },
+];
 
 const CANCEL: EmptyStateAction = {variant: NDWU_BUTTON_VARIANT.SECONDARY, label: 'Cancel'};
 const RETRY: EmptyStateAction = {variant: NDWU_BUTTON_VARIANT.PRIMARY, label: 'Retry'};
@@ -71,6 +79,7 @@ const meta: Meta<EmptyStateStoryArgs> = {
   decorators: [moduleMetadata({imports: [NdwuButtonComponent]})],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

@@ -1,7 +1,14 @@
 import {ChangeDetectionStrategy, Component, provideZonelessChangeDetection} from '@angular/core';
+import {BreakpointObserver, type BreakpointState} from '@angular/cdk/layout';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
+import {BehaviorSubject} from 'rxjs';
 import {NdwuOptionTemplateDirective} from '@ndw-ui-kit/core';
+import {
+  openPanel,
+  restoreMultiSelectBrowserApis,
+  stubMultiSelectBrowserApis,
+} from '../../../core/components/multi-select/ndwu-multi-select.spec-helpers';
 import {NdwuMultiSelectFieldComponent} from './ndwu-multi-select-field.component';
 
 interface MultiSelectOptionTemplateItem {
@@ -90,51 +97,6 @@ const disabledOptionTestOptions: readonly MultiSelectOption[] = [
   {value: 'c', label: 'C'},
 ];
 
-class TestResizeObserver implements ResizeObserver {
-  constructor(_callback: ResizeObserverCallback) {}
-
-  public observe(_target: Element, _options?: ResizeObserverOptions): void {}
-
-  public unobserve(_target: Element): void {}
-
-  public disconnect(): void {}
-}
-
-const originalScrollIntoView = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
-
-function createMatchMedia(matches: boolean): (query: string) => MediaQueryList {
-  return (query) => ({
-    matches,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => true,
-  } as MediaQueryList);
-}
-
-async function openPanel<T>(fixture: ComponentFixture<T>): Promise<void> {
-  const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
-    '.ndwu-multi-select-field__trigger',
-  );
-
-  if (!trigger) {
-    throw new Error('Multi-select field trigger not found.');
-  }
-
-  trigger.click();
-  fixture.detectChanges();
-  await fixture.whenStable();
-
-  if (trigger.getAttribute('aria-expanded') !== 'true') {
-    trigger.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}));
-    fixture.detectChanges();
-    await fixture.whenStable();
-  }
-}
-
 async function createSelectAllFixture(
   initialValue: string[],
   options?: readonly MultiSelectOption[],
@@ -153,7 +115,7 @@ async function createSelectAllFixture(
 }
 
 function getSelectAllInput(): HTMLInputElement {
-  const input = document.body.querySelector<HTMLInputElement>('.ndwu-multi-select-field__select-all input');
+  const input = document.body.querySelector<HTMLInputElement>('.ndwu-multi-select__select-all input');
 
   if (!input) {
     throw new Error('Select all checkbox input not found.');
@@ -174,7 +136,7 @@ async function setSelectAllChecked<T>(fixture: ComponentFixture<T>, checked: boo
 }
 
 async function confirmSelection<T>(fixture: ComponentFixture<T>): Promise<void> {
-  const button = document.body.querySelector<HTMLButtonElement>('.ndwu-multi-select-field__footer button');
+  const button = document.body.querySelector<HTMLButtonElement>('.ndwu-multi-select__footer button');
 
   if (!button) {
     throw new Error('Confirm button not found.');
@@ -187,12 +149,7 @@ async function confirmSelection<T>(fixture: ComponentFixture<T>): Promise<void> 
 
 describe('NdwuMultiSelectFieldComponent option template', () => {
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', TestResizeObserver);
-    vi.stubGlobal('matchMedia', createMatchMedia(false));
-    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
-      configurable: true,
-      value: vi.fn(),
-    });
+    stubMultiSelectBrowserApis(false);
 
     TestBed.configureTestingModule({
       imports: [MultiSelectFieldOptionTemplateTestHostComponent],
@@ -201,14 +158,7 @@ describe('NdwuMultiSelectFieldComponent option template', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-
-    if (originalScrollIntoView) {
-      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
-    } else {
-      Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
-    }
+    restoreMultiSelectBrowserApis();
   });
 
   it('renders custom content beside the checkbox and updates selected context', async () => {
@@ -220,7 +170,7 @@ describe('NdwuMultiSelectFieldComponent option template', () => {
     const options = [...document.body.querySelectorAll<HTMLElement>('ndwu-styled-option')];
 
     expect(options).toHaveLength(2);
-    expect(options.every((option) => option.querySelector('.ndwu-multi-select-field__option-checkbox ndwu-checkbox')))
+    expect(options.every((option) => option.querySelector('.ndwu-multi-select__option-checkbox ndwu-checkbox')))
       .toBe(true);
     expect([...document.body.querySelectorAll<HTMLElement>('.custom')].map((element) => element.textContent?.trim()))
       .toEqual(['aa|A|true', 'bb|B|false']);
@@ -243,12 +193,7 @@ describe('NdwuMultiSelectFieldComponent option template', () => {
 
 describe('NdwuMultiSelectFieldComponent disabled option selection', () => {
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', TestResizeObserver);
-    vi.stubGlobal('matchMedia', createMatchMedia(false));
-    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
-      configurable: true,
-      value: vi.fn(),
-    });
+    stubMultiSelectBrowserApis(false);
 
     TestBed.configureTestingModule({
       imports: [MultiSelectFieldSelectAllTestHostComponent],
@@ -257,14 +202,7 @@ describe('NdwuMultiSelectFieldComponent disabled option selection', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-
-    if (originalScrollIntoView) {
-      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
-    } else {
-      Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
-    }
+    restoreMultiSelectBrowserApis();
   });
 
   it('does not change the value when the disabled option element is clicked', async () => {
@@ -285,7 +223,7 @@ describe('NdwuMultiSelectFieldComponent disabled option selection', () => {
     const disabledOptionLabel = document.body
       .querySelectorAll<HTMLElement>('ndwu-styled-option')
       .item(1)
-      .querySelector<HTMLElement>('.ndwu-multi-select-field__option-label');
+      .querySelector<HTMLElement>('.ndwu-multi-select__option-label');
 
     if (!disabledOptionLabel) {
       throw new Error('Disabled multi-select option label not found.');
@@ -302,7 +240,7 @@ describe('NdwuMultiSelectFieldComponent disabled option selection', () => {
     const fixture = await createSelectAllFixture(['a'], disabledOptionTestOptions);
 
     const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
-      '.ndwu-multi-select-field__trigger',
+      '.ndwu-multi-select__trigger',
     );
     const [optionA, optionB, optionC] = [...document.body.querySelectorAll<HTMLElement>('ndwu-styled-option')];
 
@@ -333,12 +271,7 @@ describe('NdwuMultiSelectFieldComponent disabled option selection', () => {
 
 describe('NdwuMultiSelectFieldComponent select all', () => {
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', TestResizeObserver);
-    vi.stubGlobal('matchMedia', createMatchMedia(true));
-    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
-      configurable: true,
-      value: vi.fn(),
-    });
+    stubMultiSelectBrowserApis(true);
 
     TestBed.configureTestingModule({
       imports: [MultiSelectFieldSelectAllTestHostComponent],
@@ -347,14 +280,7 @@ describe('NdwuMultiSelectFieldComponent select all', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-
-    if (originalScrollIntoView) {
-      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
-    } else {
-      Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
-    }
+    restoreMultiSelectBrowserApis();
   });
 
   it('disables the option checkbox when the option is disabled', async () => {
@@ -443,12 +369,7 @@ describe('NdwuMultiSelectFieldComponent select all', () => {
 
 describe('NdwuMultiSelectFieldComponent readonly state', () => {
   beforeEach(() => {
-    vi.stubGlobal('ResizeObserver', TestResizeObserver);
-    vi.stubGlobal('matchMedia', createMatchMedia(false));
-    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
-      configurable: true,
-      value: vi.fn(),
-    });
+    stubMultiSelectBrowserApis(false);
 
     TestBed.configureTestingModule({
       imports: [MultiSelectFieldReadonlyTestHostComponent, NdwuMultiSelectFieldComponent],
@@ -457,14 +378,7 @@ describe('NdwuMultiSelectFieldComponent readonly state', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-
-    if (originalScrollIntoView) {
-      Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
-    } else {
-      Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
-    }
+    restoreMultiSelectBrowserApis();
   });
 
   it('marks readonly field frame and blocks opening', async () => {
@@ -473,7 +387,7 @@ describe('NdwuMultiSelectFieldComponent readonly state', () => {
     fixture.detectChanges();
 
     const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
-      '.ndwu-multi-select-field__trigger',
+      '.ndwu-multi-select__trigger',
     );
     const wrapper = (fixture.nativeElement as HTMLElement).querySelector('.ndwu-form-field__wrapper');
 
@@ -501,7 +415,7 @@ describe('NdwuMultiSelectFieldComponent readonly state', () => {
     await openPanel(fixture);
 
     const trigger = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
-      '.ndwu-multi-select-field__trigger',
+      '.ndwu-multi-select__trigger',
     );
 
     if (!trigger) {
@@ -515,5 +429,58 @@ describe('NdwuMultiSelectFieldComponent readonly state', () => {
     await fixture.whenStable();
 
     expect(trigger.getAttribute('aria-expanded')).not.toBe('true');
+  });
+});
+
+describe('NdwuMultiSelectFieldComponent CVA', () => {
+  beforeEach(() => {
+    stubMultiSelectBrowserApis(false);
+
+    TestBed.configureTestingModule({
+      imports: [MultiSelectFieldSelectAllTestHostComponent],
+      providers: [provideZonelessChangeDetection()],
+    });
+  });
+
+  afterEach(() => {
+    restoreMultiSelectBrowserApis();
+  });
+
+  it('updates the form value on desktop and stays pristine on mobile confirm without changes', async () => {
+    const viewport = new BehaviorSubject<BreakpointState>({matches: false, breakpoints: {}});
+
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: {
+        observe: () => viewport.asObservable(),
+        isMatched: () => viewport.value.matches,
+      },
+    });
+
+    const desktopFixture = TestBed.createComponent(MultiSelectFieldSelectAllTestHostComponent);
+
+    desktopFixture.detectChanges();
+    await openPanel(desktopFixture);
+
+    document.body
+      .querySelectorAll<HTMLElement>('ndwu-styled-option')
+      .item(0)
+      .click();
+    desktopFixture.detectChanges();
+    await desktopFixture.whenStable();
+
+    expect(desktopFixture.componentInstance.ctrl.value).toEqual(['a']);
+    expect(desktopFixture.componentInstance.ctrl.dirty).toBe(true);
+
+    desktopFixture.destroy();
+    viewport.next({matches: true, breakpoints: {}});
+
+    const mobileFixture = TestBed.createComponent(MultiSelectFieldSelectAllTestHostComponent);
+
+    mobileFixture.detectChanges();
+    await openPanel(mobileFixture);
+    await confirmSelection(mobileFixture);
+
+    expect(mobileFixture.componentInstance.ctrl.value).toEqual([]);
+    expect(mobileFixture.componentInstance.ctrl.pristine).toBe(true);
   });
 });

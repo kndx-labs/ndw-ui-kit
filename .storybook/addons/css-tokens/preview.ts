@@ -88,6 +88,12 @@ const tokenValue = (rules: readonly CSSStyleRule[], computed: CSSStyleDeclaratio
   };
 };
 
+export const rootTokenSources = (names: readonly string[]): Readonly<Record<string, string | undefined>> => {
+  const rules = rootRules();
+
+  return Object.fromEntries(names.map((name) => [name, tokenDefault(rules, name)]));
+};
+
 const applyOverrides = (style: CSSStyleDeclaration, story: RenderedCssTokensStory): void => {
   const set = lastSet;
 
@@ -154,5 +160,10 @@ registerSetHandler();
 
 export const setRenderedStory = (story: RenderedCssTokensStory): void => {
   rendered = story;
+  applyCssTokens();
+};
+
+export const resetCssTokens = (): void => {
+  rendered = null;
   applyCssTokens();
 };

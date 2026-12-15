@@ -17,17 +17,17 @@ which binds `NdwuTranslationService` to `NdwuNgxTranslationService`, a
 wrapper of `TranslateService`. The kit ships no translations of its own
 keys; each app adds them, e.g. the `ndwu.validation.*` keys.
 
-Before PR #95 Storybook had no translation providers, so kit texts such
-as the default validation errors were never translated:
+Storybook had no translation providers, so kit texts such as the
+default validation errors were never translated:
 `NdwuValidators.required()` without an `errorLabel` showed
 `ndwu.validation.required`. The playground, the kit's demo app in
 `src/playground/`, already covers both setups: `yarn start` with
 `@ngx-translate/core` and `yarn playground:no-l10n` with the no-op provider
 ([CONTRIBUTING.md → Run the playground](../../../CONTRIBUTING.md#run-the-playground)).
 Its merged dictionaries hold every playground key, kit keys such as
-`ndwu.validation.*` and `table.paginator.*` included (PR #95).
+`ndwu.validation.*` and `table.paginator.*` included.
 
-A story's own key is a separate problem (PR #79). Such a key is missing
+A story's own key is a separate problem. Such a key is missing
 from every playground dictionary, so the Locale toolbar never translates
 it: every Locale item shows the raw key. This matters
 for the `localizeHtml` pipe
@@ -53,69 +53,37 @@ one toolbar; and let a single story resolve its own keys.
 ## Considered Options
 
 The decision answers two questions: how the toolbar translates kit
-texts, and how a single story resolves its own keys. Options marked
-"Not evaluated" are listed for the record: the PRs of this ADR did not
-compare them with the chosen option.
+texts, and how a single story resolves its own keys.
 
 The toolbar:
 
-1. **No translation in Storybook, raw keys only.** Rejected: the state
-   before PR #95, in which kit texts such as the default validation
-   errors were never translated. Raw keys stay available as the
-   toolbar's `no localization` item (option 5).
-2. **ngx-translate providers as root providers in
-   `STORYBOOK_PROVIDERS`.** Not evaluated in PR #95.
-   `STORYBOOK_PROVIDERS` ([`providers.ts`](../../providers.ts)) holds
-   the root providers of every story
-   ([`preview.ts`](../../preview.ts)).
-   - For: the story's providers would never change.
-   - Against: `NdwuTranslationService` would always be the
-     ngx-translate adapter, so the `no localization` item could not
-     run the kit's no-op default.
-
-   The chosen option differs in two points. It drops the providers for the
-   `no localization` item. And it adds or removes a wrapper component,
-   `sb-locale-provider` (see [Decision Outcome](#decision-outcome)),
-   because Storybook's Angular renderer remounts a story on a template
-   change, not on a change of `applicationConfig` providers. The cost: a
-   switch to or from `no localization` remounts the story.
-3. **A Storybook-owned dictionary.** Postponed. PR #95 imports the
-   merged playground files, so every playground key, kit keys
-   included, works in stories without extra wiring. The notes of
-   PR #95 leave this option for later: before the playground is
-   removed, the playground texts have to move to a Storybook-owned
-   folder, and `providers.ts` has to import them from that folder.
-4. **A custom `NdwuTranslationService` implementation for the toolbar,
-   instead of ngx-translate.** Not evaluated in PR #95. The toolbar goes
-   through the kit's `provideNdwuNgxTranslate()`, so stories run the same
-   adapter as an app with ngx-translate; a custom implementation would
-   bypass the adapter. `withTranslations` is such an implementation, but
-   only for a story that needs its own keys (see
-   [Story-level translations](#story-level-translations)). The toolbar keeps
-   the adapter, because it shows kit texts as an app sees them.
-5. **Locale toolbar (`English`, `Deutsch`, `no localization`) with
+1. **No translation in Storybook, raw keys only.** Rejected: kit texts
+   such as the default validation errors were never translated. Raw keys
+   stay available as the toolbar's `no localization` item (option 3).
+2. **A Storybook-owned dictionary.** Postponed: the merged playground
+   files already give stories every playground key, kit keys included,
+   without extra wiring. Before the playground is removed, the playground
+   texts have to move to a Storybook-owned folder, and `providers.ts` has
+   to import them from that folder.
+3. **Locale toolbar (`English`, `Deutsch`, `no localization`) with
    ngx-translate providers added per story through `applicationConfig`
    and dictionaries from the merged playground `en` / `de` files.**
-   Chosen.
+   Accepted: stories run the kit's own ngx-translate adapter, as an app
+   with localization does, and `no localization` runs the kit's no-op
+   default, as an app without localization does.
 
 A story's own keys:
 
-6. **Add the story's keys to the playground dictionaries.** Not
-   evaluated in PR #79 or PR #95: under `no localization` no key
-   resolves, and a story that shows trusted translated HTML needs its
-   key under every Locale item.
-7. **Add the story's keys to the toolbar's `TranslateService`** from a
-   story decorator. Not evaluated in PR #79, which came before the toolbar,
-   or in PR #95. Kit keys in the story would keep following the toolbar,
-   but under `no localization` the story's key would not resolve.
-8. **Story-level `withTranslations(map)`,** which replaces
-   `NdwuTranslationService` for one story. Chosen.
+4. **Story-level `withTranslations(map)`,** which replaces
+   `NdwuTranslationService` for one story. Accepted: the story's key
+   resolves under every Locale item, `no localization` included, and
+   other stories keep the toolbar's translations.
 
 ## Decision Outcome
 
-PR #79 added `withTranslations` with the Notification stories. PR #95
-added the Locale toolbar, `sb-locale-provider`, the localization
-providers and the `Form Field/Input Field` `DefaultErrorLabels` story.
+Options 3 and 4 were chosen. A Locale toolbar translates kit texts
+through the kit's ngx-translate adapter, and `withTranslations` gives a
+single story its own keys.
 
 ### Locale toolbar
 
@@ -133,8 +101,8 @@ right after the root `applicationConfig`.
 
 - `no localization`: returns the story unchanged, with no providers and
   no wrapper, so the kit's no-op service returns the keys;
-- any other value: a locale from `SB_LOCALES`, else `en` (PR #95:
-  `locale:fr` in the URL falls back to English). It adds
+- any other value: a locale from `SB_LOCALES`, else `en` (`locale:fr`
+  in the URL falls back to English). It adds
   `applicationConfig({providers: localizationProviders(locale)})`,
   imports `SbLocaleProviderComponent` and wraps the story in
   `sb-locale-provider` with its `sbToolbarLocale` input set to the
@@ -154,11 +122,13 @@ What a Locale switch does:
   effect. The running story switches language through `use()`;
 - on the docs page: Storybook's Angular docs renderer remounts the story
   on every update of args or globals, so every Locale switch remounts it;
-- to or from `no localization`: the template changes, so
-  Storybook remounts the story.
+- to or from `no localization`: the wrapper appears or goes, so the
+  template changes and Storybook remounts the story with or without the
+  providers. Without the wrapper the renderer would keep the old
+  providers: it compares templates, not `applicationConfig` providers.
 
-"Show code" shows the story template only, without `sb-locale-provider`
-(PR #95): [`preview.ts`](../../preview.ts) sets
+"Show code" shows the story template only, without `sb-locale-provider`:
+[`preview.ts`](../../preview.ts) sets
 `docs.source.excludeDecorators: true`, so "Show code" leaves out
 every decorator, `withLocale` included.
 
@@ -189,17 +159,16 @@ deep-merged with its translations, so every locale file is complete.
 The `storybook` and `build-storybook` scripts run `merge-playground-i18n`
 first, as `start` and `build-playground` do
 ([`package.json`](../../../package.json)). After editing playground texts,
-restart `yarn storybook` to pick them up (PR #95).
+restart `yarn storybook` to pick them up.
 
 ### Story-level translations
 
-[`story-translations.ts`](../../helpers/story-translations.ts), from
-PR #79, exports `withTranslations(map)`: a story-level
-`applicationConfig` that provides `NdwuTranslationService` with
-`instant` returning the map value or the key, and `onLangChange$` set to
-`NEVER`. It takes precedence over the Locale toolbar, under `Deutsch` and
-under `no localization` alike; PR #95 checked it on Notification
-`StyledHtmlMessage`. It is story-level, so other stories keep the Locale
+[`story-translations.ts`](../../helpers/story-translations.ts) exports
+`withTranslations(map)`: a story-level `applicationConfig` that provides
+`NdwuTranslationService` with `instant` returning the map value or the
+key, and `onLangChange$` set to `NEVER`. It takes precedence over the
+Locale toolbar, under `Deutsch` and under `no localization` alike. It
+is story-level, so other stories keep the Locale
 toolbar's translations. Within its story it replaces the whole service:
 every key, kit keys included, goes through the map.
 
@@ -239,36 +208,25 @@ every Locale item ([README → Registry pages](../../README.md#registry-pages)).
 
 ### Cons:
 
-- A switch to or from `no localization` changes the template
-  and remounts the story.
-- The toolbar depends on how Storybook's Angular renderer decides to
-  remount a story today: on a template change, not on a change of
-  `applicationConfig` providers. Two behaviours depend on it:
-  - `no localization` drops the translation providers only because the
-    wrapper changes the template;
-  - a switch between `English` and `Deutsch` keeps the story mounted
-    only because the providers are not compared.
-
-  Check both again after a Storybook or renderer upgrade, such as the
-  planned move to `@storybook/angular-vite`
+- A switch to or from `no localization` remounts the story. Dropping the
+  providers there and keeping the story mounted between `English` and
+  `Deutsch` both rely on the renderer comparing templates, not
+  `applicationConfig` providers: re-check them after a Storybook upgrade,
+  such as the move to `@storybook/angular-vite`
   ([README → Build](../../README.md#build)).
-- Storybook depends on playground files: the dictionaries are
-  git-ignored and exist only after `merge-playground-i18n` has run, and
-  an edit of a playground text needs a Storybook restart.
-- No rule says where a new component's kit keys and their German texts go.
-  A new component gets stories instead of a showcase, a playground demo page
-  ([CONTRIBUTING.md → Showcases](../../../CONTRIBUTING.md#showcases)), so
-  it has no showcase `localization/` folder; the `ndwu.validation.*` keys
-  sit in the shared `src/playground/localization/shared.json` and
-  `de/shared.json`, which `merge-playground-i18n` reads too.
-- Storybook is replacing the playground
-  ([CONTRIBUTING.md](../../../CONTRIBUTING.md#storybook)). Open point:
-  before the playground is removed, its texts have to move to a
-  Storybook-owned folder and `providers.ts` has to import them from
-  there (PR #95).
-- Only `en` and `de`. Another language needs a dictionary and entries in
-  `SB_LOCALES` and `LOCALE_NAMES`.
+- Storybook depends on playground files: the dictionaries exist only after
+  `merge-playground-i18n` has run, a playground text edit needs a Storybook
+  restart, and before the playground is removed
+  ([CONTRIBUTING.md](../../../CONTRIBUTING.md#storybook)) its texts have
+  to move to a Storybook-owned folder.
+- No rule says where a new component's kit keys and German texts go: it
+  gets stories, not a showcase with a `localization/` folder
+  ([CONTRIBUTING.md → Showcases](../../../CONTRIBUTING.md#showcases)).
+  The `ndwu.validation.*` keys sit in
+  `src/playground/localization/shared.json` and `de/shared.json`.
+- Only `en` and `de`: another language needs a dictionary and
+  entries in `SB_LOCALES` and `LOCALE_NAMES`.
+- Story texts that are not kit keys stay English under `Deutsch`.
 - A `withTranslations` story has one map and its `onLangChange$` never
   emits: every key in it, kit keys included, shows the map text or the
   raw key under every Locale item.
-- Story texts that are not kit keys stay English under `Deutsch`.

@@ -39,9 +39,6 @@ survive a theme switch and belong to one story.
 
 ## Considered Options
 
-Options marked "Not evaluated" are listed for the record: PR #74 did
-not compare them with the chosen option.
-
 1. **[storybook-addon-cssprops](https://github.com/ljcl/storybook-addon-cssprops).**
    Rejected: it writes values into `body`'s inline style, and the theme
    class of each overlay pane declares the tokens again, so overlays keep
@@ -55,22 +52,21 @@ not compare them with the chosen option.
    Controls panel can remount the picker on reset, and the reset bug
    stays. The CSS tokens panel remounts its own picker (see
    [Decision Outcome](#decision-outcome)).
-3. **Another input instead of the colour picker**, such as a plain text
-   field or a native `<input type="color">`. Not evaluated in PR #74.
-   The picker's costs are listed under [Cons](#cons).
-4. **Custom "CSS tokens" panel in `.storybook/addons/css-tokens/`.**
-   Chosen.
+3. **Custom "CSS tokens" panel in `.storybook/addons/css-tokens/`.**
+   Accepted: its overrides win over the theme classes, reach overlays,
+   survive theme switches and belong to one story, and it remounts its
+   own picker on reset.
 
 ## Decision Outcome
 
-Add a "CSS tokens" panel, a tab next to Controls. Storybook has two
-parts: the manager (the UI around the story) and the preview (the
-iframe that renders the story); they exchange events over a channel.
-The addon lives in `.storybook/addons/css-tokens/`: `shared.ts` (ids,
-channel events, types), `register.ts` (registers the panel in the manager;
-[`manager.ts`](../../manager.ts) imports it), `panel.ts` (the panel's rows
-and state) and `preview.ts` (applies the overrides in the preview).
-On every render the `withCssTokens` decorator
+Option 3 was chosen: a "CSS tokens" panel, a tab next to Controls.
+Storybook has two parts: the manager (the UI around the story) and the
+preview (the iframe that renders the story); they exchange events over a
+channel. The addon lives in `.storybook/addons/css-tokens/`: `shared.ts`
+(ids, channel events, types), `register.ts` (registers the panel in the
+manager; [`manager.ts`](../../manager.ts) imports it), `panel.ts` (the
+panel's rows and state) and `preview.ts` (applies the overrides
+in the preview). On every render the `withCssTokens` decorator
 ([`with-css-tokens.decorator.ts`](../../decorators/with-css-tokens.decorator.ts),
 registered in the Storybook [`preview.ts`](../../preview.ts)) hands the
 rendered story to the addon's `preview.ts`.
@@ -81,7 +77,7 @@ optional `if: {arg, eq}` or `if: {arg, neq}`, which shows the group only
 while the story arg equals (or doesn't equal) the value: e.g. one group
 per `variant`. Keys are written without `--ndwu-`. The tab is hidden
 (`disabled`) when a story has no `cssTokens` or has Controls disabled.
-PR #74 records no reason for the Controls condition.
+The reason for the Controls condition is not recorded.
 
 Each row has five parts:
 
@@ -158,20 +154,15 @@ How to list a component's tokens:
 
 ### Cons:
 
-- Custom code to maintain: about 550 lines of TypeScript in
-  `addons/css-tokens/` at merge.
+- About 550 lines of custom TypeScript in `addons/css-tokens/` at merge.
 - `register.ts` and `panel.ts` use `storybook/internal` APIs, which may
-  break on Storybook upgrades.
-- `@types/react` must follow the manager's React version.
-- The picker can't parse `var(...)`: its own swatch stays transparent. In
-  a value that holds other text besides a hex colour (`var(--x, #fff)`,
-  `inset 0 0 0 2px #fff`) it drops the first `#`. `var(...)` values are
-  typed by hand, and colours inside other text are written as `rgb()`,
-  which has no `#`.
+  break on upgrades, and `@types/react` must follow the manager's React.
+- The picker can't parse `var(...)` (its swatch stays transparent) and
+  drops the first `#` of a value with text besides a hex colour
+  (`var(--x, #fff)`, `inset 0 0 0 2px #fff`), so `var(...)` values are
+  typed by hand and such colours are written as `rgb()`.
 - Value is a colour picker for every token: sizes, opacity and shadows
   are typed into its text field, and Current shows no colour for them.
-- The colour picker from `@storybook/addon-docs/blocks` adds about 440 KB
-  to the manager bundle.
-- Only stories with Controls get the tab; fixed stories (stories with
-  Controls disabled) don't.
+  The picker adds about 440 KB to the manager bundle.
+- Fixed stories (stories with Controls disabled) don't get the tab.
 - Overrides last only until the page reloads.

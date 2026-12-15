@@ -51,9 +51,7 @@ story-only wrappers, and keep it in sync with the controls.
 
 ## Considered Options
 
-The options fall into five groups. The chosen option 12 combines six
-parts. Options marked "Not evaluated" are listed for the record: the
-PRs of this ADR did not compare them with the chosen option.
+The options fall into four groups.
 
 Where the snippet text comes from:
 
@@ -73,61 +71,42 @@ How fixed stories build their template:
 
 4. **Fixed stories with `@for` over story props or inline styles in the
    template.** Rejected: "Show code" would show the `@for` and the inline
-   styles as written, not the markup an app writes. No PR records a
-   further reason against `@for`.
+   styles as written, not the markup an app writes. No further
+   reason against `@for` is recorded.
 
 How the snippet follows the controls:
 
 5. **Storybook's own emission only.** Rejected: it emits only when the
    template text changes, so the Code panel stayed stale after a control
-   change that adds or removes no binding (PR #76).
-6. **`withArgsSource`** (PR #76): a decorator that called
-   `emitTransformCode` after every render, only for stories whose
-   transform was `argsSourceTransform`, so it skipped
-   `Widgets/Schedule Editor`, which wraps the transform in its own
-   function (PR #76). Replaced in PR #92 by `withLiveSource`, which
-   doesn't look at the transform at all: it skips only stories without
-   their own template, with a static `code` or with `type: 'code'`.
-
-Other ways to produce the snippet:
-
-7. **A hand-written static `docs.source.code` for every story.** Not
-   evaluated in PR #62 as the general approach. The source block and the
-   Code panel show a static code as is and `withLiveSource` skips it, so
-   it doesn't follow the controls. It is kept only where a template can't
-   give the snippet: modal fixed stories and the demo templates (see
-   [Modal stories](#modal-stories),
-   [Templates from `.html` files](#templates-from-html-files)).
-8. **A default `docs.source.transform: argsSourceTransform` in
-   `preview.ts`.** Not evaluated in PR #62: its `ndwu-button` stories set
-   the transform on their meta, the example the other story files follow
-   (see [Transform](#transform)).
-9. **A template parser instead of regular expressions** (the manifest
-   preset already uses `@angular/compiler` for selectors). Not evaluated
-   in PR #62.
+   change that adds or removes no binding.
+6. **`withArgsSource`**: a decorator that called `emitTransformCode`
+   after every render, only for stories whose transform was
+   `argsSourceTransform`, so it skipped `Widgets/Schedule Editor`, which
+   wraps the transform in its own function. Replaced in PR #92 by
+   `withLiveSource`, which doesn't look at the transform at all: it skips
+   only stories without their own template, with a static `code` or with
+   `type: 'code'`.
 
 Modal and demo stories:
 
-10. **The `sb-modal-opener` template as the modal snippet**, which is
-    what Storybook would print: the story template is `modalOpener(...)`.
-    Rejected: the modal API is the service call.
-11. **"Show code" of a demo component's host element**
-    (`<sb-tooltip-strip>`). Rejected: it would show nothing useful; the
-    template file shows the bindings an app needs.
+7. **The `sb-modal-opener` template as the modal snippet**, which is
+   what Storybook would print: the story template is `modalOpener(...)`.
+   Rejected: the modal API is the service call.
+8. **"Show code" of a demo component's host element**
+   (`<sb-tooltip-strip>`). Rejected: it would show nothing useful; the
+   template file shows the bindings an app needs.
 
 The chosen option:
 
-12. **Six parts.** Chosen.
-    - `argsSourceTransform`;
-    - `excludeDecorators` on, with the layout in decorators;
-    - literal templates in fixed stories;
-    - `withLiveSource`;
-    - the service call as the snippet of a modal story;
-    - demo `.html` files imported as strings (`?raw`).
+9. **`argsSourceTransform`, decorators left out, literal fixed stories,
+   `withLiveSource`, the service call for modals and demo `.html` files
+   through `?raw`.** Accepted: together they give the markup or service
+   call an app pastes, with the current values, without story-only
+   wrappers, and in sync with the controls.
 
 ## Decision Outcome
 
-"Show code" gives markup you can paste as is, e.g.
+Option 9 was chosen. "Show code" gives markup you can paste as is, e.g.
 `<button ndwu-button variant="primary" label="Button"></button>`. Six
 parts make this work:
 
@@ -205,11 +184,10 @@ A fixed story builds a literal template from typed data in TypeScript
 (`VARIANTS.map(...)`), without `@for` over props and without inline
 styles. Helpers:
 
-- [`story-template.ts`](../../helpers/story-template.ts) (PR #66; `group`
-  moved there in PR #71): `lines` joins templates one element per line,
-  `group` wraps them in a `<div>` row, `dedent` removes the common
-  indentation of a multiline template literal;
-- [`story-literal.ts`](../../helpers/story-literal.ts) (PR #108):
+- [`story-template.ts`](../../helpers/story-template.ts): `lines` joins
+  templates one element per line, `group` wraps them in a `<div>` row,
+  `dedent` removes the common indentation of a multiline template literal;
+- [`story-literal.ts`](../../helpers/story-literal.ts):
   `literal`, `arrayLiteral` and `indent` print story data as TypeScript
   literals for templates and "Show code"; used by `Core/Tabs`,
   `Widgets/Schedule Editor` and `Charts/Heat Strip`.
@@ -250,17 +228,15 @@ story opens:
 
 - `Default` of `Core/Modal/Dialog` has its own `transform` that returns
   `modalSource('openDialog', changedConfig(args), ...)`, language `ts`;
-  it prints only the fields that differ from
-  `NDWU_DIALOG_CONFIG_DEFAULTS` (PR #77);
+  it prints only the fields that differ from `NDWU_DIALOG_CONFIG_DEFAULTS`;
 - fixed stories pass their snippet to `modalStoryParameters(code, story)`,
   a static `docs.source.code` in TypeScript. Most build it with
   `modalSource(method, config, content?)` and `modalSources(...)` from the
   config constant the story opens; `TemplateApi`, `LoadingState`,
   `AsyncTitleAndDescription`, `CustomInjector` and `DialogOverDrawer`
   print a longer example built around `objectSource` of the same
-  constants; `ConfirmOnClose` and `NestedDialogs` add shortened
-  hand-written versions of the demo content components after their
-  `modalSources(...)` (PR #112);
+  constants; `ConfirmOnClose` and `NestedDialogs` add shortened hand-written
+  versions of the demo content components after their `modalSources(...)`;
 - `objectSource` prints the config as a TypeScript literal: single
   quotes, one entry per line, `undefined` and `''` left out.
 
@@ -274,14 +250,13 @@ same `.html` with `?raw` and passes it as `docs.source.code`:
   `context-menu.component.html`;
 - `Core/Tooltip` `SharedTooltip` and `FollowCursor`:
   `tooltip-strip.component.html`, with the eslint comment lines stripped
-  by a regular expression. The strip stories came in PR #75; PR #76
-  moved their template into the `.html` file.
+  by a regular expression.
 
 Storybook's webpack loads `?raw` imports as strings, so one HTML file
 serves both `templateUrl` and "Show code". `typings.d.ts` declares
-`*.html?raw` (PR #76). `Core/Form Container` imports its story template
-with `?raw` too and uses it as the `render` template, so its snippet goes
-through the transform (PR #99).
+`*.html?raw`. `Core/Form Container` imports its story template with
+`?raw` too and uses it as the `render` template, so its snippet goes
+through the transform.
 
 ### Manifest
 
@@ -293,10 +268,7 @@ preset doesn't run story code: its static evaluator (`static-eval.ts`)
 computes templates from a subset of TypeScript
 ([supported subset](../../addons/angular-manifest/README.md#supported-subset)).
 A story template helper outside that subset leaves the story without a
-snippet, so `story-literal.ts` is written in that subset. PR #108
-checked that "Show code" on every docs block of `Charts/Heat Strip`
-(8 blocks), `Core/Tabs` and `Widgets/Schedule Editor` shows the same
-code as the manifest.
+snippet, so `story-literal.ts` is written in that subset.
 
 Not every kind of "Show code" reaches the manifest:
 
@@ -313,97 +285,46 @@ Not every kind of "Show code" reaches the manifest:
   `Core/Modal/Drawer` story files have no `meta.component`, and the
   preset skips such a file.
 
-### History
-
-- PR #62 added `argsSourceTransform`, `withRowLayout` and
-  `withStackLayout` and set `docs.source.excludeDecorators: true` in
-  `preview.ts`.
-- PR #71 made the transform print the ARIA args, which
-  `argsToTemplate` binds as `this['aria-label']`, as plain attributes.
-- PR #72 kept `[name]="false"` when the initial arg is `true` (see
-  [Transform](#transform)).
-- PR #76 added `withArgsSource` and the demo templates through `?raw`.
-- PR #77 added the service-call snippets of modal stories.
-- PR #92 replaced `withArgsSource` with `withLiveSource` and fed the
-  transform to the component manifest.
-- PR #108 added `story-literal.ts`.
-
 ## Consequences
 
 ### Pros:
 
-- A snippet built from args has the current values written in; it pastes
-  as is unless it keeps a binding as written (see Cons).
-- It follows every control change, a value-only change included (PR #92:
-  `Button / Default`; PR #108: `loading` and `noDataLabel` on Heat Strip
-  `Default`).
+- A snippet built from args has the current values written in and
+  follows every control change, a value-only change included.
 - No layout, router, form or value-output wrapper ends up in the snippet.
 - Modal stories show the app API, the service call, from the config the
   story opens; `Default` prints only the changed fields.
 - One `.html` file serves the context menu or tooltip strip demo and its
   "Show code".
-- AI agents get snippets built with the same transform for stories with
-  a `render` template; PR #108 checked that they match (see
-  [Manifest](#manifest)).
+- AI agents get snippets built with the same transform as "Show code"
+  for stories with a `render` template.
 
 ### Cons:
 
-- The transform is three regular expressions over the template, not a
-  parser. Only `[name]="name"` and `[name]="this['name']"` are rewritten;
-  a value that is not a string, number or boolean drops the binding
-  without a warning; a prop named like an arg shows the arg's value.
-  A story that binds its own props must avoid the `argsToTemplate` form
-  (see [Transform](#transform)).
-- `''` drops the attribute and `false` is dropped unless the initial arg
-  is `true`. A story whose initial arg differs from the input default
-  pastes the wrong value: a dropped `''` or `false` leaves a non-empty or
-  `true` default in place. `{{ name }}` of a non-arg or of a value that
-  is not a string or number becomes empty.
-- Storybook compares with the story's initial args (meta and story), the
-  manifest with the meta args only: a story whose own args set `false`
-  where the meta args set `true` drops the binding in "Show code" and
-  keeps `[name]="false"` in the manifest.
-- With `excludeDecorators` on, Storybook's `sourceDecorator` and
-  `withLiveSource` call `render` again after every render, outside the
-  hooks context, so `render` can't use hooks (`useArgs` throws there;
-  hooks go into decorators,
-  [Story recipes → Controlled inputs](../../README.md#controlled-inputs))
-  and must be safe to run again: `getStoryFormControl` returns the same
-  control for a key.
-- `withLiveSource` depends on how Storybook's Angular `sourceDecorator`
-  works today (`userDefinedTemplate`, `originalStoryFn`,
-  `emitTransformCode` from `storybook/preview-api`). After a Storybook
-  upgrade, such as the planned move to `@storybook/angular-vite` with
-  the Angular 21 upgrade ([README → Build](../../README.md#build)), it
-  needs checking again.
-- Stories with a static `docs.source.code` don't follow the controls. The
-  hand-written parts of the `TemplateApi`, `LoadingState` and
-  `AsyncTitleAndDescription` modal snippets (PR #77) are not derived
-  from what the story opens, nor are the hand-written parts of the
-  `CustomInjector` and `DialogOverDrawer` snippets (PR #112). The
-  content components in the `ConfirmOnClose`, `NestedDialogs` and
-  `CustomInjector` snippets are shortened hand-written versions of the
-  demo files in `.storybook/demos/` and already differ from them (the
-  `Delay close` label, left-out paragraphs).
-- Literal ids and form control keys in fixed stories are written by hand.
-- Not every snippet pastes as is. A binding left as written
-  (`[formControl]="control"`, `[adaptiveSize]="sizeFlags"`) needs the
-  app's own field. The demo `.html` snippets show only the template:
-  their handlers and state (`onStripMouseEnter($event)`, `cells`,
-  `lastAction()`) live in the demo component class, which "Show code"
-  doesn't show, and the tooltip strip template loops over that state
-  with `@for`, which fixed stories avoid (option 4).
-- Story template helpers must stay in the static evaluator's subset, or
-  their stories get no manifest snippet (see [Manifest](#manifest)).
-- `?raw` relies on the bundler loading the file as a string, and the move
-  to Vite changes that bundler; the tooltip strip stories strip the eslint
-  lines with a regular expression.
-- The manifest has no usable snippet for the `.html` template stories
-  (the demo host element, or none for `Core/Form Container` `Default`)
-  and none for modal stories (see [Manifest](#manifest)). Whether the
-  evaluator should resolve `?raw` or these stories should stay out of the
-  manifest is open.
-- Each story file with controls must set `transform: argsSourceTransform`
-  itself. One that leaves it out shows story bindings in "Show code",
-  while the manifest falls back to `argsSourceTransform` and shows the
-  values.
+- The transform is three regular expressions, not a parser: a value that
+  is not a string, number or boolean drops the binding silently, a prop
+  named like an arg shows the arg's value, and a dropped `''` or `false`
+  is wrong where the initial arg differs from the input default.
+- `render` runs again after every render, outside the hooks context, so
+  it must be safe to run again and its hooks go into decorators
+  ([Story recipes → Controlled inputs](../../README.md#controlled-inputs)).
+- `withLiveSource` relies on today's `sourceDecorator` internals
+  (`userDefinedTemplate`, `originalStoryFn`, `emitTransformCode`), and
+  `?raw` on webpack loading a file as a string: re-check both after a
+  Storybook upgrade, such as the planned move to `@storybook/angular-vite`
+  ([README → Build](../../README.md#build)).
+- A static `docs.source.code` doesn't follow the controls: hand-written
+  parts of modal snippets are not derived from what the story opens, and
+  their shortened content components already differ from the demo files.
+  Literal ids and form control keys in fixed stories are hand-written too.
+- Not every snippet pastes as is: a binding left as written
+  (`[formControl]="control"`) needs the app's own field, a demo `.html`
+  snippet lacks its class's handlers and state, and the tooltip strip one
+  loops with `@for`; its eslint lines are stripped by a regular expression.
+- The manifest has no usable snippet for the `.html` template and modal
+  stories ([Manifest](#manifest)), nor for a story whose template helper
+  falls outside the static evaluator's subset.
+- The manifest and "Show code" differ where the meta args set `true` and
+  the story's own args `false` (only the manifest keeps `[name]="false"`)
+  and in a story file without `transform: argsSourceTransform` (only
+  the manifest shows values).

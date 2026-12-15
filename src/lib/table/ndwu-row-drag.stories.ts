@@ -61,7 +61,7 @@ const ROW_DRAG_TABLE = lines([
   '      <button ndwuRowDragHandle [dragTexts]="dragTexts" [attr.aria-label]="\'Reorder \' + device.name"></button>',
   '    </td>',
   '  </ng-container>',
-  ...COLUMNS.map((column) => columnDef(column, {})),
+  ...COLUMNS.map((column) => columnDef(column)),
   headerRow(DRAG_COLUMNS_LITERAL),
   bodyRow(DRAG_COLUMNS_LITERAL, ' [ndwuRowDraggable]="device"'),
   '</ndwu-table>',
@@ -162,6 +162,8 @@ export const Default: Story = {
         story: [
           'Drag a grip, or Tab to it and use the keyboard. The story reorders its own copy of the rows;',
           'changing a control resets it to the original order.',
+          'Show code leaves out the story styles of `sb-table-drag-cell` (a 56 px column) and',
+          '`sb-table-visually-hidden` (header text only for screen readers): use your own width and visually hidden class.',
         ].join(' '),
       },
     },

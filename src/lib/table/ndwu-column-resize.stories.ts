@@ -29,7 +29,7 @@ const RESIZE_TABLE = lines([
   '<ndwu-table [dataSource]="devices">',
   ...COLUMNS.map((column) => columnDef(column, {headerAttributes: RESIZE_BINDINGS})),
   headerRow(COLUMNS_LITERAL),
-  bodyRow(COLUMNS_LITERAL, ''),
+  bodyRow(COLUMNS_LITERAL),
   '</ndwu-table>',
 ]);
 

@@ -54,7 +54,7 @@ const SORT_TABLE = lines([
     headerAttributes: SORTABLE.includes(column) ? ` ndwuSortHeader="${column}"` : '',
   })),
   headerRow(COLUMNS_LITERAL),
-  bodyRow(COLUMNS_LITERAL, ''),
+  bodyRow(COLUMNS_LITERAL),
   '</ndwu-table>',
 ]);
 
@@ -130,6 +130,8 @@ export const Default: Story = {
           'Click Name, Band or Status; IP address has no `ndwuSortHeader` and stays plain.',
           'The story sorts the rows itself, the way `NdwuTableDataSource` does;',
           'changing a control resets the story to the `ndwuSort` arg.',
+          'Show code has only the bindings: sort the rows yourself, or bind `[(ndwuSort)]="dataSource.sort"`',
+          'to an `NdwuTableDataSource`.',
         ].join(' '),
       },
     },

@@ -26,7 +26,6 @@ export type Column = Exclude<keyof Device, 'id'>;
 
 export interface ColumnDefOptions {
   headerAttributes?: string;
-  headerContent?: string;
   footer?: string;
 }
 
@@ -60,12 +59,12 @@ export const columnsLiteral = (columns: readonly string[]): string => {
 
 export const COLUMNS_LITERAL = columnsLiteral(COLUMNS);
 
-export const columnDef = (column: Column, {headerAttributes, headerContent, footer}: ColumnDefOptions): string => {
+export const columnDef = (column: Column, {headerAttributes = '', footer}: ColumnDefOptions = {}): string => {
   const footerCell = footer === undefined ? [] : [`    <td ndwuFooterCell *ndwuFooterCellDef>${footer}</td>`];
 
   return lines([
     `  <ng-container ndwuColumnDef="${column}">`,
-    `    <th ndwuHeaderCell *ndwuHeaderCellDef${headerAttributes ?? ''}>${headerContent ?? HEADERS[column]}</th>`,
+    `    <th ndwuHeaderCell *ndwuHeaderCellDef${headerAttributes}>${HEADERS[column]}</th>`,
     `    <td ndwuCell *ndwuCellDef="let device">{{ device.${column} }}</td>`,
     ...footerCell,
     '  </ng-container>',
@@ -76,7 +75,7 @@ export const headerRow = (columns: string): string => {
   return `  <ndwu-header-row *ndwuHeaderRowDef="${columns}" />`;
 };
 
-export const bodyRow = (columns: string, attributes: string): string => {
+export const bodyRow = (columns: string, attributes = ''): string => {
   return `  <ndwu-row *ndwuRowDef="let device; columns: ${columns}"${attributes} />`;
 };
 
@@ -93,6 +92,16 @@ export const VISUALLY_HIDDEN_STYLES = [
 
 export const literalBinding = (name: string, value: unknown): string => {
   return value === undefined || value === null ? '' : ` [${name}]="${literal(value)}"`;
+};
+
+export const toggleId = (ids: ReadonlySet<number>, id: number): ReadonlySet<number> => {
+  const next = new Set(ids);
+
+  if (!next.delete(id)) {
+    next.add(id);
+  }
+
+  return next;
 };
 
 export const TABLE_IMPORTS = [
@@ -120,7 +129,7 @@ export const PAGINATOR_TEXTS: NdwuTableTranslationTexts['paginator'] = {
   lastPage: 'table.paginator.lastPage',
 };
 
-export const SKELETON_TEXTS: NdwuTableTranslationTexts['skeleton'] = {loading: 'table.skeleton.loading'};
+const SKELETON_TEXTS:NdwuTableTranslationTexts['skeleton'] = {loading: 'table.skeleton.loading'};
 
 export const COLUMN_PIN_TEXTS: NdwuTableTranslationTexts['columnPin'] = {
   pin: 'table.columnPin.pin',

@@ -46,9 +46,9 @@ const pinTable = (size: NdwuSize | undefined): string => {
     '    </th>',
     '    <td ndwuCell *ndwuCellDef="let device">{{ device.name }}</td>',
     '  </ng-container>',
-    ...COLUMNS.filter((column) => column !== 'name').map((column) => columnDef(column, {})),
+    ...COLUMNS.filter((column) => column !== 'name').map((column) => columnDef(column)),
     headerRow(COLUMNS_LITERAL),
-    bodyRow(COLUMNS_LITERAL, ''),
+    bodyRow(COLUMNS_LITERAL),
     '</ndwu-table>',
   ]);
 };

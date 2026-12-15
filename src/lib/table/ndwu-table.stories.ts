@@ -26,6 +26,7 @@ import {
   columnDef,
   columnsLiteral,
   headerRow,
+  toggleId,
 } from '@sb/helpers/story-table';
 import {lines} from '@sb/helpers/story-template';
 
@@ -62,7 +63,7 @@ const columnDefs = (withFooter: boolean): string => {
   return lines(COLUMNS.map((column) => columnDef(column, withFooter ? {footer: FOOTERS[column]} : {})));
 };
 
-const BODY_ROW = bodyRow(COLUMNS_LITERAL, '');
+const BODY_ROW = bodyRow(COLUMNS_LITERAL);
 
 const BASIC_TABLE = lines([
   '<ndwu-table [dataSource]="devices">',
@@ -123,7 +124,7 @@ const SELECTION_TABLE = lines([
   '      />',
   '    </td>',
   '  </ng-container>',
-  ...COLUMNS.map((column) => columnDef(column, {})),
+  ...COLUMNS.map((column) => columnDef(column)),
   headerRow(SELECT_COLUMNS_LITERAL),
   bodyRow(SELECT_COLUMNS_LITERAL, ' [class.ndwu-row--selected]="isSelected(device)"'),
   '</ndwu-table>',
@@ -146,14 +147,14 @@ const DETAIL_TABLE = lines([
   '      {{ device.name }}',
   '    </td>',
   '  </ng-container>',
-  ...COLUMNS.filter((column) => column !== 'name').map((column) => columnDef(column, {})),
+  ...COLUMNS.filter((column) => column !== 'name').map((column) => columnDef(column)),
   '  <ng-container ndwuColumnDef="detail">',
   `    <td ndwuCell *ndwuCellDef="let device" colspan="${COLUMNS.length}">`,
   '      IP {{ device.ip }} · {{ device.band }} · last seen {{ device.status === \'online\' ? \'now\' : \'2 hours ago\' }}',
   '    </td>',
   '  </ng-container>',
   headerRow(COLUMNS_LITERAL),
-  bodyRow(COLUMNS_LITERAL, ''),
+  BODY_ROW,
   '  <ndwu-row',
   '    *ndwuRowDef="let device; columns: [\'detail\']; when: isDetailRow"',
   '    class="ndwu-row--detail"',
@@ -161,16 +162,6 @@ const DETAIL_TABLE = lines([
   '  />',
   '</ndwu-table>',
 ]);
-
-const toggleId = (ids: ReadonlySet<number>, id: number): ReadonlySet<number> => {
-  const next = new Set(ids);
-
-  if (!next.delete(id)) {
-    next.add(id);
-  }
-
-  return next;
-};
 
 const selectionProps = (rows: readonly Device[]) => {
   const selected = signal<ReadonlySet<number>>(new Set());

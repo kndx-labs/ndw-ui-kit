@@ -16,6 +16,7 @@ import {type NdwuTabWidthMode} from './ndwu-tabs.types';
   imports: [NdwuIconComponent, NdwuBadgeComponent],
   host: {
     'type': 'button',
+    '(mousedown)': 'onMousedown($event)',
     '[class]': 'hostClass()',
     '[attr.aria-selected]': 'selected()',
     '[attr.aria-disabled]': 'disabled() ? true : null',
@@ -27,6 +28,12 @@ import {type NdwuTabWidthMode} from './ndwu-tabs.types';
 })
 export class NdwuTabItemComponent {
   private readonly translation = inject(NdwuTranslationService);
+
+  protected onMousedown(event: MouseEvent): void {
+    if (this.disabled()) {
+      event.preventDefault();
+    }
+  }
 
   public readonly label = input.required<string>();
   public readonly isTabStop = input(true);

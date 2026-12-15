@@ -29,7 +29,7 @@ type Story = StoryObj<SortArgs>;
 
 const SORTABLE: readonly Column[] = ['name', 'band', 'status'];
 const ROWS = DEVICES.slice(0, 5);
-const SORT_BINDINGS = ' [ndwuSort]="sort()" (ndwuSortChange)="onSortChange($event)"';
+const SORT_BINDINGS = ' [ndwuSort]="sortState()" (ndwuSortChange)="onSortChange($event)"';
 
 const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   {title: 'table', keys: ['table-header-color', 'table-cell-color']},
@@ -103,14 +103,14 @@ const meta: Meta<SortArgs> = {
     ndwuSort: {active: '', direction: ''},
   },
   render: (args) => {
-    const sort = signal(args.ndwuSort);
+    const sortState = signal(args.ndwuSort);
 
     return {
       props: {
-        sort,
-        rows: computed(() => sortRows(ROWS, sort())),
+        sortState,
+        rows: computed(() => sortRows(ROWS, sortState())),
         onSortChange: (state: NdwuSortState) => {
-          sort.set(state);
+          sortState.set(state);
           args.ndwuSortChange(state);
         },
       },

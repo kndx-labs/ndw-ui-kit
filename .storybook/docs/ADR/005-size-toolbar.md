@@ -25,9 +25,9 @@ These components provide the token:
 - the empty state;
 - the file upload and its file item.
 
-So a host-directive component reads its size through the token. It does not
-read the size from a CSS class on an ancestor, as it reads the theme. A Size
-toolbar therefore has to provide the token around the story.
+So a host-directive component reads its size through the token. The theme
+comes from a CSS class on an ancestor; the size does not. A Size toolbar
+therefore has to provide the token around the story.
 
 A few components have their own `size` input instead of the host
 directive and don't read the token:
@@ -52,8 +52,8 @@ Other constraints:
 - a modal opens from code, not from a template, so a story can't render it;
 - `NdwuAlertModalConfig` and `NdwuConfirmModalConfig` have no `injector`.
 
-The root-injector behaviour of modals is the kit's own; this ADR doesn't
-change it.
+The root-injector behaviour of modals is the kit's own;
+this ADR doesn't change it.
 
 Problem: let the reader switch the size of every component in a story,
 the content of modals included, with one toolbar, while each component
@@ -69,12 +69,13 @@ supports only some sizes.
    in an injection context, so a story needs a component to call `inject()`
    from. The opener is that component for every modal story, and the opener
    closes its modals when the opener is destroyed.
-3. **Size toolbar with `sb-size-provider` providing `NDWU_SIZE_TOKEN`
-   around the story, `parameters.sizes` with a "not supported" note, and
-   `sb-modal-opener` handing its element injector to the story, which puts
-   it into the modal config.** Accepted: the token reaches the story and,
-   through the opener's injector, the modal content, as in an app, and
-   the note explains a size the story doesn't support.
+3. **Size toolbar that provides `NDWU_SIZE_TOKEN` around the story.**
+   `sb-size-provider` provides the token, `parameters.sizes` lists the
+   sizes a story supports and a note covers the rest, and
+   `sb-modal-opener` hands its element injector to the story, which
+   puts it into the modal config. Accepted: the token reaches the
+   story and, through the opener's injector, the modal content, as
+   in an app, and the note explains a size the story doesn't support.
 
 ## Decision Outcome
 
@@ -85,16 +86,16 @@ app does, through `NDWU_SIZE_TOKEN`:
   in `sb-size-provider`, a component that provides the token;
 - a story lists the sizes it supports in `parameters.sizes`; for any
   other size it shows a note and keeps its default size;
-- a modal story opens its modal through `sb-modal-opener` and puts the
-  opener's injector into the modal config, so the size reaches the
-  modal content.
+- a modal story opens its modal through `sb-modal-opener` and puts
+  the opener's injector into the modal config, so the size
+  reaches the modal content.
 
 ### Size toolbar
 
 [`with-size.decorator.ts`](../../decorators/with-size.decorator.ts)
 defines the `size` global: toolbar `Size`, icon `ruler`, items
 `Size: component default` and `Size: S` / `L` / `XL` / `XXL` from
-`NDWU_SIZE`, with `dynamicTitle`; its initial value is `component default`.
+`NDWU_SIZE`, with `dynamicTitle`; it starts at `Size: component default`.
 [`preview.ts`](../../preview.ts) registers `withSizeProviderImport`
 (imports `SbSizeProviderComponent`) and `withSize` for every story.
 
@@ -102,8 +103,8 @@ defines the `size` global: toolbar `Size`, icon `ruler`, items
 
 - `component default`: no wrapper. A host-directive component takes the
   size the nearest kit provider in the story gives (`ndwu-form-container`,
-  `ndwu-card`), else `XL`; a component with its own `size` input keeps its
-  own default;
+  `ndwu-card`), else `XL`; a component with its own `size` input
+  keeps its own default;
 - a size from the story's `parameters.sizes`: the story is wrapped in
   `sb-size-provider` with its `sbToolbarSize` input set to that size. A
   story without a `sizes` array counts as supporting every size;
@@ -151,7 +152,7 @@ the `afterClosed$` result as `closed`.
   `alert`, `confirm`, `openDialog`, `openDrawer`, `openTemplate` and
   follow-up calls on the ref.
 - It closes the modals it opened when it is destroyed, so a remounted
-  story doesn't leave a dialog whose injector belongs to a destroyed view.
+  story doesn't leave a modal whose injector belongs to a destroyed view.
 
 Stories use it through `withModalOpener` and
 `modalOpener(label, open, template?)` from
@@ -163,18 +164,18 @@ config and add `injector` to it, and the loading, async and
 `DialogOverDrawer` stories add it inline. The drawer stories do the same
 with `openDrawerWith` and `openTemplateDrawerWith`. `WithForm` and
 `OpenedForAccessibility` declare `sizes: FIELD_SIZES` (L, XL, XXL);
-`sb-modal-form` sets no `size` on its form container, so the size from
-`config.injector` applies.
+`sb-modal-form` sets no `size` on its form container, so the
+size from `config.injector` applies.
 
 Some dialog stories open a modal without the opener's injector, or a
 modal the opener's `open` doesn't return:
 
 - `CustomInjector` opens the same content with and without
-  `config.injector`; without it the content can't resolve the provider
-  from the story's `providers` and shows that the dialog uses the root
-  injector;
-- in `NestedDialogs` the content passes its own `Injector` as the child
-  dialog's `config.injector`;
+  `config.injector`; without it the content can't resolve the
+  provider from the story's `providers` and shows that the dialog
+  uses the root injector;
+- in `NestedDialogs` the content passes its own `Injector` as
+  the child dialog's `config.injector`;
 - `DialogOverDrawer` puts the opener's injector into the drawer config
   and into the dialog that a drawer footer button opens on top.
 
@@ -186,6 +187,10 @@ How to write a modal story:
 [Story recipes → Dialogs and drawers](../../README.md#dialogs-and-drawers).
 
 ## Consequences
+
+A possible future direction: derive `parameters.sizes` from the size
+arg, e.g. `withSize` reading `argTypes.size.options`, so a host-directive
+component lists its sizes once.
 
 ### Pros:
 
@@ -215,12 +220,8 @@ How to write a modal story:
   opens a second modal (`sb-modal-nested`, `DialogOverDrawer`) must
   close it itself, or a remount leaves that modal open.
 - Any Size switch that changes the template, and every switch on the docs
-  page, remounts the story, and `sb-modal-opener` closes an open dialog.
+  page, remounts the story, and `sb-modal-opener` closes its open modals.
 - The no-remount switch depends on the Angular renderer remounting on a
   template change, not on a prop change; re-check it after an upgrade
   such as the move to `@storybook/angular-vite`
   ([README → Build](../../README.md#build)).
-
-A possible future direction: derive `parameters.sizes` from the size
-arg, e.g. `withSize` reading `argTypes.size.options`, so a host-directive
-component lists its sizes once.

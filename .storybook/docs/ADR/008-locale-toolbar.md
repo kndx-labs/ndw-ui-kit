@@ -24,8 +24,8 @@ default validation errors were never translated:
 `src/playground/`, already covers both setups: `yarn start` with
 `@ngx-translate/core` and `yarn playground:no-l10n` with the no-op provider
 ([CONTRIBUTING.md → Run the playground](../../../CONTRIBUTING.md#run-the-playground)).
-Its merged dictionaries hold every playground key, kit keys such as
-`ndwu.validation.*` and `table.paginator.*` included.
+Its merged dictionaries hold every playground key, the kit's
+`ndwu.validation.*` keys included.
 
 A story's own key is a separate problem. Such a key is missing
 from every playground dictionary, so the Locale toolbar never translates
@@ -38,8 +38,8 @@ which trusts only translated text:
 - a key the service doesn't translate comes back as a plain string.
   `[innerHTML]` sanitizes that string, so an inline `style` is removed.
 
-So a story that shows trusted translated HTML needs a key that the
-service translates.
+So a story that shows trusted translated HTML needs a key
+that the service translates.
 
 Storybook adds a constraint: a toolbar change that adds or removes a
 wrapper component around the story changes the template, and
@@ -88,25 +88,24 @@ single story its own keys.
 ### Locale toolbar
 
 [`with-locale.decorator.ts`](../../decorators/with-locale.decorator.ts)
-defines the `locale` global: toolbar `Locale`, icon `globe`, items
-`Locale: English` and `Locale: Deutsch`, one per `SB_LOCALES` entry
+defines the `locale` global: a toolbar `Locale` with the icon `globe`
+and `dynamicTitle`. Its items are one per `SB_LOCALES` entry
 ([`providers.ts`](../../providers.ts), see
-[Localization providers](#localization-providers)) with its title from
-`LOCALE_NAMES`, plus `Locale: no localization` (value `none`), with
-`dynamicTitle`; its initial value is `SB_DEFAULT_LOCALE`, `en`.
-[`preview.ts`](../../preview.ts) registers `withLocale` for every story,
-right after the root `applicationConfig`.
+[Localization providers](#localization-providers)), titled from
+`LOCALE_NAMES` as `Locale: English` and `Locale: Deutsch`, plus
+`Locale: no localization` (value `none`). The initial value is
+`SB_DEFAULT_LOCALE`, `en`. [`preview.ts`](../../preview.ts) registers
+`withLocale` for every story, right after the root `applicationConfig`.
 
 `withLocale` handles two cases:
 
 - `no localization`: returns the story unchanged, with no providers and
   no wrapper, so the kit's no-op service returns the keys;
-- any other value: a locale from `SB_LOCALES`, else `en` (`locale:fr`
-  in the URL falls back to English). It adds
-  `applicationConfig({providers: localizationProviders(locale)})`,
+- any other value: `withLocale` takes the locale from `SB_LOCALES`, or
+  `en` for an unknown value (`locale:fr` in the URL gives English),
+  adds `applicationConfig({providers: localizationProviders(locale)})`,
   imports `SbLocaleProviderComponent` and wraps the story in
-  `sb-locale-provider` with its `sbToolbarLocale` input set to the
-  locale.
+  `sb-locale-provider`, whose `sbToolbarLocale` input gets that locale.
 
 [`locale-provider.component.ts`](../../decorators/locale-provider.component.ts)
 is `sb-locale-provider` (`SbLocaleProviderComponent`), a
@@ -138,8 +137,8 @@ every decorator, `withLocale` included.
 `SB_DEFAULT_LOCALE` (`en`), `isSbLocale` and the function
 `localizationProviders(locale)`, which returns:
 
-- `provideTranslateService` with `SbTranslateLoader`, `fallbackLang: 'en'`
-  and `lang: locale`;
+- `provideTranslateService` with `SbTranslateLoader`,
+  `fallbackLang: 'en'` and `lang: locale`;
 - `provideNdwuNgxTranslate()`.
 
 `SbTranslateLoader` returns the dictionary for `en` or `de` and `{}` for
@@ -182,13 +181,14 @@ Both resolve one key to HTML with an inline `style`.
 
 Apart from `withTranslations` stories, stories write their own texts,
 such as field labels, as plain English, not as keys, so only kit texts
-follow the toolbar (`DefaultErrorLabels`,
-[`ndwu-input-field.stories.ts`](../../../src/lib/form-field/components/input-field/ndwu-input-field.stories.ts)).
+follow the toolbar, as in the `DefaultErrorLabels` story of
+[`ndwu-input-field.stories.ts`](../../../src/lib/form-field/components/input-field/ndwu-input-field.stories.ts).
 Validators in stories get an English `errorLabel`
 ([README → Form stories](../../README.md#form-stories)), except in
 stories that show the kit's default error keys. The registry pages use
-plain English texts, not translation keys, so they read the same under
-every Locale item ([README → Registry pages](../../README.md#registry-pages)).
+plain English texts, not translation keys, so they read the same
+under every Locale item
+([README → Registry pages](../../README.md#registry-pages)).
 
 ## Consequences
 
@@ -200,20 +200,19 @@ every Locale item ([README → Registry pages](../../README.md#registry-pages)).
   keys from the no-op service.
 - On a story's own page a switch between English and Deutsch updates the
   running story without a remount.
-- Every playground key, kit keys included, works in stories without
-  extra wiring.
+- Every playground key, kit keys included, works in
+  stories without extra wiring.
 - A story can resolve its own keys, e.g. to show trusted translated
   HTML, without touching other stories.
 - The registry pages read the same under every Locale item.
 
 ### Cons:
 
-- A switch to or from `no localization` remounts the story. Dropping the
-  providers there and keeping the story mounted between `English` and
-  `Deutsch` both rely on the renderer comparing templates, not
-  `applicationConfig` providers: re-check them after a Storybook upgrade,
-  such as the move to `@storybook/angular-vite`
-  ([README → Build](../../README.md#build)).
+- A switch to or from `no localization` remounts the story. That
+  remount, and no remount between `English` and `Deutsch`, rely on the
+  renderer comparing templates, not `applicationConfig` providers:
+  re-check both after a Storybook upgrade, such as the move to
+  `@storybook/angular-vite` ([README → Build](../../README.md#build)).
 - Storybook depends on playground files: the dictionaries exist only after
   `merge-playground-i18n` has run, a playground text edit needs a Storybook
   restart, and before the playground is removed

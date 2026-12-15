@@ -29,9 +29,10 @@ runtime, not in Node. Node built-ins (`node:*` imports) are available
 only through a compatibility flag, a Cloudflare runtime switch such as
 `nodejs_compat`. Two constraints follow:
 
-- `@storybook/mcp@10.6.5` starts `dist/index.js` with a CJS compatibility
-  banner that calls `fileURLToPath(import.meta.url)` at import time. In
-  workerd `import.meta.url` is `undefined`, so the worker fails to load.
+- `@storybook/mcp@10.6.5` starts `dist/index.js` with a CommonJS (CJS)
+  compatibility banner that calls `fileURLToPath(import.meta.url)` at
+  import time. In workerd `import.meta.url` is `undefined`, so the
+  worker fails to load.
 - `tmcp`, a dependency of `@storybook/mcp`, imports `node:async_hooks`, so
   the worker needs the `nodejs_compat` compatibility flag.
 
@@ -68,9 +69,9 @@ Where `nodejs_compat` is set:
 
 ## Decision Outcome
 
-Options 2, 4 and 6 were chosen. Published Storybook deployments expose a
-docs-only MCP endpoint at `<deployment-url>/mcp` with `docs-list`,
-`docs-show` and `docs-show-story`.
+Options 2, 4 and 6 were chosen. Published Storybook deployments expose
+a docs-only MCP endpoint at `<deployment-url>/mcp` with the tools
+`docs-list`, `docs-show` and `docs-show-story`.
 
 [`.storybook/pages/worker.ts`](../../pages/worker.ts) is the Pages worker:
 
@@ -83,14 +84,13 @@ docs-only MCP endpoint at `<deployment-url>/mcp` with `docs-list`,
 - any other path goes to `env.ASSETS.fetch`, the static files. This is a
   fallback: `_routes.json` sends only `/mcp` to the worker.
 
-The `build-storybook` script in `package.json` ends with
-`yarn run build-storybook-worker`.
+The `build-storybook` script in `package.json` runs
+`yarn run build-storybook-worker` as its last step.
 [`scripts/build-storybook-worker.ts`](../../../scripts/build-storybook-worker.ts)
-bundles the worker into `dist/storybook/_worker.js` and writes
-`_routes.json` with `include: ['/mcp']`, for Pages advanced mode. Pages
-serves every other path as a static file without invoking the worker.
-esbuild options: ESM, `platform: 'neutral'`, conditions `workerd` /
-`worker` / `browser`, `node:*` external.
+bundles the worker into `dist/storybook/_worker.js` with esbuild (ESM,
+`platform: 'neutral'`, conditions `workerd` / `worker` / `browser`,
+`node:*` external) and writes `_routes.json` with `include: ['/mcp']`,
+for Pages advanced mode.
 
 The worker is its own TypeScript project,
 `.storybook/pages/tsconfig.json`, with `@cloudflare/workers-types`;
@@ -120,8 +120,8 @@ How to connect the endpoint and check it locally:
 
 - Agents read component docs from the published Storybook, without a
   local Storybook; preview deployments get the endpoint too.
-- The worker reads the manifest of its own deployment, so the endpoint
-  serves the docs of that build, and it builds no manifest of its own.
+- The worker reads the manifests of its own deployment and builds none
+  itself, so the endpoint serves the docs of that build.
 - Static traffic does not invoke the worker: `_routes.json` sends only
   `/mcp` to it, and Pages serves every other path as a static file.
 
@@ -135,9 +135,8 @@ How to connect the endpoint and check it locally:
 - The endpoint is public, without authentication or rate limit. Each
   `/mcp` request counts against the Workers request quota of the
   Cloudflare account; what happens at the limit depends on its plan.
-- Docs tools only: none of the other dev server tools
-  (`stories-preview`, `get-storybook-story-instructions`,
-  `stories-changed`, `stories-find-by-component`).
+- Docs tools only: the other tools of the dev server, such as
+  `stories-preview` and `get-storybook-story-instructions`, are not served.
 - GitHub CI only lints the worker: it neither builds it nor type-checks
   `.storybook/pages/tsconfig.json`, and a worker that fails at runtime
   shows up only on a request to `/mcp`.

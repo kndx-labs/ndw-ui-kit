@@ -51,7 +51,7 @@ story-only wrappers, and keep it in sync with the controls.
 
 ## Considered Options
 
-The options fall into four groups.
+The rejected options fall into four groups.
 
 Where the snippet text comes from:
 
@@ -71,21 +71,20 @@ How fixed stories build their template:
 
 4. **Fixed stories with `@for` over story props or inline styles in the
    template.** Rejected: "Show code" would show the `@for` and the inline
-   styles as written, not the markup an app writes. No further
-   reason against `@for` is recorded.
+   styles as written, not the markup an app writes.
 
 How the snippet follows the controls:
 
 5. **Storybook's own emission only.** Rejected: it emits only when the
-   template text changes, so the Code panel stayed stale after a control
+   template text changes, so the Code panel stays stale after a control
    change that adds or removes no binding.
 6. **`withArgsSource`**: a decorator that called `emitTransformCode`
    after every render, only for stories whose transform was
    `argsSourceTransform`, so it skipped `Widgets/Schedule Editor`, which
    wraps the transform in its own function. Replaced in PR #92 by
    `withLiveSource`, which doesn't look at the transform at all: it skips
-   only stories without their own template, with a static `code` or with
-   `type: 'code'`.
+   only stories without their own template, with a static
+   `code` or with `type: 'code'`.
 
 Modal and demo stories:
 
@@ -114,10 +113,10 @@ parts make this work:
   values into the template;
 - [Decorators left out](#decorators-left-out): what only a story needs
   lives in decorators, and "Show code" leaves decorators out;
-- [Fixed stories](#fixed-stories): literal templates built in
-  TypeScript;
-- [Live snippet](#live-snippet): `withLiveSource` emits the snippet
-  after every render;
+- [Fixed stories](#fixed-stories): literal templates, built in
+  TypeScript from typed data;
+- [Live snippet](#live-snippet): `withLiveSource` emits the
+  snippet after every render;
 - [Modal stories](#modal-stories): the snippet is the service call;
 - [Templates from `.html` files](#templates-from-html-files): the
   `.html` file of a demo is also its snippet.
@@ -128,11 +127,13 @@ How to write stories for "Show code":
 
 ### Transform
 
-A story file with controls sets
-`parameters.docs.source.transform: argsSourceTransform` on its meta
-([`args-to-source.ts`](../../helpers/args-to-source.ts)); a story can
-set its own. `ndwu-button.stories.ts` is the example to follow.
-`preview.ts` sets no default transform.
+A story file with controls sets `parameters.docs.source.transform` on
+its meta to `argsSourceTransform`
+([`args-to-source.ts`](../../helpers/args-to-source.ts)) or to a
+function that wraps it, as `Widgets/Schedule Editor` does; a story can
+set its own. `Table/Table` sets none: its template binds the prop
+`devices`, not an arg. `ndwu-button.stories.ts` is the example to
+follow. `preview.ts` sets no default transform.
 
 The transform rewrites the template with three regular expressions:
 
@@ -144,8 +145,8 @@ The transform rewrites the template with three regular expressions:
 
 Values of a property binding:
 
-- a string gives `name="value"`, with `"` escaped as `&quot;`; `''`
-  gives no attribute;
+- a string gives `name="value"`, with `"` escaped as `&quot;`;
+  `''` gives no attribute;
 - `true` and numbers give `[name]="true"` / `[name]="42"`;
 - `false` gives `[name]="false"` only when the initial arg is `true`
   (`[resizable]="false"`). The transform assumes that the initial arg
@@ -173,24 +174,23 @@ story needs around the component and an app doesn't lives in decorators:
   `withStackLayout`, `withNarrowLayout`, `withBoxLayout`,
   `withResizableLayout`, `withFormLayout` and `withValueOutput`, built on
   the `.sb-*` classes in `styles.scss`;
-- `withRouter` (`story-router.ts`), which wraps the story in
-  `sb-router-url`;
+- `withRouter` ([`story-router.ts`](../../helpers/story-router.ts)),
+  which wraps the story in `sb-router-url`;
 - `withNativeForm` ([`story-form.ts`](../../helpers/story-form.ts)): the
   stack layout and the `ndwu-button` import of native form stories.
 
 ### Fixed stories
 
 A fixed story builds a literal template from typed data in TypeScript
-(`VARIANTS.map(...)`), without `@for` over props and without inline
-styles. Helpers:
+(`VARIANTS.map(...)`), without `@for` over props and
+without inline styles. Helpers:
 
 - [`story-template.ts`](../../helpers/story-template.ts): `lines` joins
   templates one element per line, `group` wraps them in a `<div>` row,
   `dedent` removes the common indentation of a multiline template literal;
 - [`story-literal.ts`](../../helpers/story-literal.ts):
   `literal`, `arrayLiteral` and `indent` print story data as TypeScript
-  literals for templates and "Show code"; used by `Core/Tabs`,
-  `Widgets/Schedule Editor` and `Charts/Heat Strip`.
+  literals for templates and "Show code".
 
 Literal ids in fixed stories follow `<component>-<story-kebab>-<part>`,
 because all stories render on one docs page
@@ -205,9 +205,10 @@ per key, so each story needs its own
 The `withLiveSource` decorator
 ([`with-live-source.decorator.ts`](../../decorators/with-live-source.decorator.ts))
 makes "Show code" follow every control change, also one that changes
-only a value. It is the logic of Storybook's `sourceDecorator` without
-the "only when the text changed" check: after every render it emits
-the story template through `emitTransformCode`.
+only a value. It follows Storybook's `sourceDecorator`, but without the
+"only when the text changed" check and without the template computed
+from the component: after every render it emits the story template
+through `emitTransformCode`.
 
 - With `excludeDecorators` on, as in the kit, it emits the template of
   `context.originalStoryFn(context.args, context)`. This call runs the
@@ -223,8 +224,8 @@ the story template through `emitTransformCode`.
 
 A modal opens from code, so the snippet is the service call
 `this.modalService.<method>(...)`, built by
-[`story-modal.ts`](../../helpers/story-modal.ts) from the same config the
-story opens:
+[`story-modal.ts`](../../helpers/story-modal.ts) from the same
+config the story opens:
 
 - `Default` of `Core/Modal/Dialog` has its own `transform` that returns
   `modalSource('openDialog', changedConfig(args), ...)`, language `ts`;
@@ -255,8 +256,8 @@ same `.html` with `?raw` and passes it as `docs.source.code`:
 Storybook's webpack loads `?raw` imports as strings, so one HTML file
 serves both `templateUrl` and "Show code". `typings.d.ts` declares
 `*.html?raw`. `Core/Form Container` imports its story template with
-`?raw` too and uses it as the `render` template, so its snippet goes
-through the transform.
+`?raw` too and uses it as the `render` template, so its snippet
+goes through the transform.
 
 ### Manifest
 
@@ -294,37 +295,37 @@ Not every kind of "Show code" reaches the manifest:
 - No layout, router, form or value-output wrapper ends up in the snippet.
 - Modal stories show the app API, the service call, from the config the
   story opens; `Default` prints only the changed fields.
-- One `.html` file serves the context menu or tooltip strip demo and its
-  "Show code".
+- One `.html` file serves the context menu or tooltip strip
+  demo and its "Show code".
 - AI agents get snippets built with the same transform as "Show code"
   for stories with a `render` template.
 
 ### Cons:
 
 - The transform is three regular expressions, not a parser: a value that
-  is not a string, number or boolean drops the binding silently, a prop
-  named like an arg shows the arg's value, and a dropped `''` or `false`
-  is wrong where the initial arg differs from the input default.
-- `render` runs again after every render, outside the hooks context, so
-  it must be safe to run again and its hooks go into decorators
+  is not a string, number or boolean drops the binding silently, and a
+  prop named like an arg shows the arg's value. A dropped `''` is wrong
+  where the input default is not empty, a dropped `false` where the
+  input default is `true` and the initial arg is not.
+- `withLiveSource` calls the story's `render` once more after every
+  render, outside the hooks context, so `render` must be safe to run
+  again and its hooks go into decorators
   ([Story recipes → Controlled inputs](../../README.md#controlled-inputs)).
 - `withLiveSource` relies on today's `sourceDecorator` internals
   (`userDefinedTemplate`, `originalStoryFn`, `emitTransformCode`), and
   `?raw` on webpack loading a file as a string: re-check both after a
   Storybook upgrade, such as the planned move to `@storybook/angular-vite`
   ([README → Build](../../README.md#build)).
-- A static `docs.source.code` doesn't follow the controls: hand-written
-  parts of modal snippets are not derived from what the story opens, and
-  their shortened content components already differ from the demo files.
-  Literal ids and form control keys in fixed stories are hand-written too.
+- Hand-written parts of static modal snippets are not derived from what
+  the story opens: their shortened content components already differ
+  from the demo files. Literal ids and form control keys in fixed stories
+  are hand-written too, so only the naming pattern keeps them unique.
 - Not every snippet pastes as is: a binding left as written
   (`[formControl]="control"`) needs the app's own field, a demo `.html`
   snippet lacks its class's handlers and state, and the tooltip strip one
   loops with `@for`; its eslint lines are stripped by a regular expression.
-- The manifest has no usable snippet for the `.html` template and modal
-  stories ([Manifest](#manifest)), nor for a story whose template helper
-  falls outside the static evaluator's subset.
-- The manifest and "Show code" differ where the meta args set `true` and
-  the story's own args `false` (only the manifest keeps `[name]="false"`)
-  and in a story file without `transform: argsSourceTransform` (only
-  the manifest shows values).
+- The manifest and "Show code" differ: the manifest has no usable snippet
+  for the `.html` template and modal stories ([Manifest](#manifest)) or
+  for a story whose template helper falls outside the static evaluator's
+  subset, and it keeps `[name]="false"` where the meta args set `true`
+  and the story's own args `false`.

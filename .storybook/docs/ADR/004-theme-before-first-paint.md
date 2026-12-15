@@ -17,8 +17,8 @@ by all stories; a link carries the value in the URL `globals` parameter
 The theme must reach three parts of Storybook:
 
 - the stories in the preview iframe;
-- the docs frame: React DOM outside the stories, which doesn't see the
-  kit theme class;
+- the docs frame: React DOM outside the stories, styled by the Storybook
+  theme, not by the kit theme class;
 - the manager UI: outside the preview iframe, without kit styles.
 
 Problems:
@@ -34,7 +34,8 @@ Problems:
   the text with the still-light background and report contrast errors
   that don't exist;
 - the toolbar used to switch only the components, not the manager UI and
-  the docs frame, and a story switch flashed the light theme.
+  the docs frame;
+- a story switch flashed the light theme.
 
 ## Considered Options
 
@@ -76,9 +77,12 @@ A style rule in `previewHead` paints `html`, `body`, `.sb-wrapper`,
 `var(--ndwu-color-gray-0)` under `html.ndwu-theme-dark`, so the loading
 screens are dark too. The rule stays active after loading: `withTheme`
 keeps `ndwu-theme-dark` on `html` in the dark theme, so the rule also
-paints the canvas `body` (`.sb-show-main`). The snippets hold no colour
-values: the kit stylesheet is render-blocking and comes right after the
-preview head, so the token already has its dark value.
+paints the canvas `body` (`.sb-show-main`).
+
+The snippets hold no colour values. The manager script sets only
+`color-scheme`. The preview rule uses a kit token: the kit stylesheet is
+render-blocking and comes right after the preview head, so the token
+already has its dark value.
 
 ### Stories
 
@@ -142,6 +146,10 @@ switches the theme on `GLOBALS_UPDATED`.
 
 ## Consequences
 
+A possible future direction: default to the OS colour scheme
+(`prefers-color-scheme`). It would need a check in both head snippets,
+in `storybookTheme` and in the decorator's default theme.
+
 ### Pros:
 
 - A reload, a dark link or a story switch shows no light frame, and
@@ -155,15 +163,14 @@ switches the theme on `GLOBALS_UPDATED`.
 ### Cons:
 
 - The theme comes only from the URL and the toolbar, not from the OS: a
-  light link opens light with the OS in dark mode. An overlay that is
-  already open keeps its old theme until it opens again.
-- The theme names and values are string literals in `main.ts`,
-  `decorators/with-theme.decorator.ts` and `theming/storybook-themes.ts`,
-  and the URL `globals` are parsed twice (`IS_DARK_URL`, `urlGlobals`):
-  a rename or a new theme needs matching edits, and nothing checks them.
+  light link opens light with the OS in dark mode.
+- The theme names, classes and manager colours (`#007bbe`, `#1e2533`)
+  are literals in `main.ts`, `decorators/with-theme.decorator.ts` and
+  `theming/storybook-themes.ts`, and the URL `globals` are parsed twice
+  (`IS_DARK_URL`, `urlGlobals`): a rename, a new theme or a kit colour
+  change needs matching edits, and nothing checks them.
 - The inline scripts are JavaScript inside TS template strings: no type
-  checking, linting or formatting reaches them. The manager themes use
-  colour literals (`#007bbe`, `#1e2533`), not kit tokens.
+  checking, linting or formatting reaches them.
 - In the dark theme the `previewHead` rule, not the backgrounds addon,
   paints the canvas (`html.ndwu-theme-dark body` beats `.sb-show-main`,
   both `!important`). Both give `--ndwu-color-gray-0` today, but another
@@ -176,7 +183,3 @@ switches the theme on `GLOBALS_UPDATED`.
 - `manager.ts`, `theming/storybook-themes.ts` and
   `theming/themed-docs-container.ts` use `storybook/internal` APIs, which
   may break on upgrades; `@storybook/addon-themes` stays a dependency.
-
-A possible future direction: default to the OS colour scheme
-(`prefers-color-scheme`). It would need a check in both head snippets,
-in `storybookTheme` and in the decorator's default theme.

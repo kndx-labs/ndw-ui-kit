@@ -1,3 +1,5 @@
+import {computed, signal} from '@angular/core';
+import {NdwuCheckboxComponent, NdwuIconComponent} from '@ndw-ui-kit/core';
 import {NdwuEmptyStateComponent} from '@ndw-ui-kit/core/widgets';
 import {
   NdwuFooterCellDefDirective,
@@ -15,10 +17,12 @@ import {
   Column,
   DEVICES,
   Device,
+  HEADERS,
   TABLE_A11Y,
   TABLE_IMPORTS,
   bodyRow,
   columnDef,
+  columnsLiteral,
   headerRow,
 } from '@sb/helpers/story-table';
 import {lines} from '@sb/helpers/story-template';
@@ -94,6 +98,108 @@ const STICKY_TABLE = lines([
   `  <ndwu-footer-row *ndwuFooterRowDef="${COLUMNS_LITERAL}" />`,
   '</ndwu-table>',
 ]);
+
+const SELECTION_ROWS = DEVICES.slice(0, 5);
+const SELECT_COLUMNS_LITERAL = columnsLiteral(['select', ...COLUMNS]);
+
+const SELECTION_TABLE = lines([
+  '<ndwu-table [dataSource]="devices">',
+  '  <ng-container ndwuColumnDef="select">',
+  '    <th ndwuHeaderCell *ndwuHeaderCellDef>',
+  '      <ndwu-checkbox',
+  '        aria-label="Select all rows"',
+  '        [checked]="allSelected()"',
+  '        [indeterminate]="someSelected()"',
+  '        (checkedChange)="toggleAll()"',
+  '      />',
+  '    </th>',
+  '    <td ndwuCell *ndwuCellDef="let device">',
+  '      <ndwu-checkbox',
+  '        [aria-label]="\'Select \' + device.name"',
+  '        [checked]="isSelected(device)"',
+  '        (checkedChange)="toggleRow(device)"',
+  '      />',
+  '    </td>',
+  '  </ng-container>',
+  ...COLUMNS.map((column) => columnDef(column, {})),
+  headerRow(SELECT_COLUMNS_LITERAL),
+  bodyRow(SELECT_COLUMNS_LITERAL, ' [class.ndwu-row--selected]="isSelected(device)"'),
+  '</ndwu-table>',
+]);
+
+const DETAIL_TABLE = lines([
+  '<ndwu-table [dataSource]="devices" [multiTemplateDataRows]="true">',
+  '  <ng-container ndwuColumnDef="name">',
+  `    <th ndwuHeaderCell *ndwuHeaderCellDef>${HEADERS.name}</th>`,
+  '    <td ndwuCell *ndwuCellDef="let device">',
+  '      <button',
+  '        type="button"',
+  '        class="ndwu-table__expand-icon"',
+  '        [attr.aria-expanded]="isExpanded(device)"',
+  '        [attr.aria-label]="(isExpanded(device) ? \'Collapse \' : \'Expand \') + device.name"',
+  '        (click)="toggleExpand(device)"',
+  '      >',
+  '        <ndwu-icon [name]="isExpanded(device) ? \'chevron_down_S\' : \'chevron_right_S\'" />',
+  '      </button>',
+  '      {{ device.name }}',
+  '    </td>',
+  '  </ng-container>',
+  ...COLUMNS.filter((column) => column !== 'name').map((column) => columnDef(column, {})),
+  '  <ng-container ndwuColumnDef="detail">',
+  `    <td ndwuCell *ndwuCellDef="let device" colspan="${COLUMNS.length}">`,
+  '      IP {{ device.ip }} · {{ device.band }} · last seen {{ device.status === \'online\' ? \'now\' : \'2 hours ago\' }}',
+  '    </td>',
+  '  </ng-container>',
+  headerRow(COLUMNS_LITERAL),
+  bodyRow(COLUMNS_LITERAL, ''),
+  '  <ndwu-row',
+  '    *ndwuRowDef="let device; columns: [\'detail\']; when: isDetailRow"',
+  '    class="ndwu-row--detail"',
+  '    [style.display]="isExpanded(device) ? null : \'none\'"',
+  '  />',
+  '</ndwu-table>',
+]);
+
+const toggleId = (ids: ReadonlySet<number>, id: number): ReadonlySet<number> => {
+  const next = new Set(ids);
+
+  if (!next.delete(id)) {
+    next.add(id);
+  }
+
+  return next;
+};
+
+const selectionProps = (rows: readonly Device[]) => {
+  const selected = signal<ReadonlySet<number>>(new Set());
+  const count = computed(() => selected().size);
+
+  return {
+    devices: rows,
+    allSelected: computed(() => count() === rows.length),
+    someSelected: computed(() => count() > 0 && count() < rows.length),
+    isSelected: (device: Device) => selected().has(device.id),
+    toggleRow: (device: Device) => {
+      selected.update((ids) => toggleId(ids, device.id));
+    },
+    toggleAll: () => {
+      selected.update((ids) => new Set(ids.size === rows.length ? [] : rows.map(({id}) => id)));
+    },
+  };
+};
+
+const detailProps = (rows: readonly Device[]) => {
+  const expanded = signal<ReadonlySet<number>>(new Set());
+
+  return {
+    devices: rows,
+    isDetailRow: () => true,
+    isExpanded: (device: Device) => expanded().has(device.id),
+    toggleExpand: (device: Device) => {
+      expanded.update((ids) => toggleId(ids, device.id));
+    },
+  };
+};
 
 const meta: Meta<NdwuTableComponent<Device>> = {
   title: 'Table/Table',
@@ -196,5 +302,47 @@ export const StickyHeaderWithFooter: Story = {
     props: {devices: DEVICES},
     template: STICKY_TABLE,
     styles: ['ndwu-table { max-height: 336px; }'],
+  }),
+};
+
+export const RowSelection: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: [
+          'A `select` column with `ndwu-checkbox` in the header and in each row; the app keeps the selected ids.',
+          'The header box is checked when every row is selected and indeterminate when some are;',
+          '`ndwu-row--selected` on `ndwu-row` paints a selected row.',
+          'Name the checkboxes through their `aria-label` input.',
+        ].join(' '),
+      },
+    },
+  },
+  decorators: [moduleMetadata({imports: [NdwuCheckboxComponent]})],
+  render: () => ({
+    props: selectionProps(SELECTION_ROWS),
+    template: SELECTION_TABLE,
+  }),
+};
+
+export const DetailRows: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: [
+          '`[multiTemplateDataRows]="true"` lets one data row render two row definitions: the normal row and a',
+          'detail row (`when: isDetailRow`) with one cell across all columns (`colspan`) and the `ndwu-row--detail` class.',
+          'The expand button (`ndwu-table__expand-icon`) sets `aria-expanded`;',
+          'the detail row is hidden with `display: none`, because `when` is checked only when the rows change.',
+        ].join(' '),
+      },
+    },
+  },
+  decorators: [moduleMetadata({imports: [NdwuIconComponent]})],
+  render: () => ({
+    props: detailProps(SELECTION_ROWS),
+    template: DETAIL_TABLE,
   }),
 };

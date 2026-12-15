@@ -1,0 +1,198 @@
+<ndwu-table-toolbar size="L">
+  <button ndwuTableToolbarStart ndwu-button variant="primary" icon="add_S" label="Add device" (click)="onAdd()"></button>
+  <button
+    ndwuTableToolbarStart
+    ndwu-button
+    variant="secondary"
+    [label]="loading() ? 'Stop loading' : 'Simulate loading'"
+    (click)="toggleLoading()"
+  ></button>
+  <button
+    ndwuTableToolbarStart
+    ndwu-button
+    variant="ghost"
+    label="Delete selected"
+    [disabled]="selectedCount() === 0"
+    (click)="onDeleteSelected()"
+  ></button>
+  <input
+    ndwuTableToolbarStart
+    class="toolbar-search"
+    type="text"
+    aria-label="Filter devices"
+    placeholder="Filter devices"
+    (input)="onFilterChange($event)"
+  />
+
+  @if (lastAction(); as action) {
+    <span ndwuTableToolbarEnd class="toolbar-action" role="status">{{ action }}</span>
+  }
+  <span ndwuTableToolbarEnd class="toolbar-count">Selected: {{ selectedCount() }}/{{ rows().length }}</span>
+  <button
+    ndwuTableToolbarEnd
+    ndwu-icon-button
+    icon="settings_S"
+    variant="flat"
+    aria-label="Column settings"
+    (click)="onSettings()"
+  ></button>
+</ndwu-table-toolbar>
+
+@if (loading()) {
+  <ndwu-table-skeleton
+    [rows]="pageSize()"
+    [columns]="displayedColumns.length"
+    [columnWidths]="skeletonWidths"
+    [skeletonTexts]="texts.skeleton"
+  />
+} @else {
+  <ndwu-table
+    class="table-scroll"
+    [dataSource]="dataSource"
+    [trackBy]="trackById"
+    [multiTemplateDataRows]="true"
+    [(ndwuSort)]="dataSource.sort"
+    (ndwuSortChange)="pageIndex.set(0)"
+  >
+    <ng-container ndwuColumnDef="select">
+      <th ndwuHeaderCell *ndwuHeaderCellDef class="select-cell col-select">
+        <ndwu-checkbox
+          size="L"
+          aria-label="Select all rows on this page"
+          [checked]="isAllSelected()"
+          [indeterminate]="isIndeterminate()"
+          (checkedChange)="toggleAll()"
+        />
+      </th>
+      <td ndwuCell *ndwuCellDef="let row" class="select-cell">
+        <ndwu-checkbox
+          size="L"
+          [aria-label]="'Select ' + row.name"
+          [checked]="isSelected(row)"
+          (checkedChange)="toggleRow(row)"
+        />
+      </td>
+    </ng-container>
+
+    <ng-container ndwuColumnDef="enabled">
+      <th ndwuHeaderCell *ndwuHeaderCellDef class="col-enabled">Enabled</th>
+      <td ndwuCell *ndwuCellDef="let row">
+        <ndwu-toggle [aria-label]="'Enable ' + row.name" [checked]="isEnabled(row)" (checkedChange)="toggleEnabled(row)" />
+      </td>
+    </ng-container>
+
+    <ng-container ndwuColumnDef="name" [sticky]="namePinned()">
+      <th
+        ndwuHeaderCell
+        *ndwuHeaderCellDef
+        ndwuSortHeader="name"
+        ndwuColumnResize
+        class="col-name"
+        [resizeTexts]="texts.columnResize"
+      >
+        Name
+        <button
+          ndwuColumnPin
+          size="L"
+          [pinned]="namePinned()"
+          [pinTexts]="texts.columnPin"
+          (pinnedChange)="namePinned.set($event)"
+        ></button>
+      </th>
+      <td ndwuCell *ndwuCellDef="let row">
+        <button
+          type="button"
+          class="ndwu-table__expand-icon"
+          [attr.aria-expanded]="isExpanded(row)"
+          [attr.aria-label]="(isExpanded(row) ? 'Collapse details for ' : 'Expand details for ') + row.name"
+          (click)="toggleExpand(row)"
+        >
+          <ndwu-icon [name]="isExpanded(row) ? ICON_NAME.CHEVRON_DOWN_S : ICON_NAME.CHEVRON_RIGHT_S" />
+        </button>
+        {{ row.name }}
+      </td>
+    </ng-container>
+
+    <ng-container ndwuColumnDef="band">
+      <th ndwuHeaderCell *ndwuHeaderCellDef ndwuSortHeader="band" class="col-band">Band</th>
+      <td ndwuCell *ndwuCellDef="let row">
+        <ndwu-badge size="S" tone="gray">{{ row.band }}</ndwu-badge>
+      </td>
+    </ng-container>
+
+    <ng-container ndwuColumnDef="ip">
+      <th ndwuHeaderCell *ndwuHeaderCellDef class="col-ip">IP address</th>
+      <td ndwuCell *ndwuCellDef="let row">{{ row.ip }}</td>
+    </ng-container>
+
+    <ng-container ndwuColumnDef="status">
+      <th ndwuHeaderCell *ndwuHeaderCellDef ndwuSortHeader="status" class="col-status">Status</th>
+      <td ndwuCell *ndwuCellDef="let row">
+        <span class="status-dot" [class.online]="row.status === 'online'" [class.offline]="row.status === 'offline'"></span>
+        {{ row.status }}
+      </td>
+    </ng-container>
+
+    <ng-container ndwuColumnDef="actions">
+      <th ndwuHeaderCell *ndwuHeaderCellDef class="col-actions">
+        <span class="sb-table-visually-hidden">Actions</span>
+      </th>
+      <td ndwuCell *ndwuCellDef="let row" class="actions-cell">
+        <button
+          ndwu-icon-button
+          icon="menu_kebab_S"
+          variant="flat"
+          [attr.aria-label]="'More actions for ' + row.name"
+          (click)="onRowMenu(row)"
+        ></button>
+        <button
+          ndwu-icon-button
+          icon="trash_S"
+          variant="flat"
+          [attr.aria-label]="'Delete ' + row.name"
+          (click)="onDelete(row)"
+        ></button>
+      </td>
+    </ng-container>
+
+    <ng-container ndwuColumnDef="expandedDetail">
+      <td ndwuCell *ndwuCellDef="let row" [attr.colspan]="displayedColumns.length" class="detail-cell">
+        <div class="detail-content">
+          <strong>{{ row.name }}</strong> —
+          MAC: {{ macFor(row) }} · Signal: {{ row.status === 'online' ? '-' + dbmFor(row) + ' dBm' : 'N/A' }}
+          · Last seen: {{ row.status === 'online' ? 'now' : '2h ago' }}
+        </div>
+      </td>
+    </ng-container>
+
+    <ndwu-header-row *ndwuHeaderRowDef="displayedColumns; sticky: true" />
+    <ndwu-row *ndwuRowDef="let row; columns: displayedColumns" [class.ndwu-row--selected]="isSelected(row)" />
+    <ndwu-row
+      *ndwuRowDef="let row; columns: ['expandedDetail']; when: isDetailRow"
+      class="ndwu-row--detail"
+      [class.detail-hidden]="!isExpanded(row)"
+    />
+
+    <ng-template ndwuNoDataRow>
+      <tr>
+        <td class="no-data-cell" [attr.colspan]="displayedColumns.length">
+          <ndwu-empty-state
+            size="L"
+            pictogram="pictogram_empty"
+            header="No devices found."
+            description="Try a different filter."
+          />
+        </td>
+      </tr>
+    </ng-template>
+  </ndwu-table>
+}
+
+<ndwu-paginator
+  size="L"
+  [length]="dataSource.length()"
+  [(pageSize)]="dataSource.pageSize"
+  [(pageIndex)]="dataSource.pageIndex"
+  [pageSizeOptions]="[5, 10]"
+  [paginatorTexts]="texts.paginator"
+/>

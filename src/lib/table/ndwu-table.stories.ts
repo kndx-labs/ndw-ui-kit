@@ -11,6 +11,8 @@ import {
 } from '@ndw-ui-kit/core/table';
 import {Meta, StoryObj, moduleMetadata} from '@storybook/angular';
 import {CssTokenGroup} from '@sb/addons/css-tokens/shared';
+import {SbDeviceTableComponent} from '@sb/demos/device-table.component';
+import deviceTableTemplate from '@sb/demos/device-table.component.html?raw';
 import {
   COLUMNS,
   COLUMNS_LITERAL,
@@ -344,5 +346,36 @@ export const DetailRows: Story = {
   render: () => ({
     props: detailProps(SELECTION_ROWS),
     template: DETAIL_TABLE,
+  }),
+};
+
+export const DeviceTable: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: lines([
+          'All features together: toolbar, filter, loading skeleton, row selection, an enabled toggle,',
+          'sort, column resize and pin, detail rows, row actions, an empty state and the paginator.',
+          '',
+          '- **Data source:** `new NdwuTableDataSource<Device>({filterPredicate})` filters, sorts and pages the rows:',
+          '`[dataSource]="dataSource"`, `[(ndwuSort)]="dataSource.sort"`, and on the paginator',
+          '`[length]="dataSource.length()"`, `[(pageSize)]="dataSource.pageSize"`, `[(pageIndex)]="dataSource.pageIndex"`.',
+          '- **Kit texts:** the paginator, skeleton, pin and resize take the kit `table.*` translation keys.',
+          '- **Loading:** the skeleton has a known `aria-prohibited-attr` violation, see `Table/Skeleton`.',
+          '',
+          'The class code is in `.storybook/demos/device-table.component.ts`, the styles in its `.scss`.',
+          'Row drag is not here: it is always off on a table with `ndwuSort` (see `Table/Row Drag`).',
+        ]),
+      },
+      source: {
+        code: deviceTableTemplate.trimEnd(),
+        language: 'html',
+      },
+    },
+  },
+  decorators: [moduleMetadata({imports: [SbDeviceTableComponent]})],
+  render: () => ({
+    template: '<sb-device-table />',
   }),
 };

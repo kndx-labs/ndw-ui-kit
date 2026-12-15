@@ -184,8 +184,8 @@ export const States: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-176: button-name off, no ticket yet: a loading button hides its label and has no name
-          {id: 'button-name', enabled: false},
+          // NDWU-176: button-name skips loading buttons, no ticket yet: a loading button hides its label and has no name
+          {id: 'button-name', selector: 'button:not(.ndwu-button--loading)'},
         ],
       },
     },

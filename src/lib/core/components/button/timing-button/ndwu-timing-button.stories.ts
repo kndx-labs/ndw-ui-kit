@@ -162,8 +162,8 @@ export const States: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-190: button-name off until the loading label stays in the accessibility tree
-          {id: 'button-name', enabled: false},
+          // NDWU-190: button-name skips the loading button until its label stays in the accessibility tree
+          {id: 'button-name', selector: 'button:not(.ndwu-timing-button--loading)'},
         ],
       },
     },

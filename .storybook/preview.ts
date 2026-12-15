@@ -72,10 +72,8 @@ const preview: Preview = {
           // NDWU-176: color-contrast skips unfloated labels and select placeholders, no ticket yet: gray text is 4.11:1
           {
             id: 'color-contrast',
-            selector: [
-              '*:not(.ndwu-form-field__label:not(.ndwu-form-field__label--floating) > ndwu-floating-label)',
-              ':not(.ndwu-select__trigger-text--placeholder)',
-            ].join(''),
+            selector:
+              '*:not(.ndwu-form-field__label:not(.ndwu-form-field__label--floating) > ndwu-floating-label):not(.ndwu-select__trigger-text--placeholder)',
           },
           // aria-hidden-focus skips CDK focus-trap anchors by design: they only send focus back into the trap
           {id: 'aria-hidden-focus', selector: '[aria-hidden="true"]:not(.cdk-focus-trap-anchor)'},

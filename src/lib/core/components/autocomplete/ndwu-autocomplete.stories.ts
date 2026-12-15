@@ -461,5 +461,6 @@ export const OpenedForAccessibility: Story = {
   play: async ({canvas}) => {
     await userEvent.type(canvas.getByRole('combobox', {name: 'Search'}), 'wi');
     await expect(await screen.findByRole('listbox')).toBeVisible();
+    await expect(await screen.findByRole('option', {name: 'Wi-Fi network setup'})).toBeVisible();
   },
 };

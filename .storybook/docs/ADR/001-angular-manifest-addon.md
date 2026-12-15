@@ -2,7 +2,6 @@
 
 - Status: Accepted
 - Date: 2026-12-03
-- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/92
 
 ## Context and Problem Statement
 

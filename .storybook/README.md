@@ -90,7 +90,7 @@ home page and the registry pages, live in `src/storybook/` (see [Home page](#hom
 [`docs/ADR/`](docs/ADR/) holds the architecture decision records (ADRs) of the Storybook setup: why a part is built
 this way and which options were rejected. Kit-wide ADRs live in [`docs/architecture/ADR/`](../docs/architecture/ADR/);
 both use the same [template](../docs/architecture/ADR/000%20architecture-decision-record-template.md).
-`Date` is the merge date of the first PR listed in `Relevant PR(s)`.
+`Date` is the date the decision was first merged.
 
 | ADR | Decision |
 |---|---|

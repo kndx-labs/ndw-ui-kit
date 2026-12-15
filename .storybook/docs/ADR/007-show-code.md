@@ -2,7 +2,6 @@
 
 - Status: Accepted
 - Date: 2026-11-03
-- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/62 https://github.com/kndx-labs/ndw-ui-kit/pull/66 https://github.com/kndx-labs/ndw-ui-kit/pull/71 https://github.com/kndx-labs/ndw-ui-kit/pull/72 https://github.com/kndx-labs/ndw-ui-kit/pull/75 https://github.com/kndx-labs/ndw-ui-kit/pull/76 https://github.com/kndx-labs/ndw-ui-kit/pull/77 https://github.com/kndx-labs/ndw-ui-kit/pull/92 https://github.com/kndx-labs/ndw-ui-kit/pull/99 https://github.com/kndx-labs/ndw-ui-kit/pull/108 https://github.com/kndx-labs/ndw-ui-kit/pull/112
 
 ## Context and Problem Statement
 
@@ -81,7 +80,7 @@ How the snippet follows the controls:
 6. **`withArgsSource`**: a decorator that called `emitTransformCode`
    after every render, only for stories whose transform was
    `argsSourceTransform`, so it skipped `Widgets/Schedule Editor`, which
-   wraps the transform in its own function. Replaced in PR #92 by
+   wraps the transform in its own function. Replaced later by
    `withLiveSource`, which doesn't look at the transform at all: it skips
    only stories without their own template, with a static
    `code` or with `type: 'code'`.

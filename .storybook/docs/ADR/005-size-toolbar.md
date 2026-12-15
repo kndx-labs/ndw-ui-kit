@@ -2,7 +2,6 @@
 
 - Status: Accepted
 - Date: 2026-11-03
-- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/62 https://github.com/kndx-labs/ndw-ui-kit/pull/77 https://github.com/kndx-labs/ndw-ui-kit/pull/112
 
 ## Context and Problem Statement
 
@@ -63,8 +62,8 @@ supports only some sizes.
 
 1. **Hide the sizes a story doesn't support in the built-in toolbar.**
    Rejected: the `globalTypes` toolbar has one item list for every story.
-2. **Each story passes `{injector: inject(Injector)}` itself**, PR #62's
-   rule. Replaced in PR #77 by `sb-modal-opener`, a button component that
+2. **Each story passes `{injector: inject(Injector)}` itself**, the first
+   rule. Replaced later by `sb-modal-opener`, a button component that
    opens the story's modal (see [Modals](#modals)): `inject()` works only
    in an injection context, so a story needs a component to call `inject()`
    from. The opener is that component for every modal story, and the opener

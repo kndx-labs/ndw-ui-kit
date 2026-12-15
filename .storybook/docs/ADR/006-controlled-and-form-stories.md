@@ -2,7 +2,6 @@
 
 - Status: Accepted
 - Date: 2026-11-09
-- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/71 https://github.com/kndx-labs/ndw-ui-kit/pull/72 https://github.com/kndx-labs/ndw-ui-kit/pull/73 https://github.com/kndx-labs/ndw-ui-kit/pull/99
 
 ## Context and Problem Statement
 
@@ -105,9 +104,9 @@ Where a `*-field` story gets its form control:
    is `false`, every render would mark the form control untouched again,
    so an error the user caused by blurring would disappear when another
    arg changes.
-7. **One call that gets the control and sets its state** (PR #72's
+7. **One call that gets the control and sets its state** (the first
    `storyFormControl(key, {value, validators, disabled, touched})`).
-   Replaced in PR #73 by `getStoryFormControl` and
+   Replaced later by `getStoryFormControl` and
    `setStoryFormControlState`: a story without `disabled` / `touched` args
    now calls only the getter.
 

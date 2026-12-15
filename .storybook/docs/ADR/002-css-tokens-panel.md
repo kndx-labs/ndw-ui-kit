@@ -2,7 +2,6 @@
 
 - Status: Accepted
 - Date: 2026-11-18
-- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/74 https://github.com/kndx-labs/ndw-ui-kit/pull/119
 
 ## Context and Problem Statement
 
@@ -46,9 +45,9 @@ survive a theme switch and belong to one story.
 2. **Token rows in the Controls panel.** Rejected: the Controls panel
    renders the picker itself, so nothing outside it can remount the
    picker on reset, and the reset bug stays; the token rows also mix
-   with the component's args. An earlier commit of PR #74 worked this
-   way, with a `@sb/helpers/css-tokens` helper and
-   `docs.controls.exclude`; the PR removed all of it before merge.
+   with the component's args. An earlier version of the panel worked
+   this way, with a `@sb/helpers/css-tokens` helper and
+   `docs.controls.exclude`, and was removed before merge.
 3. **Custom "CSS tokens" panel in `.storybook/addons/css-tokens/`.**
    Accepted: its overrides win over the theme classes, reach overlays,
    survive theme switches and belong to one story, and it remounts its

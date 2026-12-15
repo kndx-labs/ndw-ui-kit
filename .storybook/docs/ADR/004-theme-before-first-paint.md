@@ -2,7 +2,6 @@
 
 - Status: Accepted
 - Date: 2026-11-03
-- Relevant PR(s): https://github.com/kndx-labs/ndw-ui-kit/pull/62 https://github.com/kndx-labs/ndw-ui-kit/pull/92
 
 ## Context and Problem Statement
 
@@ -41,8 +40,8 @@ Problems:
 
 1. **addon-themes' `withThemeByClassName`.** Rejected: it sets the class
    after render, so a dialog opened on story load had no theme.
-2. **Apply the theme only from the decorator** (the state after PR #62,
-   which added the Theme toolbar with its own decorator). Rejected: the
+2. **Apply the theme only from the decorator** (the first version of the
+   Theme toolbar with its own decorator). Rejected: the
    decorator loads with Storybook's bundles after the first paint, so a
    reload or a dark link showed a light frame first.
 3. **Head snippets in `manager-head.html` / `preview-head.html`.**

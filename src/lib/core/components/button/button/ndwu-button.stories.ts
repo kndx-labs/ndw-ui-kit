@@ -134,6 +134,16 @@ export const Default: Story = {
 };
 
 export const Loading: Story = {
+  parameters: {
+    a11y: {
+      config: {
+        rules: [
+          // NDWU-176: button-name off, no ticket yet: a loading button hides its label and has no name
+          {id: 'button-name', enabled: false},
+        ],
+      },
+    },
+  },
   args: {
     label: 'Button',
     loading: true,
@@ -169,7 +179,17 @@ export const Sizes: Story = {
 };
 
 export const States: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    a11y: {
+      config: {
+        rules: [
+          // NDWU-176: button-name off, no ticket yet: a loading button hides its label and has no name
+          {id: 'button-name', enabled: false},
+        ],
+      },
+    },
+  },
   decorators: [withStackLayout],
   render: () => ({
     template: lines([

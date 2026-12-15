@@ -165,7 +165,14 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   ],
   parameters: {
     cssTokens: CSS_TOKEN_GROUPS,
-    a11y: {config: {rules: [{id: 'aria-required-children', enabled: false}]}},
+    a11y: {
+      config: {
+        rules: [
+          // NDWU-176: aria-required-children off, no ticket yet: the role="table" host wraps a native table
+          {id: 'aria-required-children', enabled: false},
+        ],
+      },
+    },
     docs: {
       description: {
         component: [

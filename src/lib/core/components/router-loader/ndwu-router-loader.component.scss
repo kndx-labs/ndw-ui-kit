@@ -31,7 +31,7 @@
 .ndwu-router-loader__segment {
   animation-duration: var(--router-loader-duration);
   animation-timing-function: linear;
-  animation-iteration-count: infinite;
+  animation-iteration-count: infinite, infinite;
 }
 
 .ndwu-router-loader__segment--left {
@@ -257,7 +257,7 @@
 .ndwu-router-loader__led {
   animation-duration: var(--router-loader-duration);
   animation-timing-function: cubic-bezier(.33, 0, .67, 1);
-  animation-iteration-count: infinite;
+  animation-iteration-count: infinite, infinite;
 }
 
 .ndwu-router-loader__led--0 {

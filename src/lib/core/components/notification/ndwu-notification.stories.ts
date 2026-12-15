@@ -1,5 +1,6 @@
 import {NDWU_NOTIFICATION_VARIANT, NdwuNotificationComponent, NdwuNotificationVariant} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {textArgType} from '@sb/helpers/arg-types';
 import {withNarrowLayout, withStackLayout} from '@sb/helpers/story-layout';
@@ -19,6 +20,20 @@ interface HeaderVariantExample extends VariantExample {
 
 const VARIANTS = Object.values(NDWU_NOTIFICATION_VARIANT);
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all variants',
+    keys: ['notification-text'],
+  },
+  ...VARIANTS.map((variant) => {
+    return {
+      title: variant,
+      keys: [`notification-${variant}-bg`, `notification-${variant}-icon`],
+      if: {arg: 'variant', eq: variant},
+    };
+  }),
+];
 
 const VARIANT_EXAMPLES: readonly VariantExample[] = [
   {variant: NDWU_NOTIFICATION_VARIANT.INFO, message: 'Info notification'},
@@ -52,6 +67,7 @@ const meta: Meta<NdwuNotificationComponent> = {
   component: NdwuNotificationComponent,
   tags: ['autodocs'],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         // @dprint-ignore

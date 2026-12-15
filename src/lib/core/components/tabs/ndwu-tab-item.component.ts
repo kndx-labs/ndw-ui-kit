@@ -45,7 +45,9 @@ export class NdwuTabItemComponent {
   protected readonly localizedLabel = computed(() => {
     this.langChange();
 
-    return this.translation.instant(this.label());
+    const label = this.label();
+
+    return label ? this.translation.instant(label) : '';
   });
 
   protected readonly hostClass = computed(() => {

@@ -196,8 +196,10 @@ const meta: Meta<TabsStoryArgs> = {
     tabs: {
       control: 'object',
       description: [
-        'Tabs to show: `id`, `label` (an l10n key, localized for display)',
-        'and optional `panelId` (sets `aria-controls`), `icon`, `badge`, `badgeTone`, `disabled`, `widthMode`.',
+        'Tabs to show: `id`, `label` (an l10n key, localized for display) and',
+        'optional `panelId` (sets `aria-controls`; the selected tab\'s panel must be in',
+        'the DOM, other panels may be absent, e.g. rendered with `@if`), `icon`,',
+        '`badge`, `badgeTone`, `disabled`, `widthMode`.',
         'The item inputs below replace these fields of the first tab',
       ].join(' '),
     },

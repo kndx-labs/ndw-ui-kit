@@ -8,7 +8,11 @@ export type NdwuTabWidthMode = 'content' | 'fixed';
 export interface NdwuTabItem {
   id: string;
   label: string;
-  /** Id of the tab panel element, set as `aria-controls` on the tab. */
+  /**
+   * Id of the tab panel element, set as `aria-controls` on the tab.
+   * The element must be in the DOM while the tab is selected;
+   * panels of unselected tabs may be absent (e.g. rendered with `@if`).
+   */
   panelId?: string;
   icon?: NdwuIconName | null;
   badge?: string | null;

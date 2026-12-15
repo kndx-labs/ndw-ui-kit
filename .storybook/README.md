@@ -79,7 +79,7 @@ home page and the registry pages, live in `src/storybook/` (see [Home page](#hom
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `main.ts` | Story globs `src/storybook/**/*.mdx`, `src/storybook/**/*.stories.ts`, `src/lib/**/*.stories.ts`; addons: the local `addons/angular-manifest/preset.ts` (before docs), docs, a11y, themes, `@storybook/addon-mcp` (a11y runs [axe](https://github.com/dequelabs/axe-core), an automated accessibility checker, on every story and lists the violations, such as low text contrast, in the Accessibility panel); serves `src/lib/assets` at `/assets` and `src/storybook/assets` at `/sb-assets`; telemetry off; `angularFilterNonInputControls`, `componentsManifest`; `managerHead` / `previewHead`: when the URL `globals` hold `theme:dark`, the manager gets `color-scheme: dark` on `html`, the preview gets `ndwu-theme-dark` on `html` and the `--ndwu-color-gray-0` background | Icons, pictograms and fonts use `assets/...` URLs, so the assets folder must be served at `/assets`. The filter keeps Compodoc's public non-input members out of the controls. `componentsManifest` and the preset give the MCP server its component manifest. The head snippets run before the first paint, so a reload or a dark link shows no light frame before the scripts load; the kit stylesheet is render-blocking and comes right after the preview head, so the token already has its dark value. They live here instead of `manager-head.html` / `preview-head.html`, so the whole config is in one file |
-| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size global, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults (`test: 'error'`), `storySort` with `Introduction`, then `Guides`, then `Registries` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/` |
+| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Size global, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults (`test: 'error'`, `color-contrast` / `aria-hidden-focus` `selector` narrowings, see [Accessibility checks](#accessibility-checks)), `storySort` with `Introduction`, then `Guides`, then `Registries` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/` |
 | `manager.ts` | `addons.setConfig` with the theme from the URL `globals` (`theming/storybook-themes.ts`); on `SET_GLOBALS` / `GLOBALS_UPDATED` switches it with `api.setOptions`; imports `./addons/css-tokens/register` | The Storybook UI follows the Theme toolbar. Starting with the URL theme keeps a dark link from opening light |
 | `providers.ts` | `provideHttpClient()`, `provideNdwuAllIcons()` | Separate, so later providers (e.g. localization) are added here without touching `preview.ts`. Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
 | `styles.scss` | Kit theme with font faces, Storybook fixes, layout and overlay classes for stories; see [styles.scss](#stylesscss) | The theme as the playground uses it |
@@ -384,6 +384,7 @@ a11y: {
 | `// NDWU-<id>: <rule> off until <cause>` | A ticket fixes the cause; it turns the rule back on |
 | `// NDWU-176: <rule> off, no ticket yet: <cause>` | A library issue without a ticket yet |
 | `// <rule> off by design: <reason>` | Not a defect, such as disabled content (WCAG 1.4.3 exempts inactive UI) |
+| `// NDWU-<id>: <rule> skips <elements>, no ticket yet: <cause>`, `// <rule> skips <elements> by design: <reason>` | A `selector` entry that skips only the failing elements, such as `{id: 'button-name', selector: 'button:not(.ndwu-button--loading)'}` |
 
 Use meta `parameters` only when every story of the file fails the same rule. A cause shared by many stories gets a
 `selector` that skips only the failing elements in `preview.ts` instead of a switch per story: `color-contrast` skips
@@ -393,7 +394,8 @@ these narrowings; if it then fails on them, repeat the `preview.ts` entries in i
 
 Known gaps:
 
-- When axe itself throws, the story passes; the error is only logged.
+- When axe itself throws (for example on a bad `selector`), the story passes and CI prints nothing; the error shows
+  only in the Accessibility panel.
 - Only the light theme, the default size and the default locale are checked; docs pages are not run.
 - Overlays are checked only in stories whose `play` opens them (see [Overlays](#overlays)).
 - `@storybook/test-runner` 0.26.1 is the last version for Storybook 10 and is archived; with a move to Vite it gives

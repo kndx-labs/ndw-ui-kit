@@ -131,7 +131,7 @@ Titles follow the entry point: `Core/<Name>`, `Core/<Group>/<Name>` for families
   `src/storybook/introduction/introduction.cards.ts`.
 - The Accessibility panel runs axe on every story, and CI fails on any violation (`yarn test:storybook`). To turn off
   a rule for one story, add `{id: '<rule-id>', enabled: false}` to `parameters.a11y.config.rules` with a one-line
-  comment naming the ticket: [Accessibility checks](.storybook/README.md#accessibility-checks).
+  comment in one of the forms in [Accessibility checks](.storybook/README.md#accessibility-checks).
 
 Everything else (args, descriptions, CSS tokens, controlled inputs, forms, overlays, dialogs): [Story
 recipes](.storybook/README.md#story-recipes).
@@ -245,8 +245,8 @@ secondary entry point. New tokenized components follow the
 ### Checks before a PR
 
 CI (`.github/workflows/ci.yml`) runs lint, tests, the release build and the Storybook accessibility check on every
-pull request. Run `yarn prepare` once to install the Husky git hooks; they don't run these checks, so run them
-yourself before you push:
+pull request to `master`. Run `yarn prepare` once to install the Husky git hooks; they don't run these checks, so run
+them yourself before you push:
 
 ```shell
 yarn lint-all

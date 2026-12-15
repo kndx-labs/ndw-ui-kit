@@ -136,6 +136,10 @@ export class NdwuSelectComponent<T = NdwuOption> implements NdwuControl {
       return explicitLabelledby;
     }
 
+    if (this.ariaLabel().length > 0) {
+      return null;
+    }
+
     return this.formField?.hasLabel() ? this.formField.labelId() : null;
   });
 

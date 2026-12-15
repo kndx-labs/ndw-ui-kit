@@ -68,6 +68,7 @@ class FrameReadonlyTestHostComponent {}
       }
       <ndwu-select
         [options]="options"
+        [ariaLabel]="ariaLabel"
         [ariaLabelledby]="explicitLabelledby"
       />
     </ndwu-form-field>
@@ -75,6 +76,7 @@ class FrameReadonlyTestHostComponent {}
 })
 class SelectLabelTestHostComponent {
   public showLabel = true;
+  public ariaLabel = '';
   public explicitLabelledby: string | null = null;
   public readonly options: readonly NdwuOption[] = [];
 }
@@ -213,6 +215,28 @@ describe('NdwuFormFieldComponent control state integration', () => {
   it('uses explicit ariaLabelledby before the form-field label', () => {
     const fixture = TestBed.createComponent(SelectLabelTestHostComponent);
 
+    fixture.componentInstance.explicitLabelledby = 'explicit-label';
+    fixture.detectChanges();
+
+    expect(getSelectTrigger(fixture).getAttribute('aria-labelledby')).toBe('explicit-label');
+  });
+
+  it('uses ariaLabel instead of the form-field label', () => {
+    const fixture = TestBed.createComponent(SelectLabelTestHostComponent);
+
+    fixture.componentInstance.ariaLabel = 'Custom name';
+    fixture.detectChanges();
+
+    const trigger = getSelectTrigger(fixture);
+
+    expect(trigger.getAttribute('aria-label')).toBe('Custom name');
+    expect(trigger.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('keeps explicit ariaLabelledby when ariaLabel is set', () => {
+    const fixture = TestBed.createComponent(SelectLabelTestHostComponent);
+
+    fixture.componentInstance.ariaLabel = 'Custom name';
     fixture.componentInstance.explicitLabelledby = 'explicit-label';
     fixture.detectChanges();
 

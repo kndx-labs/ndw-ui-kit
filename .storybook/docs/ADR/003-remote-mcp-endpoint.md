@@ -6,7 +6,8 @@
 
 ## Context and Problem Statement
 
-The MCP server of `@storybook/addon-mcp` runs only on the dev server
+The MCP server of `@storybook/addon-mcp` (MCP, the Model Context
+Protocol, lets AI agents call tools) runs only on the dev server
 (`yarn storybook`). The static build and the published Storybook serve
 files only, so an agent needs a running local Storybook of the kit
 repository. Goal: agents read the kit's component docs from the
@@ -15,13 +16,13 @@ published Storybook, without a local Storybook (PR #96).
 The published Storybook is a Cloudflare Pages project (the Storybook
 Pages project below). Serving MCP from it needs a server-side `/mcp`
 endpoint there. The endpoint can read the manifests the static build
-already contains: `manifests/components.json`
-([ADR 001](001-angular-manifest-addon.md)) and `manifests/docs.json`, the
-manifest of the MDX docs pages. `@storybook/mcp` is a separate package
+already contains: `manifests/components.json`, built by the kit's own
+preset in `.storybook/addons/angular-manifest/`, and `manifests/docs.json`,
+the manifest of the MDX docs pages. `@storybook/mcp` is a separate package
 with the docs tools of the addon (`docs-list`, `docs-show`,
 `docs-show-story`); it exports `createStorybookMcpHandler`, a request
-handler that runs outside Storybook. The addon does not depend on it: its
-own bundle contains the same tools.
+handler that runs outside Storybook. The addon does not depend on
+`@storybook/mcp`: the addon's own bundle contains the same tools.
 
 Server code on Pages runs as a worker in workerd, the Cloudflare Workers
 runtime, not in Node. Node built-ins (`node:*` imports) are available
@@ -37,7 +38,9 @@ only through a compatibility flag, a Cloudflare runtime switch such as
 ## Considered Options
 
 The decision answers three questions: where MCP runs, how the worker
-gets past the load failure, and where `nodejs_compat` is set.
+avoids the load failure, and where `nodejs_compat` is set. Options
+marked "Not evaluated" are listed for the record: PR #96 did not
+compare them with the chosen option.
 
 Where MCP runs:
 
@@ -45,40 +48,41 @@ Where MCP runs:
    goal.
 2. **Serve only the static manifests.** The published build already
    serves `manifests/components.json` and `manifests/docs.json` as files.
-   Not weighed in PR #96; an agent would read the raw JSON, without the
+   Not evaluated in PR #96: an agent would read the raw JSON, without the
    docs tools.
 3. **Deploy the Storybook another way**: as a Cloudflare Worker with
-   static assets, or with `wrangler pages deploy` from CI. Not weighed in
+   static assets, or with `wrangler pages deploy` from CI. Not evaluated in
    PR #96. A Worker can take `nodejs_compat` from its own config file in
    the repo. Either way changes the Storybook deployment: a new
    Cloudflare project for the Worker, or a deploy workflow with a
    Cloudflare API token for `wrangler pages deploy`.
-4. **A worker in the Storybook Pages project, Pages advanced mode.** In
+4. **Pages Functions in a `functions/` folder.** Not evaluated in PR #96.
+5. **A worker in the Storybook Pages project, Pages advanced mode.** In
    advanced mode a `_worker.js` file in the build output handles
    server-side requests, and `_routes.json` lists the paths that invoke
    it. Chosen.
 
-How the worker gets past the load failure:
+How the worker avoids the load failure:
 
-5. **`@storybook/mcp` as published.** Rejected: the worker fails to load
+6. **`@storybook/mcp` as published.** Rejected: the worker fails to load
    (the first constraint above).
-6. **Strip or replace the banner at bundle time**: an esbuild `define`
+7. **Strip or replace the banner at bundle time**: an esbuild `define`
    for `import.meta.url` or a plugin in
-   `scripts/build-storybook-worker.ts`. Not weighed in PR #96. It would
+   `scripts/build-storybook-worker.ts`. Not evaluated in PR #96. It would
    leave the installed package unpatched, but would still depend on the
    banner of the installed version.
-7. **A Yarn patch that deletes the banner from `dist/index.js`.** Chosen.
+8. **A Yarn patch that deletes the banner from `dist/index.js`.** Chosen.
 
 Where `nodejs_compat` is set:
 
-8. **A root `wrangler.toml`**, the Cloudflare config file, in the repo.
+9. **A root `wrangler.toml`**, the Cloudflare config file, in the repo.
    Rejected: PR #96 notes it would also apply to the playground, the
    other Pages project built from this repository. A Pages
    `wrangler.toml` sets the build output directory and the compatibility
    flags of the project that reads it, so the playground would get the
    Storybook settings.
-9. **A setting of the Storybook Pages project**, outside the repo.
-   Chosen.
+10. **A setting of the Storybook Pages project**, outside the repo.
+    Chosen.
 
 ## Decision Outcome
 
@@ -118,7 +122,7 @@ deletes the banner from `dist/index.js`: the imports of `node:url`,
 other package in `yarn.lock` depends on `@storybook/mcp`, so no
 `resolutions` entry is needed, and the addon on the dev server is not
 affected. `@storybook/mcp` is pinned to `10.6.5`, the version `storybook`
-(`~10.6.5`) resolves to now; no check keeps the two versions in step.
+(`~10.6.5`) resolves to now; nothing checks that the two versions match.
 `@cloudflare/workers-types` is a devDependency.
 
 The Storybook Pages project needs the `nodejs_compat` compatibility flag
@@ -139,16 +143,16 @@ How to connect the endpoint and check it locally:
 - Preview deployments get the endpoint too.
 - Static traffic does not invoke the worker: `_routes.json` sends only
   `/mcp` to it, and Pages serves every other path as a static file.
-- The endpoint reuses the manifest the `angular-manifest` preset builds
-  ([ADR 001](001-angular-manifest-addon.md)).
+- The endpoint builds no manifest of its own: it reuses the
+  `manifests/components.json` that the static build already contains.
 
 ### Cons:
 
 - A patched third-party `dist` file, tied to `@storybook/mcp` `10.6.5`:
   bump `@storybook/mcp` together with `storybook`, then re-check the patch
   against the new `dist/index.js`. `storybook` is a `~10.6.5` range, so a
-  lockfile refresh can move it past the pinned `@storybook/mcp`; nothing
-  checks that the two versions match.
+  lockfile refresh can install a `storybook` newer than the pinned
+  `@storybook/mcp`; nothing checks that the two versions match.
 - A required setting lives in the Storybook Pages project, not in the repo;
   without `nodejs_compat` the Storybook deployment fails to publish.
 - The endpoint is public: every production and preview deployment of the

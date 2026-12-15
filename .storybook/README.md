@@ -56,7 +56,7 @@ How the Storybook setup of the kit is built, and [how to write stories](#story-r
 │   └── css-tokens/
 │       ├── shared.ts                 Ids, channel events, types, group filter, override map helpers (no imports)
 │       ├── register.ts               Registers the "CSS tokens" panel in the manager
-│       ├── panel.ts                  Manager panel: rows, picker, reset, per-story session overrides
+│       ├── panel.ts                  Manager panel: rows, picker, reset, per-story overrides until reload
 │       └── preview.ts                Preview side: applies overrides in one !important rule, reports defaults and computed values
 ├── docs/
 │   └── ADR/                          Storybook-only architecture decision records, see Decisions
@@ -90,17 +90,18 @@ home page and the registry pages, live in `src/storybook/` (see [Home page](#hom
 [`docs/ADR/`](docs/ADR/) holds the architecture decision records (ADRs) of the Storybook setup: why a part is built
 this way and which options were rejected. Kit-wide ADRs live in [`docs/architecture/ADR/`](../docs/architecture/ADR/);
 both use the same [template](../docs/architecture/ADR/000%20architecture-decision-record-template.md).
+`Date` is the merge date of the first PR listed in `Relevant PR(s)`.
 
 | ADR | Decision |
 |---|---|
 | [001](docs/ADR/001-angular-manifest-addon.md) | Local `angular-manifest` preset instead of `storybook-addon-angular-manifest` for the component manifest of the MCP server |
-| [002](docs/ADR/002-css-tokens-panel.md) | Own "CSS tokens" panel instead of `storybook-addon-cssprops` |
+| [002](docs/ADR/002-css-tokens-panel.md) | Custom "CSS tokens" panel instead of `storybook-addon-cssprops` |
 | [003](docs/ADR/003-remote-mcp-endpoint.md) | Remote docs MCP endpoint on a Cloudflare Pages worker, with a Yarn patch of `@storybook/mcp` |
-| [004](docs/ADR/004-theme-before-first-paint.md) | Theme before the first paint (`managerHead` / `previewHead`), own `withTheme` instead of `withThemeByClassName`, themed manager and docs container |
+| [004](docs/ADR/004-theme-before-first-paint.md) | Theme before the first paint (`managerHead` / `previewHead`), a custom `withTheme` decorator instead of `withThemeByClassName`, themed manager and docs container |
 | [005](docs/ADR/005-size-toolbar.md) | Size toolbar through `NDWU_SIZE_TOKEN`; modal openers pass their injector |
 | [006](docs/ADR/006-controlled-and-form-stories.md) | Controlled inputs through `withControlledArgs`; every `*-field` story bound to a `FormControl`; native form helpers |
 | [007](docs/ADR/007-show-code.md) | "Show code" as copyable plain markup: `argsSourceTransform`, `excludeDecorators` with layout in decorators, literal templates in fixed stories, `withLiveSource`, the service call for modals, demo `.html` files through `?raw` |
-| [008](docs/ADR/008-locale-toolbar.md) | Locale toolbar (`English`, `Deutsch`, `no localization`) over ngx-translate, providers added per story; `withTranslations` for a story's own keys |
+| [008](docs/ADR/008-locale-toolbar.md) | Locale toolbar (`English`, `Deutsch`, `no localization`) through ngx-translate, providers added per story; `withTranslations` for a story's own keys |
 
 ## Files
 
@@ -111,7 +112,7 @@ both use the same [template](../docs/architecture/ADR/000%20architecture-decisio
 | `main.ts` | Story globs `src/storybook/**/*.mdx`, `src/storybook/**/*.stories.ts`, `src/lib/**/*.stories.ts`, `src/charts/**/*.stories.ts`; addons: the local `addons/angular-manifest/preset.ts` (before docs), docs, a11y, themes, `@storybook/addon-mcp` (a11y runs [axe](https://github.com/dequelabs/axe-core), an automated accessibility checker, on every story and lists the violations, such as low text contrast, in the Accessibility panel); serves `src/lib/assets` at `/assets` and `src/storybook/assets` at `/sb-assets`; telemetry off; `angularFilterNonInputControls`, `componentsManifest`; `managerHead` / `previewHead`: when the URL `globals` hold `theme:dark`, the manager gets `color-scheme: dark` on `html`, the preview gets `ndwu-theme-dark` on `html` and the `--ndwu-color-gray-0` background | Icons, pictograms and fonts use `assets/...` URLs, so the assets folder must be served at `/assets`. The filter keeps Compodoc's public non-input members out of the controls. `componentsManifest` and the preset give the MCP server its component manifest ([ADR 001](docs/ADR/001-angular-manifest-addon.md)). The head snippets apply the dark theme before the first paint ([ADR 004](docs/ADR/004-theme-before-first-paint.md)) |
 | `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Locale, Size, Tap areas and Interaction panel globals, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults with `sb-debug-panel` excluded from the checks, `storySort` with `Introduction`, then `Guides`, then `Registries` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/`. `excludeDecorators` keeps the decorators out of "Show code" ([ADR 007](docs/ADR/007-show-code.md)) |
 | `manager.ts` | `addons.setConfig` with the theme from the URL `globals` (`theming/storybook-themes.ts`); on `SET_GLOBALS` / `GLOBALS_UPDATED` switches it with `api.setOptions`; imports `./addons/css-tokens/register` | The Storybook UI follows the Theme toolbar ([ADR 004](docs/ADR/004-theme-before-first-paint.md)) |
-| `providers.ts` | `STORYBOOK_PROVIDERS`: `provideHttpClient()`, `provideNdwuAllIcons()`. For the Locale toolbar: `SB_LOCALES` (`en`, `de`), `SB_DEFAULT_LOCALE`, `isSbLocale` and `localizationProviders(locale)`: `provideTranslateService` with a loader over the playground `en` / `de` dictionaries and fallback `en`, plus `provideNdwuNgxTranslate()` | Separate, so later providers are added here without touching `preview.ts`. The localization providers are not root providers, so `no localization` runs without them ([ADR 008](docs/ADR/008-locale-toolbar.md)). Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
+| `providers.ts` | `STORYBOOK_PROVIDERS`: `provideHttpClient()`, `provideNdwuAllIcons()`. For the Locale toolbar: `SB_LOCALES` (`en`, `de`), `SB_DEFAULT_LOCALE`, `isSbLocale` and `localizationProviders(locale)`: `provideTranslateService` with a loader over the playground `en` / `de` dictionaries and fallback `en`, plus `provideNdwuNgxTranslate()` | Separate, so later providers are added here without touching `preview.ts`. The localization providers are not in `STORYBOOK_PROVIDERS`: `withLocale` adds them per Locale item, so `no localization` runs without them ([ADR 008](docs/ADR/008-locale-toolbar.md)). Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
 | `styles.scss` | Kit theme with font faces, charts tokens, Storybook fixes, layout and overlay classes for stories; see [styles.scss](#stylesscss) | The theme as the playground uses it |
 | `tsconfig.json` | Own TS project for `.storybook/**` (except `addons/angular-manifest/**` and `pages/**`, which have their own), `src/lib/**/*.stories.ts`, `src/charts/**/*.stories.ts`, `src/storybook/**`; kit entry-point aliases and `@ndw-ui-kit/charts`; `@sb/*` → `.storybook/*` | `tsconfig.lib.json` and `tsconfig.charts.lib.json` exclude stories, so they don't reach the packages; this project lets ESLint (`projectService`) and the Storybook builder still type-check them |
 | `typings.d.ts` | Declares `*/documentation.json` and `*.html?raw` | The file exists only after Compodoc ran; the declaration keeps `yarn lint:ts` green on a fresh clone. `?raw` imports have no type otherwise |
@@ -153,7 +154,7 @@ The order in `preview.ts` is `applicationConfig`, `withLocale`, `withSizeProvide
 | `with-live-source.decorator.ts` | After every render emits the story template (without decorators when `excludeDecorators` is on) through `emitTransformCode`; skips stories without their own template (`userDefinedTemplate` false), with a static `docs.source.code` or with `type: 'code'` | Storybook emits the snippet only when the template text changes ([ADR 007](docs/ADR/007-show-code.md)) |
 | `with-size.decorator.ts` | Size toolbar (`component default`, S, L, XL, XXL); for a size from the story's `parameters.sizes` wraps the story in `sb-size-provider`, for any other size shows a "not supported" note above the story | Components read size through `NDWU_SIZE_TOKEN` (as inside `ndwu-form-container`), not through a class. `component default` adds no wrapper, so each component shows its own default ([ADR 005](docs/ADR/005-size-toolbar.md)) |
 | `with-css-tokens.decorator.ts` | On every render passes the story id, its `parameters.cssTokens` groups, args and view mode to `addons/css-tokens/preview.ts` | Only reports what is rendered; the preview module keeps the panel's last overrides ([ADR 002](docs/ADR/002-css-tokens-panel.md)) |
-| `size-provider.component.ts` | `display: contents` component that provides `NDWU_SIZE_TOKEN` as `() => sbToolbarSize()` | A signal getter, so a switch between two sizes the story supports needs no remount. Modals get the size only with `{injector}` (see [Dialogs and drawers](#dialogs-and-drawers), [ADR 005](docs/ADR/005-size-toolbar.md)) |
+| `size-provider.component.ts` | `display: contents` component that provides `NDWU_SIZE_TOKEN` as `() => sbToolbarSize()` | A signal getter, so on the story's own page a switch between two sizes the story supports needs no remount. Modals get the size only with `{injector}` (see [Dialogs and drawers](#dialogs-and-drawers), [ADR 005](docs/ADR/005-size-toolbar.md)) |
 | `locale-provider.component.ts` | `display: contents` component that calls `TranslateService.use()` with its `sbToolbarLocale` input whenever the input changes | `withLocale` sets the input from the toolbar, so the story's language follows the Locale toolbar ([ADR 008](docs/ADR/008-locale-toolbar.md)) |
 | `debug-panel/debug-panel.component.*` | `sb-debug-panel`: a draggable, collapsible panel in the light theme with the focused-control state per `NDWU_INTERACTION_FOCUS_TYPES` and the blocking-overlay state from `NdwuInteractionRegistry`, and the open modal count from `NdwuModalService`; keeps its position and collapsed state in `localStorage` | Ported from the playground's interaction debug panel (`src/playground/app/components/interaction-debug-panel/`), with its own `localStorage` keys |
 
@@ -210,7 +211,7 @@ Story-only components for wiring a story template can't hold (handlers, state). 
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `addons/angular-manifest/*` | Local preset that serves `/manifests/components.json` through the `experimental_manifests` hook: selectors from Compodoc, story snippets from a static evaluation of `render` / `template` with `argsSourceTransform`, import lines from the entry points, inputs, outputs and referenced types; API-only entries for components without stories; cached by file mtime. `@storybook/addon-mcp` serves it to AI agents. How it works, what the evaluator supports and why a story gets no snippet: `addons/angular-manifest/README.md` | Local preset instead of `storybook-addon-angular-manifest` ([ADR 001](docs/ADR/001-angular-manifest-addon.md)) |
-| `addons/css-tokens/*` | "CSS tokens" panel. `panel.ts` keeps overrides per story id in `useAddonState` (session only) and sends the story's map on change and on mount; `register.ts` re-sends it on `STORY_PREPARED`, also while the panel is hidden; `preview.ts` keeps the last map, writes the active groups' values into `<style id="sb-css-tokens">` (`:root, .ndwu-theme-light, .ndwu-theme-dark`, `!important`) and reports each token's `:root` text and its computed value on `body`. The tab is hidden by `disabled` when a story has no `cssTokens` or has Controls disabled | Own panel instead of `storybook-addon-cssprops`; its picker reset fix and implementation constraints ([ADR 002](docs/ADR/002-css-tokens-panel.md)) |
+| `addons/css-tokens/*` | "CSS tokens" panel. `panel.ts` keeps overrides per story id in `useAddonState` (until reload) and sends the story's map on change and on mount; `register.ts` re-sends it on `STORY_PREPARED`, also while the panel is hidden; `preview.ts` keeps the last map, writes the shown groups' values into `<style id="sb-css-tokens">` (`:root, .ndwu-theme-light, .ndwu-theme-dark`, `!important`) and reports each token's `:root` text and its computed value on `body`. The tab is hidden by `disabled` when a story has no `cssTokens` or has Controls disabled | Custom panel instead of `storybook-addon-cssprops`; its picker reset fix and implementation constraints ([ADR 002](docs/ADR/002-css-tokens-panel.md)) |
 
 ### Home page
 
@@ -362,7 +363,8 @@ A component family without a pattern yet (table): the first PR of the family add
 ### Wiring between components
 
 A story that shows wiring between components (`Core/Checkbox` `Indeterminate`) may keep state in `props` as signals.
-Their names must not match any arg ([ADR 006](docs/ADR/006-controlled-and-form-stories.md)).
+Its bindings must not have the form `argsToTemplate` writes (`[name]="name"`, `(name)="name($event)"`) or the form
+`{{ name }}`: `argsSourceTransform` rewrites or drops such a binding ([ADR 006](docs/ADR/006-controlled-and-form-stories.md)).
 
 ### Viewport
 

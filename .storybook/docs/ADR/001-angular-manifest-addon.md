@@ -7,7 +7,8 @@
 ## Context and Problem Statement
 
 `@storybook/addon-mcp` gives AI agents the kit's components through the
-Storybook MCP server, so they no longer have to read the library sources.
+Storybook MCP server (MCP, the Model Context Protocol, lets AI agents
+call tools), so they no longer have to read the library sources.
 The server serves a component manifest at `/manifests/components.json`.
 Storybook builds it when `features.componentsManifest` is on, from the
 `experimental_manifests` preset hook.
@@ -17,27 +18,42 @@ For an agent to write correct code, the manifest must carry real selectors
 with a correct "required" flag, import lines from the kit entry points,
 referenced types and story snippets.
 
-Storybook generates the component manifest only in some frameworks. Its
-[framework support table](https://storybook.js.org/docs/ai/reference/manifests#framework-support)
-lists `@storybook/angular` (Webpack), the framework the kit uses, as not
-supported; `@storybook/angular-vite` generates it by default. In
-Storybook 10.6.5 the only `experimental_manifests` hook among the
-installed Storybook packages is the one in `@storybook/addon-docs`, and
-it only adds MDX docs and attaches them to components already in the
-manifest. The third-party `storybook-addon-angular-manifest` builds this
-manifest for Angular, but it broke attribute selectors (`<ndwu-button>`
-instead of `<button ndwu-button>`), built snippets from args only and
-marked every input as required.
+Storybook does not build this manifest for the kit's framework,
+`@storybook/angular` (Webpack):
+
+- the
+  [framework support table](https://storybook.js.org/docs/ai/reference/manifests#framework-support)
+  lists `@storybook/angular` as not supported;
+  `@storybook/angular-vite` generates the manifest by default;
+- in Storybook 10.6.5 only `@storybook/addon-docs`, among the
+  installed Storybook packages, has an `experimental_manifests` hook.
+  That hook only adds MDX docs and attaches them to components already
+  in the manifest;
+- the third-party `storybook-addon-angular-manifest` builds this
+  manifest for Angular, but with three defects: it broke attribute
+  selectors (`<ndwu-button>` instead of `<button ndwu-button>`), built
+  snippets from args only and marked every input as required.
 
 ## Considered Options
 
+Options marked "Not evaluated" are listed for the record: PR #92 did
+not compare them with the chosen option.
+
 1. **Third-party `storybook-addon-angular-manifest`.** Rejected: the
-   defects above.
-2. **Patch or fork `storybook-addon-angular-manifest`.** Not weighed in
-   PR #92. Snippets from the story code, not from args, are the largest
-   part of the local preset (`static-eval.ts`); a patch would have to add
-   them to the third-party code too.
-3. **Local preset in `.storybook/addons/angular-manifest/`.** Chosen.
+   three defects listed in the Context.
+2. **Patch or fork `storybook-addon-angular-manifest`.** Not evaluated
+   in PR #92. Snippets from the story code, not from args, are the
+   largest part of the local preset (`static-eval.ts`); a patch would
+   have to add them to the third-party code too.
+3. **Run the stories**, in Node or in a headless browser, instead of
+   reading their code. Not evaluated in PR #92. In Node it would need
+   a separate build of each story file with its imports: the kit
+   components, Angular and Storybook packages.
+4. **Move to `@storybook/angular-vite`**, which generates the manifest
+   itself. Not evaluated in PR #92: that framework needs Angular 21,
+   and the kit is on Angular 20. The move is planned with the
+   Angular 21 upgrade ([README → Build](../../README.md#build)).
+5. **Local preset in `.storybook/addons/angular-manifest/`.** Chosen.
 
 ## Decision Outcome
 
@@ -55,11 +71,15 @@ pages attached to a story file would be missing from the manifest.
 
 The preset generates:
 
-- the selector: Compodoc `selector`, parsed with `CssSelector` from
-  `@angular/compiler`;
-- story snippets: a static evaluation of each story's `render` / `template`,
-  then the story's "Show code" transform (`argsSourceTransform` when it has
-  none);
+- the selector: the `selector` from Compodoc (a documentation generator
+  whose JSON describes each component's API), parsed with `CssSelector`
+  from `@angular/compiler`;
+- story snippets: a static evaluation of each story's `render` /
+  `template`, then the source transform that "Show code" uses,
+  `parameters.docs.source.transform` of the story, else of the meta;
+  without one, `argsSourceTransform`
+  ([`args-to-source.ts`](../../helpers/args-to-source.ts)), which
+  writes the current arg values into the template;
 - the import line: the story's own `@ndw-ui-kit/*` import, else the
   `@ndw-ui-kit/*` aliases in `paths` of `.storybook/tsconfig.json` whose
   folder has an `ng-package.json`, e.g. `@ndw-ui-kit/core/popover`; a
@@ -73,13 +93,12 @@ The preset generates:
 Stories build their templates in TypeScript: `render(args)`, helpers,
 `.map`, imports from other files. The manifest hook runs in the Storybook
 Node process, where the preset only parses story files (`loadCsf`);
-webpack bundles them for the browser preview. Running them in Node would
-need a separate build of each story file with its imports: the kit
-components, Angular and Storybook packages. So snippets come from a
-static evaluator, `static-eval.ts`, that reads the code and computes the
-values. PR #92 did not weigh running the stories, in Node or in a
-headless browser. A story can still set `parameters.docs.source.code` by
-hand; that code comes before the evaluated `render`.
+webpack bundles the story files for the browser preview. Running the
+stories in Node would need a separate build of each story file with its
+imports: the kit components, Angular and Storybook packages. So snippets
+come from a static evaluator, `static-eval.ts`, that reads the code and
+computes the values. A story can still set `parameters.docs.source.code`
+by hand; that code comes before the evaluated `render`.
 
 The result is cached in memory, keyed by the story ids and the
 modification times of the files it reads.
@@ -96,13 +115,11 @@ in [the preset's README](../../addons/angular-manifest/README.md).
 
 - Agents get real selectors (`<button ndwu-button …>`), imports from the kit
   entry points and referenced types.
-- Snippets come from the story code, not from args only, through the same
-  transform as "Show code".
+- Snippets come from the story code, not from args only, through the
+  same transform as "Show code"; the Cons show where the two still differ.
 - "Required" matches `input.required()`.
 - Components without stories still get an API-only entry with the import
   line.
-- The static build contains `manifests/components.json`, which the remote
-  MCP endpoint reads ([ADR 003](003-remote-mcp-endpoint.md)).
 
 ### Cons:
 
@@ -110,10 +127,10 @@ in [the preset's README](../../addons/angular-manifest/README.md).
   upgrades.
 - It depends on `experimental_manifests`, a hook Storybook names as
   experimental.
-- The evaluator understands only part of TypeScript
-  ([the list](../../addons/angular-manifest/README.md#supported-subset)).
+- The evaluator understands only a subset of TypeScript
+  ([the supported subset](../../addons/angular-manifest/README.md#supported-subset)).
   Two cases give a missing or a wrong snippet:
-  - a story's `render` uses code outside that part: the story gets no
+  - a story's `render` uses code outside that subset: the story gets no
     snippet, and the log shows
     `angular-manifest: no snippet for <id>: <reason>`;
   - the evaluator can't compute the story object itself
@@ -121,9 +138,15 @@ in [the preset's README](../../addons/angular-manifest/README.md).
     `render` or the meta args instead, with no log line, so it may not
     match the story.
 - The evaluator can't resolve an `.html?raw` import: a story whose code or
-  template comes from one gets the demo host element or no snippet. Story
-  files without `meta.component`, such as the modal ones, are skipped.
-- Own code to maintain: about 2,400 lines of TypeScript in the preset
+  template comes from one gets the host element of the demo component it
+  renders (`<sb-context-menu />`) or no snippet. Story files without
+  `meta.component`, such as the modal ones, are skipped.
+- `argsSourceTransform` keeps a `false` arg only when the initial arg
+  is `true`, and the preset takes the initial args from the meta only,
+  Storybook from the meta and the story. A story whose own args set
+  `false` where the meta args set `true` gets `[name]="false"` in the
+  manifest and no binding in "Show code".
+- Custom code to maintain: about 2,400 lines of TypeScript in the preset
   folder at merge, most of it in `static-eval.ts`, `compodoc.ts` and
   `preset.ts`.
 - Compodoc runs only at start: after changing a component's inputs, restart
@@ -140,3 +163,11 @@ in [the preset's README](../../addons/angular-manifest/README.md).
 - If the whole manifest build fails, `build-storybook` exits with code 1
   and the Storybook deployment fails to publish. A failure in one
   component only gives it an `error` entry and a log line.
+- The preset must stay before `@storybook/addon-docs` in the `addons`
+  list of `main.ts`. In the opposite order the MDX pages attached to a
+  story file are missing from the manifest, and nothing checks the
+  order.
+- The preset exists because `@storybook/angular` (Webpack) builds no
+  component manifest. `@storybook/angular-vite` builds one, so the
+  planned move to it ([README → Build](../../README.md#build)) means
+  checking again whether the preset is still needed.

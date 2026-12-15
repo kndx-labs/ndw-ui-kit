@@ -1,64 +1,33 @@
 import {NdwuEmptyStateComponent} from '@ndw-ui-kit/core/widgets';
 import {
-  NdwuCellDefDirective,
-  NdwuCellDirective,
-  NdwuColumnDefDirective,
   NdwuFooterCellDefDirective,
   NdwuFooterCellDirective,
   NdwuFooterRowComponent,
   NdwuFooterRowDefDirective,
-  NdwuHeaderCellDefDirective,
-  NdwuHeaderCellDirective,
-  NdwuHeaderRowComponent,
-  NdwuHeaderRowDefDirective,
   NdwuNoDataRowDirective,
-  NdwuRowComponent,
-  NdwuRowDefDirective,
   NdwuTableComponent,
 } from '@ndw-ui-kit/core/table';
 import {Meta, StoryObj, moduleMetadata} from '@storybook/angular';
 import {CssTokenGroup} from '@sb/addons/css-tokens/shared';
+import {
+  COLUMNS,
+  COLUMNS_LITERAL,
+  Column,
+  DEVICES,
+  Device,
+  TABLE_A11Y,
+  TABLE_IMPORTS,
+  bodyRow,
+  columnDef,
+  headerRow,
+} from '@sb/helpers/story-table';
 import {lines} from '@sb/helpers/story-template';
-
-interface Device {
-  name: string;
-  band: string;
-  ip: string;
-  status: 'online' | 'offline';
-}
-
-type Column = keyof Device;
 
 type Story = StoryObj<NdwuTableComponent<Device>>;
 
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
-const DEVICES: readonly Device[] = [
-  {name: 'Living-Room-AP', band: '5 GHz', ip: '192.168.1.2', status: 'online'},
-  {name: 'Office-Main', band: '2.4 GHz', ip: '192.168.1.10', status: 'online'},
-  {name: 'Guest-Network', band: '2.4 GHz', ip: '192.168.1.15', status: 'offline'},
-  {name: 'Lab-5G', band: '5 GHz', ip: '192.168.1.20', status: 'online'},
-  {name: 'Garage-AP', band: '2.4 GHz', ip: '192.168.1.33', status: 'offline'},
-  {name: 'Backyard-Mesh', band: '5 GHz', ip: '192.168.1.50', status: 'online'},
-  {name: 'Basement-Node', band: '2.4 GHz', ip: '192.168.1.60', status: 'offline'},
-  {name: 'Attic-Repeater', band: '5 GHz', ip: '192.168.1.70', status: 'online'},
-  {name: 'Kitchen-Speaker', band: '2.4 GHz', ip: '192.168.1.80', status: 'online'},
-  {name: 'Hallway-Camera', band: '2.4 GHz', ip: '192.168.1.90', status: 'offline'},
-  {name: 'Bedroom-TV', band: '5 GHz', ip: '192.168.1.100', status: 'online'},
-  {name: 'Study-Printer', band: '2.4 GHz', ip: '192.168.1.110', status: 'online'},
-];
-
 const ONLINE_COUNT = DEVICES.filter(({status}) => status === 'online').length;
-
-const COLUMNS: readonly Column[] = ['name', 'band', 'ip', 'status'];
-const COLUMNS_LITERAL = `[${COLUMNS.map((column) => `'${column}'`).join(', ')}]`;
-
-const HEADERS: Readonly<Record<Column, string>> = {
-  name: 'Name',
-  band: 'Band',
-  ip: 'IP address',
-  status: 'Status',
-};
 
 const FOOTERS: Readonly<Record<Column, string>> = {
   name: `${DEVICES.length} devices`,
@@ -83,28 +52,16 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   },
 ];
 
-const columnDef = (column: Column, withFooter: boolean): string => {
-  const footerCell = withFooter ? [`    <td ndwuFooterCell *ndwuFooterCellDef>${FOOTERS[column]}</td>`] : [];
-
-  return lines([
-    `  <ng-container ndwuColumnDef="${column}">`,
-    `    <th ndwuHeaderCell *ndwuHeaderCellDef>${HEADERS[column]}</th>`,
-    `    <td ndwuCell *ndwuCellDef="let device">{{ device.${column} }}</td>`,
-    ...footerCell,
-    '  </ng-container>',
-  ]);
-};
-
 const columnDefs = (withFooter: boolean): string => {
-  return lines(COLUMNS.map((column) => columnDef(column, withFooter)));
+  return lines(COLUMNS.map((column) => columnDef(column, withFooter ? {footer: FOOTERS[column]} : {})));
 };
 
-const BODY_ROW = `  <ndwu-row *ndwuRowDef="let device; columns: ${COLUMNS_LITERAL}" />`;
+const BODY_ROW = bodyRow(COLUMNS_LITERAL, '');
 
 const BASIC_TABLE = lines([
   '<ndwu-table [dataSource]="devices">',
   columnDefs(false),
-  `  <ndwu-header-row *ndwuHeaderRowDef="${COLUMNS_LITERAL}" />`,
+  headerRow(COLUMNS_LITERAL),
   BODY_ROW,
   '</ndwu-table>',
 ]);
@@ -112,7 +69,7 @@ const BASIC_TABLE = lines([
 const EMPTY_TABLE = lines([
   '<ndwu-table [dataSource]="[]">',
   columnDefs(false),
-  `  <ndwu-header-row *ndwuHeaderRowDef="${COLUMNS_LITERAL}" />`,
+  headerRow(COLUMNS_LITERAL),
   BODY_ROW,
   '  <ng-template ndwuNoDataRow>',
   '    <tr>',
@@ -132,7 +89,7 @@ const EMPTY_TABLE = lines([
 const STICKY_TABLE = lines([
   '<ndwu-table tabindex="0" [dataSource]="devices">',
   columnDefs(true),
-  `  <ndwu-header-row *ndwuHeaderRowDef="${COLUMNS_LITERAL}; sticky: true" />`,
+  headerRow(`${COLUMNS_LITERAL}; sticky: true`),
   BODY_ROW,
   `  <ndwu-footer-row *ndwuFooterRowDef="${COLUMNS_LITERAL}" />`,
   '</ndwu-table>',
@@ -145,18 +102,10 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   decorators: [
     moduleMetadata({
       imports: [
-        NdwuColumnDefDirective,
-        NdwuHeaderCellDefDirective,
-        NdwuCellDefDirective,
+        ...TABLE_IMPORTS,
         NdwuFooterCellDefDirective,
-        NdwuHeaderCellDirective,
-        NdwuCellDirective,
         NdwuFooterCellDirective,
-        NdwuHeaderRowDefDirective,
-        NdwuRowDefDirective,
         NdwuFooterRowDefDirective,
-        NdwuHeaderRowComponent,
-        NdwuRowComponent,
         NdwuFooterRowComponent,
         NdwuNoDataRowDirective,
         NdwuEmptyStateComponent,
@@ -165,7 +114,7 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   ],
   parameters: {
     cssTokens: CSS_TOKEN_GROUPS,
-    a11y: {config: {rules: [{id: 'aria-required-children', enabled: false}]}},
+    a11y: TABLE_A11Y,
     docs: {
       description: {
         component: [
@@ -174,6 +123,8 @@ const meta: Meta<NdwuTableComponent<Device>> = {
           'Rows come from `dataSource`: an array, an Observable or a CDK `DataSource`.',
           'The other inputs (`trackBy`, `fixedLayout`, `multiTemplateDataRows`) come from CDK `CdkTable`.',
           'See `Table/Toolbar` and `Table/Skeleton` for the bar above the table and the loading placeholder.',
+          'See `Table/Sort`, `Table/Paginator`, `Table/Column Resize`, `Table/Column Pin` and `Table/Row Drag`',
+          'for the interactive pieces, and `DeviceTable` below for all of them together.',
         ].join(' '),
       },
     },
@@ -181,7 +132,7 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   argTypes: {
     dataSource: {
       control: 'object',
-      description: 'Rows of the table; the story binds them as `devices`, an array of `{name, band, ip, status}` objects',
+      description: 'Rows of the table; the story binds them as `devices`, an array of `{id, name, band, ip, status}` objects',
     },
   },
   args: {

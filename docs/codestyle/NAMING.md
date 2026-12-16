@@ -90,8 +90,6 @@ public readonly uploadRequest = output<NdwuFileInputValue[]>();
 
 Exceptions: `filesChange` (there is no `files` input) and `page` (same as `MatPaginator.page`).
 
-A renamed public output stays for one minor release as a `@deprecated` output that emits together with the new one.
-
 ## Files and Folders
 
 - File names follow Angular Style Guide: `kebab-case`

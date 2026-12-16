@@ -35,6 +35,7 @@
             "lintFilePatterns": [
               "src/**/*.ts",
               "src/**/*.component.html",
+              "src/**/*.stories.html",
               ".storybook/**/*.ts",
               ".storybook/**/*.component.html"
             ]

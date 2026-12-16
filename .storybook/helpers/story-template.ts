@@ -1,4 +1,5 @@
 const LEADING_SPACES = /^ */;
+const LINT_COMMENT = '<!-- eslint-';
 
 /**
  * Removes the common indentation of the lines after the first one,
@@ -43,4 +44,21 @@ export const html = (strings: TemplateStringsArray, ...values: readonly (string 
 
 export const group = (items: readonly string[]): string => {
   return `<div>\n${lines(items)}\n</div>`;
+};
+
+/**
+ * Prepares a template imported with `?raw` for a story and its "Show code":
+ * drops the lines that hold an own-line ESLint comment and trims the text.
+ * Uses only calls the MCP manifest evaluator supports, so the story keeps its snippet.
+ */
+export const prepareRawTemplate = (raw: string): string => {
+  return raw
+    .split('\n')
+    .filter((line) => {
+      const text = line.trim();
+
+      return !(text.startsWith(LINT_COMMENT) && text.endsWith('-->'));
+    })
+    .join('\n')
+    .trim();
 };

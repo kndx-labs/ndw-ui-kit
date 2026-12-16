@@ -1,0 +1,23 @@
+<div class="sb-stack">
+  <div class="sb-row">
+    <button ndwu-button variant="secondary" label="Add 3 options" (click)="addOptions()"></button>
+    <button ndwu-button variant="secondary" label="Remove 3 options" (click)="removeOptions()"></button>
+    <button
+      ndwu-button
+      variant="tertiary"
+      [label]="autoChange() ? 'Stop auto change' : 'Start auto change'"
+      (click)="toggleAutoChange()"
+    ></button>
+    <span>Options: {{ count() }}</span>
+  </div>
+
+  <ndwu-form-field>
+    <ndwu-floating-label label="Option" />
+    <ndwu-select
+      placeholder="Choose an option"
+      [options]="options()"
+      [value]="value()"
+      (valueChange)="value.set($event)"
+    />
+  </ndwu-form-field>
+</div>

@@ -27,5 +27,8 @@ export const argsSourceTransform = (code: string, {args, initialArgs}: SourceCon
   return code
     .replace(PROPERTY_BINDING, (_binding, name: string) => toAttribute(name, args[name], initialArgs[name]))
     .replace(EVENT_BINDING, '')
-    .replace(INTERPOLATION, (_interpolation, name: string) => toText(args[name]));
+    .replace(
+      INTERPOLATION,
+      (interpolation, name: string) => Object.hasOwn(args, name) ? toText(args[name]) : interpolation,
+    );
 };

@@ -64,9 +64,9 @@ The chosen option:
 
 ## Decision Outcome
 
-Option 9 was chosen. "Show code" gives markup to paste as is, e.g.
-`<button ndwu-button variant="primary" label="Button"></button>`. How to
-write stories for it: [Story recipes → "Show code"](../../README.md#show-code).
+Option 9 was chosen. "Show code" gives markup to paste as is (example in
+[Transform](#transform)). How to write stories for it:
+[Story recipes → "Show code"](../../README.md#show-code).
 
 ### Transform
 
@@ -75,6 +75,18 @@ Story file with controls sets `argsSourceTransform`
 wrapping it as meta's source transform. It writes current arg values
 into template and drops event bindings in `argsToTemplate` form.
 Story's own props must not use it, or transform rewrites them as args.
+
+Story template, shown as is without transform:
+
+```html
+<button ndwu-button [variant]="variant" [disabled]="disabled" [loading]="loading" [icon]="icon" [label]="label" (click)="click($event)">{{ content }}</button>
+```
+
+"Show code" with transform:
+
+```html
+<button ndwu-button variant="primary" label="Button"></button>
+```
 
 ### Decorators left out
 

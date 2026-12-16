@@ -316,14 +316,6 @@ export const Default: Story = {
 export const DefaultVariant: Story = {
   parameters: {
     ...FIXED_STORY_PARAMETERS,
-    a11y: {
-      config: {
-        rules: [
-          // NDWU-176: label-content-name-mismatch off, no ticket yet: the tab aria-label drops the visible badge text
-          {id: 'label-content-name-mismatch', enabled: false},
-        ],
-      },
-    },
     docs: {
       description: {
         story: [

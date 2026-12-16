@@ -79,7 +79,7 @@ export class NdwuTimingButtonComponent implements OnInit {
 
   public readonly timerEnded = output<NdwuTimerEndReason>();
 
-  /** @deprecated Use `timerEnded` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `timerEnded` instead. Will be removed in 0.9.0. */
   public readonly timerEnd = output<NdwuTimerEndReason>();
 
   protected readonly remainingSeconds = signal<number>(0);

@@ -90,11 +90,11 @@ export class NdwuFileItemComponent {
   public readonly retryRequested = output<string>();
   public readonly cancelRequested = output<string>();
 
-  /** @deprecated Use `removed` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `removed` instead. Will be removed in 0.9.0. */
   public readonly remove = output<string>();
-  /** @deprecated Use `retryRequested` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `retryRequested` instead. Will be removed in 0.9.0. */
   public readonly retry = output<string>();
-  /** @deprecated Use `cancelRequested` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `cancelRequested` instead. Will be removed in 0.9.0. */
   public readonly fileCancel = output<string>();
 
   protected readonly effectiveStatusTexts = computed(() => ({

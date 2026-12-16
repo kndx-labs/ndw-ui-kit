@@ -44,9 +44,9 @@ export class NdwuFileUploadFieldComponent extends NdwuFormFieldBase<NdwuFileInpu
   public readonly uploadRequested = output<NdwuFileInputValue[]>();
   public readonly cancelRequested = output<NdwuFileInputValue[]>();
 
-  /** @deprecated Use `uploadRequested` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `uploadRequested` instead. Will be removed in 0.9.0. */
   public readonly uploadRequest = output<NdwuFileInputValue[]>();
-  /** @deprecated Use `cancelRequested` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `cancelRequested` instead. Will be removed in 0.9.0. */
   public readonly cancelRequest = output<NdwuFileInputValue[]>();
 
   private readonly fileUpload = viewChild(NdwuFileUploadComponent);

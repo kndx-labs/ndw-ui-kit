@@ -26,7 +26,7 @@ export class NdwuTabsComponent {
 
   public readonly selectedTabIdChange = output<string>();
 
-  /** @deprecated Use `selectedTabIdChange` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `selectedTabIdChange` instead. Will be removed in 0.9.0. */
   public readonly tabChange = output<string>();
 
   protected readonly hostClass = computed(() => {

@@ -154,9 +154,9 @@ export class NdwuFileUploadComponent implements OnInit {
   public readonly focused = output<void>();
   public readonly blurred = output<void>();
 
-  /** @deprecated Use `uploadRequested` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `uploadRequested` instead. Will be removed in 0.9.0. */
   public readonly uploadRequest = output<NdwuFileInputValue[]>();
-  /** @deprecated Use `cancelRequested` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `cancelRequested` instead. Will be removed in 0.9.0. */
   public readonly cancelRequest = output<NdwuFileInputValue[]>();
 
   private readonly fileList = signal<NdwuFileInputValue[]>([]);

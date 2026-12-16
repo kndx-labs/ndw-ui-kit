@@ -67,9 +67,9 @@ export class NdwuFileUploadHeaderComponent {
   public readonly cancelAllRequested = output<void>();
   public readonly retryAllRequested = output<void>();
 
-  /** @deprecated Use `cancelAllRequested` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `cancelAllRequested` instead. Will be removed in 0.9.0. */
   public readonly cancelAll = output<void>();
-  /** @deprecated Use `retryAllRequested` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `retryAllRequested` instead. Will be removed in 0.9.0. */
   public readonly retryAll = output<void>();
 
   public readonly isCollapsed = model(false);

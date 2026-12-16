@@ -17,7 +17,7 @@ export class NdwuResizeObserverDirective implements OnDestroy {
   public readonly ndwuResizeObserver = input<boolean>(true);
   public readonly elementResized = output<NdwuResizeObserverEntry>();
 
-  /** @deprecated Use `elementResized` instead. Will be removed in the next minor release. */
+  /** @deprecated Use `elementResized` instead. Will be removed in 0.9.0. */
   public readonly elementResize = output<NdwuResizeObserverEntry>();
 
   public readonly width = signal<number>(0);

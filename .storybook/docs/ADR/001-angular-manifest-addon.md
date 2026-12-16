@@ -37,6 +37,8 @@ unneeded.
 
 ### Pros:
 
+- Without it MCP server has no kit components: current Storybook
+  builds no manifest for Angular.
 - Agents get real selectors, kit imports and referenced types.
 - Snippets come from story code, same transform as "Show code".
 - "Required" flag matches `input.required()`.

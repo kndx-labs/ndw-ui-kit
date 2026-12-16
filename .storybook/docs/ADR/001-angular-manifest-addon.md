@@ -9,8 +9,8 @@
 MCP server. Server reads component manifest. For correct code, manifest
 needs real selectors, inputs and outputs, imports and story snippets.
 
-Storybook builds no manifest for `@storybook/angular` (webpack), kit
-framework. Third-party `storybook-addon-angular-manifest` builds one,
+Current version Storybook does not build manifest for Angular components.
+Third-party `storybook-addon-angular-manifest` builds one,
 but breaks attribute selectors (`<ndwu-button>` instead of
 `<button ndwu-button>`), builds snippets from args only and marks every
 input required.

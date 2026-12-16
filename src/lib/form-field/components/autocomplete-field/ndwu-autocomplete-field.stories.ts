@@ -22,7 +22,7 @@ import {
   withFormControl,
 } from '@sb/helpers/story-form-control';
 import {arrayLiteral, indent} from '@sb/helpers/story-literal';
-import {lines, rawTemplate} from '@sb/helpers/story-template';
+import {lines, prepareRawTemplate} from '@sb/helpers/story-template';
 import countryOptionTemplate from './ndwu-autocomplete-field.stories.html?raw';
 
 type AutocompleteFieldStoryArgs = NdwuAutocompleteFieldComponent & SizeArg & FormControlArgs;
@@ -191,7 +191,7 @@ export const OptionTemplate: Story = {
       '  placeholder="Search countries"',
       '  [options]="countries"',
       '>',
-      indent(rawTemplate(countryOptionTemplate)),
+      indent(prepareRawTemplate(countryOptionTemplate)),
       '</ndwu-autocomplete-field>',
     ]),
   }),

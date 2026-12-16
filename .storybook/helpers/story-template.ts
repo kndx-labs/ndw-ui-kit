@@ -35,7 +35,7 @@ export const group = (items: readonly string[]): string => {
  * drops the lines that hold an own-line ESLint comment and trims the text.
  * Uses only calls the MCP manifest evaluator supports, so the story keeps its snippet.
  */
-export const rawTemplate = (raw: string): string => {
+export const prepareRawTemplate = (raw: string): string => {
   return raw
     .split('\n')
     .filter((line) => {

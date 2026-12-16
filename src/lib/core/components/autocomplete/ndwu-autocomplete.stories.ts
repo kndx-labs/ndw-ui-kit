@@ -22,7 +22,7 @@ import {SizeArg} from '@sb/helpers/story-args';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
 import {withStackLayout} from '@sb/helpers/story-layout';
 import {arrayLiteral, indent} from '@sb/helpers/story-literal';
-import {lines, rawTemplate} from '@sb/helpers/story-template';
+import {lines, prepareRawTemplate} from '@sb/helpers/story-template';
 import countryOptionTemplate from './ndwu-autocomplete.stories.html?raw';
 
 type AutocompleteStoryArgs = NdwuAutocompleteComponent & SizeArg;
@@ -326,7 +326,7 @@ export const OptionTemplate: Story = {
   render: () => ({
     template: lines([
       `@let countries = ${arrayLiteral(COUNTRIES)};`,
-      rawTemplate(countryOptionTemplate),
+      prepareRawTemplate(countryOptionTemplate),
       formField(
         autocompleteElement([
           'ariaLabel="Country"',

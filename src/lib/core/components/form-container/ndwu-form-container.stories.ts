@@ -6,7 +6,7 @@ import {sizeArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
 import {getStoryFormControl, withFormControl} from '@sb/helpers/story-form-control';
 import {withStackLayout} from '@sb/helpers/story-layout';
-import {lines, rawTemplate} from '@sb/helpers/story-template';
+import {lines, prepareRawTemplate} from '@sb/helpers/story-template';
 import formContainerTemplate from './ndwu-form-container.stories.html?raw';
 
 type FormContainerStoryArgs = NdwuFormContainerComponent & SizeArg;
@@ -53,7 +53,7 @@ const meta: Meta<FormContainerStoryArgs> = {
         passwordControl: getStoryFormControl(`${id}-password`, {value: ''}),
         rememberControl: getStoryFormControl(`${id}-remember`, {value: false}),
       },
-      template: rawTemplate(formContainerTemplate)
+      template: prepareRawTemplate(formContainerTemplate)
         .replace('<ndwu-form-container>', `<ndwu-form-container${bindings ? ` ${bindings}` : ''}>`),
     };
   },

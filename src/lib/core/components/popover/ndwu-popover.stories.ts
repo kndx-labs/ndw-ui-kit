@@ -62,8 +62,13 @@ const meta: Meta<NdwuPopoverDirective> = {
     cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
-        component:
-          'Panel that opens on click next to its host: text or template content, an optional header with a title and a close button, footer action buttons. On phones it opens as a bottom sheet. Built on `Popover API/Popover Trigger` with the popover-panel controller.',
+        component: [
+          'Panel that opens on click next to its host: text or template content,',
+          'an optional header with a title and a close button, footer action buttons.',
+          'On phones it opens as a bottom sheet. Built on `Popover API/Popover Trigger`'
+          + 'with the popover-panel controller.',
+        ]
+          .join(' '),
       },
       source: {
         transform: argsSourceTransform,
@@ -78,14 +83,22 @@ const meta: Meta<NdwuPopoverDirective> = {
     popoverCloseButtonAriaLabel: textArgType('Accessible name of the close button'),
     popoverButtons: {
       control: 'object',
-      description:
-        'Footer buttons `{label, primary?, disabled?, onClick?}`; an enabled click runs `onClick` and closes the popover. "Show code" omits them; write `[popoverButtons]="[...]"` yourself (see `RichContent`)',
+      description: [
+        'Footer buttons `{label, primary?, disabled?, onClick?}`;',
+        'an enabled click runs `onClick` and closes the popover.',
+        '"Show code" omits them; write `[popoverButtons]="[...]"` yourself (see `RichContent`);',
+        'Pass the whole new array to update the buttons reactively: changes to the objects themselves are not detected.',
+      ]
+        .join(' '),
     },
     popoverSide: {
       control: 'select',
       options: SIDES,
-      description:
-        'Preferred side on desktop; falls back to the opposite side, then to the cross axis. A preview narrower than 600 px (portrait) or 960 px (landscape) gets a bottom sheet',
+      description: [
+        'Preferred side on desktop; falls back to the opposite side, then to the cross axis.',
+        'A preview narrower than 600 px (portrait) or 960 px (landscape) gets a bottom sheet',
+      ]
+        .join(' '),
       table: {defaultValue: {summary: '\'bottom\''}},
     },
     popoverAlign: {
@@ -156,8 +169,15 @@ export const Simple: Story = {
   },
   render: () => {
     return {
-      template:
-        '<button ndwu-button variant="secondary" label="Help" ndwuPopover="Port forwarding enables remote access to devices on your local network from the internet."></button>',
+      template: `
+        <button
+          ndwu-button
+          variant="secondary"
+          label="Help"
+          ndwuPopover="Port forwarding enables remote access to devices on your local network from the internet."
+        >
+        </button>
+      `,
     };
   },
 };
@@ -222,8 +242,12 @@ export const Positions: Story = {
     layout: 'centered',
     docs: {
       description: {
-        story:
-          'Desktop positions: `popoverSide` picks the side, `popoverAlign` the alignment along it. Without room the popover moves to the opposite side, then to the cross axis. A preview narrower than 600 px (portrait) or 960 px (landscape) opens a bottom sheet for every button.',
+        story: [
+          'Desktop positions: `popoverSide` picks the side, `popoverAlign` the alignment along it.',
+          'Without room the popover moves to the opposite side, then to the cross axis.',
+          'A preview narrower than 600 px (portrait) or 960 px (landscape) opens a bottom sheet for every button.',
+        ]
+          .join(' '),
       },
     },
   },

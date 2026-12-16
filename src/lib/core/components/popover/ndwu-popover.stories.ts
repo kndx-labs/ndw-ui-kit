@@ -8,6 +8,7 @@ import {
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
 import {expect, screen} from 'storybook/test';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, textArgType} from '@sb/helpers/arg-types';
 import {withStackLayout} from '@sb/helpers/story-layout';
@@ -18,6 +19,18 @@ type Story = StoryObj<NdwuPopoverDirective>;
 const SIDES: readonly NdwuPopoverSide[] = ['top', 'right', 'bottom', 'left'];
 const ALIGNS: readonly NdwuPopoverAlign[] = ['start', 'center', 'end'];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'popover',
+    keys: ['popover-bg', 'popover-border-color', 'popover-text-color', 'popover-header-text-color'],
+  },
+  {
+    title: 'shape',
+    kind: 'text',
+    keys: ['popover-border-radius'],
+  },
+];
 
 const RICH_CONTENT_TEMPLATE = lines([
   `<button
@@ -46,6 +59,7 @@ const meta: Meta<NdwuPopoverDirective> = {
   tags: ['autodocs'],
   decorators: [moduleMetadata({imports: [NdwuButtonComponent, NdwuCheckboxComponent]})],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component:

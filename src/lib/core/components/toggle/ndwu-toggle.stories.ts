@@ -1,5 +1,6 @@
 import {NDWU_SIZE, NDWU_TOGGLE_COLOR, NdwuToggleColor, NdwuToggleComponent} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, outputArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {AriaArgs, SizeArg} from '@sb/helpers/story-args';
@@ -16,12 +17,47 @@ const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const COLORS: readonly NdwuToggleColor[] = Object.values(NDWU_TOGGLE_COLOR);
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
+const TOGGLE_COLOR_TOKEN_SUFFIXES = [
+  'track-unchecked-bg',
+  'track-unchecked-hover-bg',
+  'track-unchecked-active-bg',
+  'track-checked-bg',
+  'track-checked-hover-bg',
+  'track-checked-active-bg',
+] as const;
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all colors',
+    keys: [
+      'toggle-track-disabled-bg',
+      'toggle-track-checked-disabled-bg',
+      'toggle-knob-bg',
+      'toggle-disabled-knob-bg',
+      'toggle-focus-color',
+      'toggle-focus-gap-color',
+      'toggle-label-color',
+      'toggle-secondary-text-color',
+      'toggle-label-disabled-color',
+      'toggle-secondary-text-disabled-color',
+    ],
+  },
+  ...COLORS.map((color) => {
+    return {
+      title: color,
+      keys: TOGGLE_COLOR_TOKEN_SUFFIXES.map((suffix) => `toggle-${color}-${suffix}`),
+      if: {arg: 'color', eq: color},
+    };
+  }),
+];
+
 const meta: Meta<ToggleStoryArgs> = {
   title: 'Core/Toggle',
   component: NdwuToggleComponent,
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component:

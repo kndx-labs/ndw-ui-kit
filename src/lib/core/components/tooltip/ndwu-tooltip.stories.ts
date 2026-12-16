@@ -10,6 +10,7 @@ import {
 import type {NdwuPopoverTriggerType} from '@ndw-ui-kit/core/popover';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
 import {expect, screen, userEvent} from 'storybook/test';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {SbTooltipStripComponent} from '@sb/demos/tooltip-strip.component';
 import tooltipStripTemplate from '@sb/demos/tooltip-strip.component.html?raw';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
@@ -27,6 +28,13 @@ const POSITIONS: readonly NdwuTooltipPosition[] = ['auto', 'above', 'below', 'le
 const SIDES: readonly NdwuTooltipPosition[] = ['above', 'left', 'right', 'below'];
 const ALIGNS: readonly NdwuPopoverAlign[] = ['center', 'start', 'end'];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'tooltip',
+    keys: ['tooltip-bg', 'tooltip-color'],
+  },
+];
 
 const SHORT_TEXT = 'Shared with me';
 const LONG_TEXT = 'Copies the hexadecimal value to the clipboard. '
@@ -56,6 +64,7 @@ const meta: Meta<TooltipStoryArgs> = {
   tags: ['autodocs'],
   decorators: [moduleMetadata({imports: [NdwuButtonComponent]})],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component:

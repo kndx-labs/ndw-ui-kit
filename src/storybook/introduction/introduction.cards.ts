@@ -93,6 +93,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Core',
+    name: 'Autocomplete',
+    docsId: 'core-dropdown-autocomplete--docs',
+    description: 'Text input with filtered suggestions, groups, a footer and custom option templates.',
+    ready: false,
+  },
+  {
+    group: 'Core',
     name: 'Tooltip',
     docsId: 'core-tooltip--docs',
     description: 'Hint on hover or tap with text, HTML or template content.',
@@ -211,6 +218,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Core',
+    name: 'Scrollbar',
+    docsId: 'core-scrollbar--docs',
+    description: 'Custom scroll box with thin tracks, auto-hide, track padding and a touch target.',
+    ready: false,
+  },
+  {
     group: 'Popover API',
     name: 'Popover Trigger',
     docsId: 'popover-api-popover-trigger--docs',
@@ -240,6 +254,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Form Field',
+    name: 'Autocomplete Field',
+    docsId: 'form-field-autocomplete-field--docs',
+    description: 'Autocomplete with label, hint and validation for reactive forms.',
+    ready: false,
+  },
+  {
+    group: 'Form Field',
     name: 'Schedule Editor Field',
     docsId: 'form-field-schedule-editor-field--docs',
     description: 'Schedule editor bound to a reactive form control.',
@@ -250,6 +271,27 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Validators',
     docsId: 'form-field-validators--docs',
     description: 'NdwuValidators: Angular validators with translation keys for field error messages.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Table',
+    docsId: 'table-table--docs',
+    description: 'Data table built from column, cell and row definitions, with empty state and sticky header.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Toolbar',
+    docsId: 'table-toolbar--docs',
+    description: 'Bar above a table with start and end slots in four sizes.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Skeleton',
+    docsId: 'table-skeleton--docs',
+    description: 'Pulsing table placeholder with set rows, columns and column widths.',
     ready: false,
   },
   {

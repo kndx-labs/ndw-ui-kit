@@ -15,6 +15,7 @@
     ndwuComboboxPopoverBridge
     [ndwuControlProvider]="this"
     [readonly]="true"
+    [canOpen]="!readonly()"
     [disabled]="disabled"
     [ndwuPopoverTrigger]="panelTemplate"
     [popoverControllerFactory]="dropdownControllerFactory"
@@ -23,6 +24,7 @@
     [popoverTrapFocus]="isMobileViewport()"
     [attr.id]="id"
     [attr.aria-labelledby]="label() ? formField()?.labelId() : null"
+    [attr.aria-readonly]="readonly() ? 'true' : null"
     [attr.aria-required]="ndwuRequired() ? 'true' : null"
     [attr.aria-invalid]="isInvalid() ? 'true' : null"
     [class.ndwu-form-field__input--invalid]="isInvalid()"

@@ -25,6 +25,22 @@ export const lines = (items: readonly string[]): string => {
   return items.join('\n');
 };
 
+/**
+ * Tag for the markup of a fixed story: a multiline value keeps the indentation of the line it is put on,
+ * an array becomes one line per item, and the result is dedented.
+ */
+export const html = (strings: TemplateStringsArray, ...values: readonly (string | readonly string[])[]): string => {
+  const markup = strings.reduce((result, part, index) => {
+    const value = values[index - 1] ?? '';
+    const text = typeof value === 'string' ? value : lines(value);
+    const indentation = LEADING_SPACES.exec(result.slice(result.lastIndexOf('\n') + 1))?.[0] ?? '';
+
+    return `${result}${text.replaceAll('\n', `\n${indentation}`)}${part}`;
+  });
+
+  return dedent(markup);
+};
+
 export const group = (items: readonly string[]): string => {
   return `<div>\n${lines(items)}\n</div>`;
 };

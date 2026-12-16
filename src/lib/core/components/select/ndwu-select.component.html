@@ -13,7 +13,7 @@
   [popoverTrapFocus]="false"
   [attr.id]="id"
   [attr.aria-label]="(ariaLabel() | localize) || null"
-  [attr.aria-labelledby]="ariaLabelledby()"
+  [attr.aria-labelledby]="effectiveAriaLabelledby()"
   [attr.aria-describedby]="ariaDescribedby()"
   [attr.aria-readonly]="readonly() ? 'true' : null"
   [attr.aria-required]="required() ? 'true' : null"

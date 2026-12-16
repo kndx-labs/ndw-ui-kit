@@ -1,0 +1,90 @@
+.sb-scrollbar-touch {
+  display: block;
+  color: var(--ndwu-color-gray-100);
+}
+
+.sb-scrollbar-touch__section {
+  margin-bottom: 32px;
+}
+
+.sb-scrollbar-touch__note,
+.sb-scrollbar-touch__steps {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.sb-scrollbar-touch__steps {
+  padding-left: 20px;
+}
+
+.sb-scrollbar-touch__env {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+}
+
+.sb-scrollbar-touch__env dd {
+  margin: 0;
+}
+
+.sb-scrollbar-touch__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.sb-scrollbar-touch__controls label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.sb-scrollbar-touch__status {
+  margin: 0 0 8px;
+}
+
+.sb-scrollbar-touch__phone,
+.sb-scrollbar-touch__both {
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 280px;
+  border: 1px solid var(--ndwu-color-gray-30);
+}
+
+.sb-scrollbar-touch__phone {
+  width: min(100%, 360px);
+}
+
+.sb-scrollbar-touch__both {
+  width: min(100%, 480px);
+  min-width: 240px;
+  resize: horizontal;
+}
+
+.sb-scrollbar-touch__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 0 4px 12px;
+  border-bottom: 1px solid var(--ndwu-color-gray-30);
+}
+
+.sb-scrollbar-touch__row button {
+  min-height: 40px;
+}
+
+.sb-scrollbar-touch__row--wide {
+  width: 680px;
+}
+
+.sb-scrollbar-touch--show-target .ndwu-scrollbar--touch.ndwu-scrollbar--active .ndwu-scrollbar__thumb::before {
+  background: color-mix(in srgb, var(--ndwu-color-brand-50) 20%, transparent);
+  outline: 1px dashed var(--ndwu-color-brand-50);
+  outline-offset: -1px;
+}

@@ -20,7 +20,7 @@
     "watch": "ng build --project ndw-ui-kit --watch --configuration development",
     "test": "yarn run prepare-sass-aliases && ng test ndw-ui-kit",
     "fmt": "dprint fmt \"src/**/*.ts\" \"scripts/**/*.ts\" \".storybook/**/*.ts\"",
-    "lint:ts-src": "eslint --cache --cache-location .eslintcache-src --max-warnings 0 \"src/**/*.ts\" \"src/**/*.component.html\" \".storybook/**/*.ts\" \".storybook/**/*.component.html\"",
+    "lint:ts-src": "eslint --cache --cache-location .eslintcache-src --max-warnings 0 \"src/**/*.ts\" \"src/**/*.component.html\" \"src/**/*.stories.html\" \".storybook/**/*.ts\" \".storybook/**/*.component.html\"",
     "lint:ts-scripts": "eslint --cache --cache-location .eslintcache-scripts --max-warnings 0 \"scripts/**/*.ts\"",
     "lint:ts": "run-p -c \"lint:ts-src {@}\" \"lint:ts-scripts {@}\" --",
     "lint:styles": "stylelint --max-warnings 0 'src/**/*.scss' '.storybook/**/*.scss'",

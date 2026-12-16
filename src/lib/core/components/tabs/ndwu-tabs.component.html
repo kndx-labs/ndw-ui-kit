@@ -4,6 +4,8 @@
     [label]="tab.label"
     [selected]="isTabSelected(tab)"
     [disabled]="tab.disabled ?? false"
+    [isTabStop]="tab.id === tabStopId()"
+    [panelId]="tab.panelId || null"
     [size]="size()"
     [variant]="variant()"
     [icon]="tab.icon ?? null"

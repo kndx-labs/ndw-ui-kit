@@ -12,21 +12,16 @@ import {CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {outputArgType} from '@sb/helpers/arg-types';
 import {
-  COLUMNS,
   DEVICES,
   Device,
   ROW_DRAG_TEXTS,
   TABLE_A11Y,
   TABLE_IMPORTS,
   VISUALLY_HIDDEN_STYLES,
-  bodyRow,
-  columnDef,
-  columnsLiteral,
-  headerRow,
   literalBinding,
-  visuallyHidden,
 } from '@sb/helpers/story-table';
-import {lines} from '@sb/helpers/story-template';
+import {prepareRawTemplate} from '@sb/helpers/story-template';
+import rowDragTemplate from './ndwu-row-drag.stories.html?raw';
 
 interface RowMove {
   previousIndex: number;
@@ -41,8 +36,6 @@ type RowDragArgs = NdwuRowDragDirective & {
 type Story = StoryObj<RowDragArgs>;
 
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
-const DRAG_COLUMNS_LITERAL = columnsLiteral(['drag', ...COLUMNS]);
-const TABLE_ATTRIBUTES = '[dataSource]="devices()" ndwuRowDrag [ndwuRowDragDisabled]="ndwuRowDragDisabled"';
 
 const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   {
@@ -52,20 +45,6 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
 ];
 
 const DRAG_STYLES = [VISUALLY_HIDDEN_STYLES, '.sb-table-drag-cell { width: 56px; }'];
-
-const ROW_DRAG_TABLE = lines([
-  `<ndwu-table ${TABLE_ATTRIBUTES} (ndwuRowDrop)="onRowDrop($event)">`,
-  '  <ng-container ndwuColumnDef="drag">',
-  `    <th ndwuHeaderCell *ndwuHeaderCellDef class="sb-table-drag-cell">${visuallyHidden('Reorder')}</th>`,
-  '    <td ndwuCell *ndwuCellDef="let device">',
-  '      <button ndwuRowDragHandle [dragTexts]="dragTexts" [attr.aria-label]="\'Reorder \' + device.name"></button>',
-  '    </td>',
-  '  </ng-container>',
-  ...COLUMNS.map((column) => columnDef(column)),
-  headerRow(DRAG_COLUMNS_LITERAL),
-  bodyRow(DRAG_COLUMNS_LITERAL, ' [ndwuRowDraggable]="device"'),
-  '</ndwu-table>',
-]);
 
 const rowDragSourceTransform: typeof argsSourceTransform = (code, context) => {
   const withValues = code
@@ -147,7 +126,7 @@ const meta: Meta<RowDragArgs> = {
           args.ndwuRowDrop({previousIndex, currentIndex});
         },
       },
-      template: ROW_DRAG_TABLE,
+      template: prepareRawTemplate(rowDragTemplate),
       styles: DRAG_STYLES,
     };
   },

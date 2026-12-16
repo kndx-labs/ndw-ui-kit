@@ -19,16 +19,17 @@ import {
   Column,
   DEVICES,
   Device,
-  HEADERS,
   TABLE_A11Y,
   TABLE_IMPORTS,
   bodyRow,
   columnDef,
-  columnsLiteral,
   headerRow,
   toggleId,
 } from '@sb/helpers/story-table';
-import {lines} from '@sb/helpers/story-template';
+import {lines, prepareRawTemplate} from '@sb/helpers/story-template';
+import detailRowsTemplate from './ndwu-table.detail-rows.stories.html?raw';
+import emptyStateTemplate from './ndwu-table.empty-state.stories.html?raw';
+import rowSelectionTemplate from './ndwu-table.row-selection.stories.html?raw';
 
 type Story = StoryObj<NdwuTableComponent<Device>>;
 
@@ -73,26 +74,6 @@ const BASIC_TABLE = lines([
   '</ndwu-table>',
 ]);
 
-const EMPTY_TABLE = lines([
-  '<ndwu-table [dataSource]="[]">',
-  columnDefs(false),
-  headerRow(COLUMNS_LITERAL),
-  BODY_ROW,
-  '  <ng-template ndwuNoDataRow>',
-  '    <tr>',
-  `      <td colspan="${COLUMNS.length}">`,
-  '        <ndwu-empty-state',
-  '          size="L"',
-  '          pictogram="pictogram_empty"',
-  '          header="No devices yet"',
-  '          description="Connected devices appear here"',
-  '        />',
-  '      </td>',
-  '    </tr>',
-  '  </ng-template>',
-  '</ndwu-table>',
-]);
-
 const STICKY_TABLE = lines([
   '<ndwu-table tabindex="0" [dataSource]="devices">',
   columnDefs(true),
@@ -103,65 +84,6 @@ const STICKY_TABLE = lines([
 ]);
 
 const SELECTION_ROWS = DEVICES.slice(0, 5);
-const SELECT_COLUMNS_LITERAL = columnsLiteral(['select', ...COLUMNS]);
-
-const SELECTION_TABLE = lines([
-  '<ndwu-table [dataSource]="devices">',
-  '  <ng-container ndwuColumnDef="select">',
-  '    <th ndwuHeaderCell *ndwuHeaderCellDef>',
-  '      <ndwu-checkbox',
-  '        aria-label="Select all rows"',
-  '        [checked]="allSelected()"',
-  '        [indeterminate]="someSelected()"',
-  '        (checkedChange)="toggleAll()"',
-  '      />',
-  '    </th>',
-  '    <td ndwuCell *ndwuCellDef="let device">',
-  '      <ndwu-checkbox',
-  '        [aria-label]="\'Select \' + device.name"',
-  '        [checked]="isSelected(device)"',
-  '        (checkedChange)="toggleRow(device)"',
-  '      />',
-  '    </td>',
-  '  </ng-container>',
-  ...COLUMNS.map((column) => columnDef(column)),
-  headerRow(SELECT_COLUMNS_LITERAL),
-  bodyRow(SELECT_COLUMNS_LITERAL, ' [class.ndwu-row--selected]="isSelected(device)"'),
-  '</ndwu-table>',
-]);
-
-const DETAIL_TABLE = lines([
-  '<ndwu-table [dataSource]="devices" [multiTemplateDataRows]="true">',
-  '  <ng-container ndwuColumnDef="name">',
-  `    <th ndwuHeaderCell *ndwuHeaderCellDef>${HEADERS.name}</th>`,
-  '    <td ndwuCell *ndwuCellDef="let device">',
-  '      <button',
-  '        type="button"',
-  '        class="ndwu-table__expand-icon"',
-  '        [attr.aria-expanded]="isExpanded(device)"',
-  '        [attr.aria-label]="(isExpanded(device) ? \'Collapse \' : \'Expand \') + device.name"',
-  '        (click)="toggleExpand(device)"',
-  '      >',
-  '        <ndwu-icon [name]="isExpanded(device) ? \'chevron_down_S\' : \'chevron_right_S\'" />',
-  '      </button>',
-  '      {{ device.name }}',
-  '    </td>',
-  '  </ng-container>',
-  ...COLUMNS.filter((column) => column !== 'name').map((column) => columnDef(column)),
-  '  <ng-container ndwuColumnDef="detail">',
-  `    <td ndwuCell *ndwuCellDef="let device" colspan="${COLUMNS.length}">`,
-  '      IP {{ device.ip }} · {{ device.band }} · last seen {{ device.status === \'online\' ? \'now\' : \'2 hours ago\' }}',
-  '    </td>',
-  '  </ng-container>',
-  headerRow(COLUMNS_LITERAL),
-  BODY_ROW,
-  '  <ndwu-row',
-  '    *ndwuRowDef="let device; columns: [\'detail\']; when: isDetailRow"',
-  '    class="ndwu-row--detail"',
-  '    [style.display]="isExpanded(device) ? null : \'none\'"',
-  '  />',
-  '</ndwu-table>',
-]);
 
 const selectionProps = (rows: readonly Device[]) => {
   const selected = signal<ReadonlySet<number>>(new Set());
@@ -231,7 +153,8 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   argTypes: {
     dataSource: {
       control: 'object',
-      description: 'Rows of the table; the story binds them as `devices`, an array of `{id, name, band, ip, status}` objects',
+      description:
+        'Rows of the table; the story binds them as `devices`, an array of `{id, name, band, ip, status}` objects',
     },
   },
   args: {
@@ -271,7 +194,7 @@ export const EmptyState: Story = {
     },
   },
   render: () => ({
-    template: EMPTY_TABLE,
+    template: prepareRawTemplate(emptyStateTemplate),
   }),
 };
 
@@ -315,7 +238,7 @@ export const RowSelection: Story = {
   decorators: [moduleMetadata({imports: [NdwuCheckboxComponent]})],
   render: () => ({
     props: selectionProps(SELECTION_ROWS),
-    template: SELECTION_TABLE,
+    template: prepareRawTemplate(rowSelectionTemplate),
   }),
 };
 
@@ -336,7 +259,7 @@ export const DetailRows: Story = {
   decorators: [moduleMetadata({imports: [NdwuIconComponent]})],
   render: () => ({
     props: detailProps(SELECTION_ROWS),
-    template: DETAIL_TABLE,
+    template: prepareRawTemplate(detailRowsTemplate),
   }),
 };
 
@@ -360,7 +283,7 @@ export const DeviceTable: Story = {
         ]),
       },
       source: {
-        code: deviceTableTemplate.trimEnd(),
+        code: prepareRawTemplate(deviceTableTemplate),
         language: 'html',
       },
     },

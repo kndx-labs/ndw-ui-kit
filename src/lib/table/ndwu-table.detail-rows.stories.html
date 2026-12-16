@@ -1,0 +1,41 @@
+<ndwu-table [dataSource]="devices" [multiTemplateDataRows]="true">
+  <ng-container ndwuColumnDef="name">
+    <th ndwuHeaderCell *ndwuHeaderCellDef>Name</th>
+    <td ndwuCell *ndwuCellDef="let device">
+      <button
+        type="button"
+        class="ndwu-table__expand-icon"
+        [attr.aria-expanded]="isExpanded(device)"
+        [attr.aria-label]="(isExpanded(device) ? 'Collapse ' : 'Expand ') + device.name"
+        (click)="toggleExpand(device)"
+      >
+        <ndwu-icon [name]="isExpanded(device) ? 'chevron_down_S' : 'chevron_right_S'" />
+      </button>
+      {{ device.name }}
+    </td>
+  </ng-container>
+  <ng-container ndwuColumnDef="band">
+    <th ndwuHeaderCell *ndwuHeaderCellDef>Band</th>
+    <td ndwuCell *ndwuCellDef="let device">{{ device.band }}</td>
+  </ng-container>
+  <ng-container ndwuColumnDef="ip">
+    <th ndwuHeaderCell *ndwuHeaderCellDef>IP address</th>
+    <td ndwuCell *ndwuCellDef="let device">{{ device.ip }}</td>
+  </ng-container>
+  <ng-container ndwuColumnDef="status">
+    <th ndwuHeaderCell *ndwuHeaderCellDef>Status</th>
+    <td ndwuCell *ndwuCellDef="let device">{{ device.status }}</td>
+  </ng-container>
+  <ng-container ndwuColumnDef="detail">
+    <td ndwuCell *ndwuCellDef="let device" colspan="4">
+      IP {{ device.ip }} · {{ device.band }} · last seen {{ device.status === 'online' ? 'now' : '2 hours ago' }}
+    </td>
+  </ng-container>
+  <ndwu-header-row *ndwuHeaderRowDef="['name', 'band', 'ip', 'status']" />
+  <ndwu-row *ndwuRowDef="let device; columns: ['name', 'band', 'ip', 'status']" />
+  <ndwu-row
+    *ndwuRowDef="let device; columns: ['detail']; when: isDetailRow"
+    class="ndwu-row--detail"
+    [style.display]="isExpanded(device) ? null : 'none'"
+  />
+</ndwu-table>

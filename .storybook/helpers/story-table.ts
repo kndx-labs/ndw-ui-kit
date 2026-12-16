@@ -46,14 +46,14 @@ export const DEVICES: readonly Device[] = [
 
 export const COLUMNS: readonly Column[] = ['name', 'band', 'ip', 'status'];
 
-export const HEADERS: Readonly<Record<Column, string>> = {
+const HEADERS: Readonly<Record<Column, string>> = {
   name: 'Name',
   band: 'Band',
   ip: 'IP address',
   status: 'Status',
 };
 
-export const columnsLiteral = (columns: readonly string[]): string => {
+const columnsLiteral = (columns: readonly string[]): string => {
   return `[${columns.map((column) => `'${column}'`).join(', ')}]`;
 };
 
@@ -77,10 +77,6 @@ export const headerRow = (columns: string): string => {
 
 export const bodyRow = (columns: string, attributes = ''): string => {
   return `  <ndwu-row *ndwuRowDef="let device; columns: ${columns}"${attributes} />`;
-};
-
-export const visuallyHidden = (text: string): string => {
-  return `<span class="sb-table-visually-hidden">${text}</span>`;
 };
 
 export const VISUALLY_HIDDEN_STYLES = [
@@ -129,7 +125,7 @@ export const PAGINATOR_TEXTS: NdwuTableTranslationTexts['paginator'] = {
   lastPage: 'table.paginator.lastPage',
 };
 
-const SKELETON_TEXTS:NdwuTableTranslationTexts['skeleton'] = {loading: 'table.skeleton.loading'};
+const SKELETON_TEXTS: NdwuTableTranslationTexts['skeleton'] = {loading: 'table.skeleton.loading'};
 
 export const COLUMN_PIN_TEXTS: NdwuTableTranslationTexts['columnPin'] = {
   pin: 'table.columnPin.pin',

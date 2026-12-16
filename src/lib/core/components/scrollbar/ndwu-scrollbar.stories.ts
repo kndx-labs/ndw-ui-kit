@@ -7,7 +7,7 @@ import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType} from '@sb/helpers/arg-types';
 import {withRowLayout} from '@sb/helpers/story-layout';
 import {indent, literal} from '@sb/helpers/story-literal';
-import {lines} from '@sb/helpers/story-template';
+import {lines, prepareRawTemplate} from '@sb/helpers/story-template';
 
 type Story = StoryObj<NdwuScrollbarComponent>;
 
@@ -465,7 +465,7 @@ export const Touch: Story = {
     controls: {disable: true},
     docs: {
       source: {
-        code: scrollbarTouchTemplate.trimEnd(),
+        code: prepareRawTemplate(scrollbarTouchTemplate),
         language: 'html',
       },
       description: {

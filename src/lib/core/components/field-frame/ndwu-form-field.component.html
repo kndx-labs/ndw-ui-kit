@@ -5,7 +5,7 @@
   <div
     class="ndwu-form-field__wrapper"
     [class.ndwu-form-field__wrapper--disabled]="isFieldDisabled"
-    [class.ndwu-form-field__wrapper--readonly]="readonly()"
+    [class.ndwu-form-field__wrapper--readonly]="effectiveReadonly()"
     [class.ndwu-form-field__wrapper--has-label]="hasLabel()"
     [class.ndwu-form-field__wrapper--has-suffix]="hasSuffix()"
     [class.ndwu-form-field__wrapper--has-right-icon]="hasRightIcon()"

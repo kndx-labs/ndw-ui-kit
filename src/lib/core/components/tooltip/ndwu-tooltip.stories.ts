@@ -1,3 +1,4 @@
+import {signal} from '@angular/core';
 import {
   NDWU_ICON_NAME,
   NdwuButtonComponent,
@@ -15,7 +16,7 @@ import tooltipStripTemplate from '@sb/demos/tooltip-strip.component.html?raw';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, textArgType} from '@sb/helpers/arg-types';
 import {withRowLayout, withStackLayout} from '@sb/helpers/story-layout';
-import {group, lines} from '@sb/helpers/story-template';
+import {group, lines, prepareRawTemplate} from '@sb/helpers/story-template';
 
 type TooltipStoryArgs = Omit<NdwuTooltipDirective, 'triggerOn'> & {
   triggerOn?: NdwuPopoverTriggerType | NdwuPopoverTriggerType[] | undefined;
@@ -46,7 +47,7 @@ const HTML_TRIGGER =
 
 const STRIP_DOCS = {
   source: {
-    code: tooltipStripTemplate.replace(/^\s*<!-- eslint-.*-->\n/gm, '').trimEnd(),
+    code: prepareRawTemplate(tooltipStripTemplate),
     language: 'html',
   },
 };
@@ -159,6 +160,37 @@ const meta: Meta<TooltipStoryArgs> = {
 export default meta;
 
 export const Default: Story = {};
+
+export const ChangingContent: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: 'Hover to open the tooltip, then click the button. Its text changes while the tooltip stays open.',
+      },
+    },
+  },
+  render: () => {
+    const tooltipContent = signal('Copy');
+
+    return {
+      props: {
+        tooltipContent,
+        markCopied: () => tooltipContent.set('Copied'),
+      },
+      template: `
+        <button
+          ndwu-button
+          variant="secondary"
+          label="Copy"
+          triggerOn="hover"
+          [ndwuTooltip]="tooltipContent()"
+          (click)="markCopied()"
+        ></button>
+      `,
+    };
+  },
+};
 
 export const SingleAndMultiline: Story = {
   parameters: FIXED_STORY_PARAMETERS,

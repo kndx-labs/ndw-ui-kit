@@ -96,7 +96,7 @@ Configuration files:
 Relevant scripts:
 
 - `yarn run fmt` &mdash; formats `src/**/*.ts` and `scripts/**/*.ts` with `dprint`
-- `yarn run lint:ts-src` &mdash; lints `src/**/*.ts` and `src/**/*.component.html` with ESLint
+- `yarn run lint:ts-src` &mdash; lints `src/**/*.ts`, `src/**/*.component.html` and `src/**/*.stories.html` with ESLint
 - `yarn run lint:ts-scripts` &mdash; lints `scripts/**/*.ts` with ESLint
 - `yarn run lint:ts` &mdash; runs both ESLint commands in parallel via `run-p`
 - `yarn run lint:styles` &mdash; lints `src/**/*.scss` with Stylelint

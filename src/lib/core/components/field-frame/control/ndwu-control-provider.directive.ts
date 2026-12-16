@@ -27,6 +27,8 @@ export class NdwuControlProviderDirective implements NdwuControl {
   }
 
   public readonly focused = computed(() => this.ndwuControlProvider().focused());
+  public readonly readonly = computed(() => this.ndwuControlProvider().readonly?.() ?? false);
+  public readonly preferredWidth = computed(() => this.ndwuControlProvider().preferredWidth?.() ?? null);
 
   public get empty(): boolean {
     return this.ndwuControlProvider().empty;
@@ -34,6 +36,10 @@ export class NdwuControlProviderDirective implements NdwuControl {
 
   public get disabled(): boolean {
     return this.ndwuControlProvider().disabled;
+  }
+
+  public get hasRightIcon(): boolean {
+    return this.ndwuControlProvider().hasRightIcon ?? false;
   }
 
   public get hasPlaceholder(): boolean {

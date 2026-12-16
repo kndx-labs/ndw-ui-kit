@@ -149,10 +149,15 @@ export class NdwuFileUploadComponent implements OnInit {
   public readonly isCollapsed = signal(false);
 
   public readonly filesChange = output<NdwuFileInputValue[]>();
-  public readonly uploadRequest = output<NdwuFileInputValue[]>();
-  public readonly cancelRequest = output<NdwuFileInputValue[]>();
+  public readonly uploadRequested = output<NdwuFileInputValue[]>();
+  public readonly cancelRequested = output<NdwuFileInputValue[]>();
   public readonly focused = output<void>();
   public readonly blurred = output<void>();
+
+  /** @deprecated Use `uploadRequested` instead. Will be removed in 0.9.0. */
+  public readonly uploadRequest = output<NdwuFileInputValue[]>();
+  /** @deprecated Use `cancelRequested` instead. Will be removed in 0.9.0. */
+  public readonly cancelRequest = output<NdwuFileInputValue[]>();
 
   private readonly fileList = signal<NdwuFileInputValue[]>([]);
   private readonly registryId = uniqueId('ndwu-file-upload-');
@@ -199,10 +204,12 @@ export class NdwuFileUploadComponent implements OnInit {
     }
 
     if (cancelRequests.length > 0) {
+      this.cancelRequested.emit(cancelRequests);
       this.cancelRequest.emit(cancelRequests);
     }
 
     if (uploadRequests.length > 0) {
+      this.uploadRequested.emit(uploadRequests);
       this.uploadRequest.emit(uploadRequests);
     }
   }

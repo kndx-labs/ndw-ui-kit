@@ -1,0 +1,14 @@
+<ng-template #countryOption let-option let-raw="raw" let-query="query">
+  @if (raw?.icon; as icon) {
+    <ndwu-icon [name]="icon" aria-hidden="true" />
+  }
+  @let text = query ?? '';
+  @let start = text ? option.label.toLocaleLowerCase().indexOf(text.toLocaleLowerCase()) : -1;
+  <ndwu-option-label>
+    @if (start >= 0) {
+      {{ option.label.slice(0, start) }}<strong>{{ option.label.slice(start, start + text.length) }}</strong>{{ option.label.slice(start + text.length) }}
+    } @else {
+      {{ option.label }}
+    }
+  </ndwu-option-label>
+</ng-template>

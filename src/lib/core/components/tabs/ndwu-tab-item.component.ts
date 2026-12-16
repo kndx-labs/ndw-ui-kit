@@ -1,9 +1,10 @@
-import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {NdwuTranslationService} from '@ndw-ui-kit/core/l10n';
 import {type NdwuIconName} from '../../../icon-names';
 import {NDWU_SIZE, type NdwuSize} from '../../../shared.types';
 import {NdwuIconComponent} from '../icon/ndwu-icon.component';
 import {NdwuBadgeComponent, type NdwuBadgeTone} from '../badge/ndwu-badge.component';
-import {NdwuLocalizePipe} from '@ndw-ui-kit/core/l10n';
 import {type NdwuTabWidthMode} from './ndwu-tabs.types';
 
 @Component({
@@ -12,20 +13,25 @@ import {type NdwuTabWidthMode} from './ndwu-tabs.types';
   templateUrl: './ndwu-tab-item.component.html',
   styleUrl: './ndwu-tab-item.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NdwuIconComponent, NdwuBadgeComponent, NdwuLocalizePipe],
+  imports: [NdwuIconComponent, NdwuBadgeComponent],
   host: {
     'type': 'button',
+    '(mousedown)': 'onMousedown($event)',
     '[class]': 'hostClass()',
     '[attr.aria-selected]': 'selected()',
     '[attr.aria-disabled]': 'disabled() ? true : null',
     '[attr.role]': '"tab"',
-    '[attr.tabindex]': 'disabled() ? -1 : 0',
-    '[attr.aria-label]': 'label()',
-    '[attr.title]': 'label()',
+    '[attr.tabindex]': 'isTabStop() && !disabled() ? 0 : -1',
+    '[attr.aria-controls]': 'panelId()',
+    '[attr.title]': 'localizedLabel()',
   },
 })
 export class NdwuTabItemComponent {
+  private readonly translation = inject(NdwuTranslationService);
+
   public readonly label = input.required<string>();
+  public readonly isTabStop = input(true);
+  public readonly panelId = input<string | null>(null);
   public readonly selected = input(false);
   public readonly disabled = input(false);
   public readonly size = input<NdwuSize>(NDWU_SIZE.L);
@@ -34,6 +40,16 @@ export class NdwuTabItemComponent {
   public readonly badge = input<string | null>(null);
   public readonly badgeTone = input<NdwuBadgeTone>('blue');
   public readonly widthMode = input<NdwuTabWidthMode>('content');
+
+  private readonly langChange = toSignal(this.translation.onLangChange$);
+
+  protected readonly localizedLabel = computed(() => {
+    this.langChange();
+
+    const label = this.label();
+
+    return label ? this.translation.instant(label) : '';
+  });
 
   protected readonly hostClass = computed(() => {
     const classes = [
@@ -89,4 +105,10 @@ export class NdwuTabItemComponent {
 
     return value;
   });
+
+  protected onMousedown(event: MouseEvent): void {
+    if (this.disabled()) {
+      event.preventDefault();
+    }
+  }
 }

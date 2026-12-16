@@ -18,8 +18,8 @@
           [headerActionTexts]="headerActionTexts()"
           [headerToggleTexts]="headerToggleTexts()"
           [(isCollapsed)]="isCollapsed"
-          (cancelAll)="onCancelAll()"
-          (retryAll)="onRetryAll()"
+          (cancelAllRequested)="onCancelAll()"
+          (retryAllRequested)="onRetryAll()"
         />
 
         @if (!isCollapsed()) {
@@ -30,9 +30,9 @@
                 [disabled]="disabled()"
                 [statusTexts]="statusTexts()"
                 [actionTexts]="actionTexts()"
-                (remove)="onFileRemove($event)"
-                (retry)="onFileRetry($event)"
-                (fileCancel)="onFileCancel($event)"
+                (removed)="onFileRemove($event)"
+                (retryRequested)="onFileRetry($event)"
+                (cancelRequested)="onFileCancel($event)"
               />
             }
           </div>
@@ -56,9 +56,9 @@
             [disabled]="disabled()"
             [statusTexts]="statusTexts()"
             [actionTexts]="actionTexts()"
-            (remove)="onFileRemove($event)"
-            (retry)="onFileRetry($event)"
-            (fileCancel)="onFileCancel($event)"
+            (removed)="onFileRemove($event)"
+            (retryRequested)="onFileRetry($event)"
+            (cancelRequested)="onFileCancel($event)"
           />
         }
       </div>

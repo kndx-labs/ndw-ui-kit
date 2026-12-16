@@ -11,13 +11,12 @@
     <span>Options: {{ count() }}</span>
   </div>
 
-  <ndwu-form-field #field>
+  <ndwu-form-field>
     <ndwu-floating-label label="Option" />
     <ndwu-select
       placeholder="Choose an option"
       [options]="options()"
       [value]="value()"
-      [ariaLabelledby]="field.labelId()"
       (valueChange)="value.set($event)"
     />
   </ndwu-form-field>

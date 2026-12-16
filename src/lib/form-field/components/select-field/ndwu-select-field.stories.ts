@@ -23,7 +23,9 @@ type Story = StoryObj<SelectFieldStoryArgs>;
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 const REQUIRED = NdwuValidators.required('Choose a country');
-const WRAPPER_CONTROLS = {include: ['label', 'hint', 'ndwuRequired', 'disabled', 'touched']};
+const WRAPPER_CONTROLS = {
+  include: ['label', 'placeholder', 'hint', 'ndwuRequired', 'readonly', 'disabled', 'touched'],
+};
 
 const COUNTRIES: readonly NdwuOption[] = [
   {value: 'de', label: 'Germany'},
@@ -52,10 +54,10 @@ const meta: Meta<SelectFieldStoryArgs> = {
           '`ndwu-select` with a floating label, a hint and a validation error, for reactive forms.',
           'Bind it with `formControl` or `formControlName`;',
           'the control sets the value, the disabled state and the validity.',
-          '`options`, `groups`, `placeholder`, `maxVisibleOptions`, `localizeLabels`, `optionAdapter`',
+          '`options`, `groups`, `maxVisibleOptions`, `localizeLabels`, `optionAdapter`',
           'and `closeButtonAriaLabel` work as in [Core/Dropdown/Select](?path=/docs/core-dropdown-select--docs);',
           'for a custom option template put `ng-template[ndwuOptionTemplate]` inside `ndwu-select-field`.',
-          '`label` is also the Handset sheet title. The field has no `readonly`; without a form use `ndwu-select`.',
+          '`label` is also the Handset sheet title.',
         ].join(' '),
       },
       source: {
@@ -65,16 +67,20 @@ const meta: Meta<SelectFieldStoryArgs> = {
   },
   argTypes: {
     label: textArgType('Floating label text, passed through the `localize` pipe; also the Handset sheet title'),
+    placeholder: textArgType('Placeholder shown while no option is selected'),
     hint: textArgType('Helper text under the field; a validation error replaces it'),
     ndwuRequired: booleanArgType(
       'Shows the required mark on the label and sets `aria-required`; add a required validator to the control for validation',
     ),
+    readonly: booleanArgType('Blocks opening while keeping the trigger focusable'),
     ...formControlArgTypes,
   },
   args: {
     label: 'Country',
+    placeholder: 'Choose a country',
     hint: 'Used for the regional settings',
     ndwuRequired: true,
+    readonly: false,
     ...DEFAULT_FORM_CONTROL_ARGS,
   },
   render: (args, {id}) => {
@@ -86,7 +92,6 @@ const meta: Meta<SelectFieldStoryArgs> = {
       props: {...args, control},
       template: fieldElement([
         '[formControl]="control"',
-        'placeholder="Choose a country"',
         COUNTRIES_BINDING,
         argsToTemplate(args, {exclude: FORM_CONTROL_ARGS}),
       ]),
@@ -152,6 +157,31 @@ export const Disabled: Story = {
     return {
       props: {control},
       template: fieldElement(['[formControl]="control"', 'label="Country"', COUNTRIES_BINDING]),
+    };
+  },
+};
+
+export const Readonly: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: 'The selected country stays visible; the trigger stays focusable, but the list does not open.',
+      },
+    },
+  },
+  render: () => {
+    const control = getStoryFormControl('select-field-readonly', {value: 'de'});
+
+    return {
+      props: {control},
+      template: fieldElement([
+        '[formControl]="control"',
+        'label="Country"',
+        'hint="Used for the regional settings"',
+        'readonly',
+        COUNTRIES_BINDING,
+      ]),
     };
   },
 };

@@ -86,8 +86,15 @@ export class NdwuFileItemComponent {
   public readonly statusTexts = input<NdwuTranslationTexts['status']>();
   public readonly actionTexts = input<NdwuTranslationTexts['action']>();
 
+  public readonly removed = output<string>();
+  public readonly retryRequested = output<string>();
+  public readonly cancelRequested = output<string>();
+
+  /** @deprecated Use `removed` instead. Will be removed in 0.9.0. */
   public readonly remove = output<string>();
+  /** @deprecated Use `retryRequested` instead. Will be removed in 0.9.0. */
   public readonly retry = output<string>();
+  /** @deprecated Use `cancelRequested` instead. Will be removed in 0.9.0. */
   public readonly fileCancel = output<string>();
 
   protected readonly effectiveStatusTexts = computed(() => ({
@@ -169,16 +176,19 @@ export class NdwuFileItemComponent {
 
   protected onRemove(event: Event): void {
     event.stopPropagation();
+    this.removed.emit(this.file().id);
     this.remove.emit(this.file().id);
   }
 
   protected onRetry(event: Event): void {
     event.stopPropagation();
+    this.retryRequested.emit(this.file().id);
     this.retry.emit(this.file().id);
   }
 
   protected onCancel(event: Event): void {
     event.stopPropagation();
+    this.cancelRequested.emit(this.file().id);
     this.fileCancel.emit(this.file().id);
   }
 }

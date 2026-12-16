@@ -1,5 +1,6 @@
 import {NDWU_SIZE, NdwuCardComponent} from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {sizeArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -15,12 +16,20 @@ type Story = StoryObj<CardStoryArgs>;
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'card',
+    keys: ['card-bg', 'card-border-color', 'card-color'],
+  },
+];
+
 const meta: Meta<CardStoryArgs> = {
   title: 'Core/Card',
   component: NdwuCardComponent,
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: 'Bordered container with padding by size; content is projected as is.',

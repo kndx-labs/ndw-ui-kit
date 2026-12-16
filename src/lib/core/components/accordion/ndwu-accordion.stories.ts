@@ -9,6 +9,7 @@ import {
   NdwuToggleComponent,
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, outputArgType} from '@sb/helpers/arg-types';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
@@ -26,6 +27,27 @@ interface AccordionExampleItem {
 
 const CHEVRON_POSITIONS: readonly NdwuAccordionChevronPosition[] = Object.values(NDWU_ACCORDION_CHEVRON_POSITION);
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'default',
+    keys: [
+      'accordion-bg',
+      'accordion-divider-color',
+      'accordion-title-color',
+      'accordion-chevron-color',
+      'accordion-content-color',
+    ],
+  },
+  {
+    title: 'hover',
+    keys: ['accordion-header-hover-bg'],
+  },
+  {
+    title: 'disabled',
+    keys: ['accordion-disabled-bg', 'accordion-disabled-color', 'accordion-chevron-disabled-color'],
+  },
+];
 
 const FIRST_ITEM: AccordionExampleItem = {
   title: 'Notifications',
@@ -92,6 +114,7 @@ const meta: Meta<AccordionStoryArgs> = {
     }),
   ],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component:

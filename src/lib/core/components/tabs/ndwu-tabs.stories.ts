@@ -10,10 +10,12 @@ import {
   NdwuTabsScrollMode,
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, iconArgType, outputArgType, textArgType} from '@sb/helpers/arg-types';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
 import {withStackLayout} from '@sb/helpers/story-layout';
+import {arrayLiteral, indent} from '@sb/helpers/story-literal';
 import {group, lines} from '@sb/helpers/story-template';
 
 type TabItemArgs = Required<Pick<NdwuTabItem, 'icon' | 'badge' | 'badgeTone' | 'disabled'>>;
@@ -37,6 +39,35 @@ const SELECTED_TAB_ID = 'tab2';
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 const SELECTION_PREFIX = '[selectedTabId]="selection[';
 const ITEM_INPUTS_TABLE = {category: 'item inputs'};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all variants',
+    keys: [
+      'tab-container-bg',
+      'tab-default-text',
+      'tab-hover-text',
+      'tab-selected-bg',
+      'tab-selected-text',
+      'tab-pressed-bg',
+      'tab-focus-outline',
+      'tab-focus-bg',
+      'tab-disabled-text',
+      'tab-disabled-selected-bg',
+      'tab-disabled-selected-text',
+    ],
+  },
+  {
+    title: 'default',
+    keys: ['tab-bordered-default-border', 'tab-hover-bg'],
+    if: {arg: 'variant', eq: 'default'},
+  },
+  {
+    title: 'bordered',
+    keys: ['tab-bordered-default-bg', 'tab-bordered-hover-bg', 'tab-bordered-selected-border'],
+    if: {arg: 'variant', eq: 'bordered'},
+  },
+];
 
 const PLAIN_TABS: readonly NdwuTabItem[] = [
   {id: 'tab1', label: 'Tab 1'},
@@ -81,31 +112,20 @@ const TAB_IDS = NETWORK_TABS.map(({id}) => id);
 
 const TAB_LABELS = Object.fromEntries(NETWORK_TABS.map(({id, label}) => [id, label]));
 
-const quote = (value: string): string => {
-  const escaped = value
-    .replaceAll('\\', '\\\\')
-    .replaceAll('\'', '\\\'')
-    .replaceAll('"', '&quot;');
-
-  return `'${escaped}'`;
-};
-
-const tabLiteral = (tab: NdwuTabItem): string => {
-  const fields = TAB_FIELDS
-    .filter((key) => tab[key] !== undefined && tab[key] !== null && tab[key] !== false && tab[key] !== '')
-    .filter((key) => key !== 'badgeTone' || Boolean(tab.badge))
-    .map((key) => `${key}: ${tab[key] === true ? 'true' : quote(String(tab[key]))}`);
-
-  return `{${fields.join(', ')}}`;
+const tabFields = (tab: NdwuTabItem): Record<string, unknown> => {
+  return Object.fromEntries(
+    TAB_FIELDS
+      .filter((key) => tab[key] !== undefined && tab[key] !== null && tab[key] !== false && tab[key] !== '')
+      .filter((key) => key !== 'badgeTone' || Boolean(tab.badge))
+      .map((key) => [key, tab[key]]),
+  );
 };
 
 const tabsElement = (tabs: readonly NdwuTabItem[], attributes: readonly string[]): string => {
   return lines([
     '<ndwu-tabs',
-    '  [tabs]="[',
-    tabs.map((tab) => `    ${tabLiteral(tab)}`).join(',\n'),
-    '  ]"',
-    ...attributes.map((attribute) => `  ${attribute}`),
+    indent(`[tabs]="${arrayLiteral(tabs.map(tabFields))}"`),
+    ...attributes.map((attribute) => indent(attribute)),
     '/>',
   ]);
 };
@@ -156,6 +176,7 @@ const meta: Meta<TabsStoryArgs> = {
   component: NdwuTabsComponent,
   tags: ['autodocs'],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

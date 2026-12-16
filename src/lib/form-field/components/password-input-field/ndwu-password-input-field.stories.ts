@@ -1,6 +1,7 @@
 import {NDWU_SIZE, type NdwuPasswordStrength, type NdwuPasswordStrengthHintTexts} from '@ndw-ui-kit/core';
 import {NdwuPasswordInputFieldComponent, NdwuValidators} from '@ndw-ui-kit/core/form-field';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, sizeArgType, textArgType} from '@sb/helpers/arg-types';
 import {SizeArg} from '@sb/helpers/story-args';
@@ -23,6 +24,21 @@ type Story = StoryObj<PasswordInputFieldStoryArgs>;
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL, NDWU_SIZE.XXL];
 const STRENGTHS: readonly NdwuPasswordStrength[] = ['weak', 'average', 'strong'];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'strength indicator',
+    keys: [
+      'password-strength-indicator-default',
+      'password-strength-indicator-weak-active',
+      'password-strength-indicator-weak-inactive',
+      'password-strength-indicator-average-active',
+      'password-strength-indicator-average-inactive',
+      'password-strength-indicator-strong-active',
+    ],
+  },
+];
+
 const SAMPLE_PASSWORD = 'MyStr0ngP@ss2024';
 const REQUIRED_PASSWORD = NdwuValidators.required('Enter a password');
 const MIN_LENGTH_PASSWORD = NdwuValidators.minLength(8, 'Use at least 8 characters');
@@ -68,6 +84,7 @@ const meta: Meta<PasswordInputFieldStoryArgs> = {
   decorators: [withFormControl],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

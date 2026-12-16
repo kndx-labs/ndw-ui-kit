@@ -34,7 +34,7 @@ const VARIANTS: readonly NdwuTabVariant[] = ['default', 'bordered'];
 const SCROLL_MODES: readonly NdwuTabsScrollMode[] = ['auto', 'scrollable'];
 const TAB_WIDTH_MODES: readonly NdwuTabWidthMode[] = ['content', 'fixed'];
 const TONES: readonly NdwuBadgeTone[] = ['gray', 'negative', 'positive', 'warning', 'blue', 'violet', 'cyan', 'white'];
-const TAB_FIELDS = ['id', 'label', 'icon', 'badge', 'badgeTone', 'disabled', 'widthMode'] as const;
+const TAB_FIELDS = ['id', 'label', 'panelId', 'icon', 'badge', 'badgeTone', 'disabled', 'widthMode'] as const;
 const SELECTED_TAB_ID = 'tab2';
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 const SELECTION_PREFIX = '[selectedTabId]="selection[';
@@ -135,13 +135,13 @@ const withFirstTab = (tabs: readonly NdwuTabItem[], {icon, badge, badgeTone, dis
 };
 
 const selectionBindings = (index: number): string => {
-  return `${SELECTION_PREFIX}${index}]()" (tabChange)="select(${index}, $event)"`;
+  return `${SELECTION_PREFIX}${index}]()" (selectedTabIdChange)="select(${index}, $event)"`;
 };
 
 const selectionProps = (
   selectedTabId: string | null,
   bars: number,
-  tabChange?: (tabId: string) => void,
+  selectedTabIdChange?: (tabId: string) => void,
 ): SelectionProps => {
   const selection = Array.from({length: bars}, () => signal(selectedTabId));
 
@@ -149,7 +149,7 @@ const selectionProps = (
     selection,
     select: (index, tabId) => {
       selection[index]?.set(tabId);
-      tabChange?.(tabId);
+      selectedTabIdChange?.(tabId);
     },
   };
 };
@@ -181,8 +181,10 @@ const meta: Meta<TabsStoryArgs> = {
       description: {
         component: [
           'Tab bar: `ndwu-tabs` renders a `button[ndwu-tab-item]` for each entry of `tabs`.',
-          'The app keeps the selection in its own state:',
-          'bind `selectedTabId` to it and update it from `tabChange`.',
+          'The app keeps the selection in its own state',
+          'and binds it two-way: `[(selectedTabId)]`.',
+          'Keyboard: Tab lands on the selected tab or the first enabled tab; arrows wrap and skip disabled tabs.',
+          'Home and End move focus to the first and last enabled tabs; Enter or Space selects.',
         ].join(' '),
       },
       source: {
@@ -194,8 +196,10 @@ const meta: Meta<TabsStoryArgs> = {
     tabs: {
       control: 'object',
       description: [
-        'Tabs to show: `id`, `label` (passed through `localize`)',
-        'and optional `icon`, `badge`, `badgeTone`, `disabled`, `widthMode`.',
+        'Tabs to show: `id`, `label` (an l10n key, localized for display) and',
+        'optional `panelId` (sets `aria-controls`; the selected tab\'s panel must be in',
+        'the DOM, other panels may be absent, e.g. rendered with `@if`), `icon`,',
+        '`badge`, `badgeTone`, `disabled`, `widthMode`.',
         'The item inputs below replace these fields of the first tab',
       ].join(' '),
     },
@@ -205,7 +209,7 @@ const meta: Meta<TabsStoryArgs> = {
         labels: {null: 'none', ...TAB_LABELS},
       },
       options: [null, ...TAB_IDS],
-      description: 'Id of the selected tab; update it from `tabChange`',
+      description: 'Id of the selected tab; bind it two-way: `[(selectedTabId)]`',
     },
     size: {
       control: 'select',
@@ -257,11 +261,11 @@ const meta: Meta<TabsStoryArgs> = {
       table: ITEM_INPUTS_TABLE,
     },
     disabled: {
-      ...booleanArgType('First tab: can\'t be clicked or reached by Tab; `tabChange` is not emitted for it'),
+      ...booleanArgType('First tab: can\'t be clicked or reached by Tab; `selectedTabIdChange` is not emitted for it'),
       table: ITEM_INPUTS_TABLE,
     },
-    tabChange: outputArgType(
-      'tabChange',
+    selectedTabIdChange: outputArgType(
+      'selectedTabIdChange',
       'Emits the id of the clicked tab, also when it is already selected; never for a disabled tab',
     ),
   },
@@ -283,7 +287,7 @@ const meta: Meta<TabsStoryArgs> = {
     const layoutKeys: (keyof TabsStoryArgs)[] = ['size', 'variant', 'scrollMode', ...scrollKeys, 'tabWidthMode'];
 
     return {
-      props: {...args, ...selectionProps(args.selectedTabId, 1, args.tabChange)},
+      props: {...args, ...selectionProps(args.selectedTabId, 1, args.selectedTabIdChange)},
       template: tabsElement(withFirstTab(args.tabs, args), [
         argsToTemplate(args, {include: layoutKeys}),
         selectionBindings(0),
@@ -299,14 +303,14 @@ export const Default: Story = {
     docs: {
       description: {
         story: [
-          'On this story\'s own page a click writes `tabChange` back into `selectedTabId`, as an app does;',
+          'On this story\'s own page a click writes `selectedTabIdChange` back into `selectedTabId`, as an app does;',
           'on the docs page the selection stays until you change a control,',
           'which remounts the story from the `selectedTabId` arg.',
         ].join(' '),
       },
     },
   },
-  decorators: [withControlledArgs('tabChange', (selectedTabId) => ({selectedTabId}))],
+  decorators: [withControlledArgs('selectedTabIdChange', (selectedTabId) => ({selectedTabId}))],
 };
 
 export const DefaultVariant: Story = {

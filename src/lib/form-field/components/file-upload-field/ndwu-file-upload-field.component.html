@@ -7,7 +7,7 @@
   [initialFiles]="inputValue"
   [translationTexts]="translationTexts()"
   (filesChange)="onFilesChange($event)"
-  (uploadRequest)="uploadRequest.emit($event)"
-  (cancelRequest)="cancelRequest.emit($event)"
+  (uploadRequested)="onUploadRequested($event)"
+  (cancelRequested)="onCancelRequested($event)"
   (blurred)="onBlur()"
 />

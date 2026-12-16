@@ -78,7 +78,7 @@ Component showcases live in `src/playground/app/lib-component-showcase/<name>/`,
 - `localization/de/<name>-showcase.json`: German translations.
 
 `yarn test` and every playground script except `yarn playground:no-l10n` merge the localization files into
-`src/playground/assets/i18n/` through `scripts/merge-playground-i18n.mjs`. Edit the per-showcase files, not the
+`src/playground/assets/i18n/` through `scripts/merge-playground-i18n.ts`. Edit the per-showcase files, not the
 merged output.
 
 A new component gets [Storybook](#storybook) stories instead of a showcase. Existing showcases stay until the

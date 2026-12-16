@@ -23,10 +23,12 @@ export class SbSelectDynamicOptionsComponent {
   protected readonly value = signal<string | number | null>(null);
   protected readonly autoChange = signal(false);
   protected readonly options = computed<NdwuOption[]>(() => {
-    return Array.from({length: this.count()}, (_, index) => ({
-      value: `option-${index + 1}`,
-      label: `Option ${index + 1}`,
-    }));
+    return Array.from({length: this.count()}, (_, index) => {
+      return {
+        value: `option-${index + 1}`,
+        label: `Option ${index + 1}`,
+      };
+    });
   });
 
   private timerId: ReturnType<typeof setInterval> | null = null;

@@ -1,4 +1,4 @@
-# 001 Local angular-manifest preset for the component manifest
+# 001 Own angular-manifest implementation for the component manifest
 
 - Status: Accepted
 - Date: 2026-12-03
@@ -19,20 +19,21 @@ input required.
 
 1. **Third-party `storybook-addon-angular-manifest`.** Rejected: three
    defects listed in Context.
-2. **Local preset in `.storybook/addons/angular-manifest/`.** Accepted:
-   fixes all three defects.
+2. **Own implementation in `.storybook/addons/angular-manifest/`.**
+   Accepted: fixes all three defects.
 
 ## Decision Outcome
 
-Option 2 was chosen. Local preset builds manifest from Compodoc data and
-story code; [`main.ts`](../../main.ts) registers it before
+Option 2 was chosen. Own implementation builds manifest from Compodoc
+data and story code; [`main.ts`](../../main.ts) registers it before
 `@storybook/addon-docs`, so MDX docs pages attach to its components.
-Details: [preset's README](../../addons/angular-manifest/README.md).
+Details: [`angular-manifest` README](../../addons/angular-manifest/README.md).
 
 ## Consequences
 
 `@storybook/angular-vite` builds manifest itself; planned move to it
-([README → Build](../../README.md#build)) may make preset unneeded.
+([README → Build](../../README.md#build)) may make own implementation
+unneeded.
 
 ### Pros:
 

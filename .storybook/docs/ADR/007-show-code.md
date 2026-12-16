@@ -14,8 +14,8 @@ through `argsToTemplate` (`[variant]="variant"`), so copied bindings point
 at story props app doesn't have. Stories also need parts app doesn't:
 layout wrappers, Router wrapper, modal opener button, demo components.
 Besides `Default`, component page has fixed stories with Controls
-disabled. Local `angular-manifest` preset builds snippets for AI agents
-from same story files; they should match "Show code".
+disabled. Own `angular-manifest` implementation builds snippets for AI
+agents from same story files; they should match "Show code".
 
 Problem: make every story's snippet be markup (or, for modal, service
 call) app developer can paste, with current values, without story-only
@@ -117,9 +117,9 @@ template with `?raw` as `docs.source.code`, so one file serves demo
 
 ### Manifest
 
-Manifest preset uses same `argsSourceTransform` but doesn't run story
-code. `.html` template stories, modal stories and stories outside its
-static evaluator's subset get no usable snippet.
+Own `angular-manifest` implementation uses same `argsSourceTransform`
+but doesn't run story code. `.html` template stories, modal stories and
+stories outside its static evaluator's subset get no usable snippet.
 
 ## Consequences
 

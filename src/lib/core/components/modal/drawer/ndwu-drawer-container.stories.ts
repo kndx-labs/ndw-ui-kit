@@ -13,6 +13,7 @@ import {
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, moduleMetadata} from '@storybook/angular';
 import {expect, screen, waitFor} from 'storybook/test';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {SbModalCustomSlotsComponent} from '@sb/demos/modal-custom-slots.component';
 import {SbModalFormComponent} from '@sb/demos/modal-form.component';
 import {SbModalLongTextComponent} from '@sb/demos/modal-long-text.component';
@@ -49,6 +50,23 @@ const CANCEL_BUTTON: NdwuModalButton = {label: 'Cancel', result: false};
 const OK_BUTTON: NdwuModalButton = {label: 'OK', variant: 'primary', result: true};
 const SAVE_BUTTON: NdwuModalButton = {label: 'Save', variant: 'primary', result: true};
 
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'drawer',
+    keys: ['drawer-bg', 'drawer-title-color', 'drawer-description-color'],
+  },
+  {
+    title: 'shape',
+    kind: 'text',
+    keys: ['drawer-border-radius'],
+  },
+  {
+    title: 'spacing',
+    kind: 'text',
+    keys: ['drawer-footer-gap'],
+  },
+];
+
 const openDrawerWith = (content: NdwuModalContentComponent, config: NdwuDrawerConfig): SbModalOpenFn => {
   return ({modal, injector}) => modal.openDrawer(content, {...config, injector});
 };
@@ -76,6 +94,7 @@ const meta: Meta<DrawerStoryArgs> = {
   tags: ['autodocs'],
   decorators: [withModalOpener],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         // @dprint-ignore

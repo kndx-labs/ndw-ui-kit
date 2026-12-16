@@ -8,6 +8,7 @@ import {
   NdwuTagStatus,
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate, moduleMetadata} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {
   booleanArgType,
@@ -31,6 +32,43 @@ type Story = StoryObj<TagStoryArgs>;
 const STATUSES: readonly NdwuTagStatus[] = Object.values(NDWU_TAG_STATUS);
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+const TAG_STATUS_TOKEN_SUFFIXES = [
+  'bg',
+  'border',
+  'hover-bg',
+  'hover-border',
+  'active-bg',
+  'active-border',
+  'selected-bg',
+  'selected-border',
+] as const;
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all statuses',
+    keys: ['tag-fg', 'tag-selected-fg', 'tag-disabled-bg', 'tag-disabled-border', 'tag-disabled-fg'],
+  },
+  {
+    title: 'focus ring',
+    kind: 'text',
+    keys: ['tag-focus-ring'],
+  },
+  ...STATUSES.map((status) => {
+    return {
+      title: status,
+      keys: TAG_STATUS_TOKEN_SUFFIXES.map((suffix) => `tag-${status}-${suffix}`),
+      if: {arg: 'status', eq: status},
+    };
+  }),
+  {
+    title: 'info selected focus ring',
+    kind: 'text',
+    keys: ['tag-info-selected-focus-ring'],
+    if: {arg: 'status', eq: NDWU_TAG_STATUS.INFO},
+  },
+];
+
 const ICON = NDWU_ICON_NAME.MENU_DRAG_S;
 const FILTER_TAGS: readonly string[] = ['Router', 'Switch', 'Access point', 'Extender', 'Repeater'];
 
@@ -53,6 +91,7 @@ const meta: Meta<TagStoryArgs> = {
   tags: ['autodocs'],
   parameters: {
     sizes: SIZES,
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [

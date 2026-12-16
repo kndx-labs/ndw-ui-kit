@@ -10,6 +10,7 @@ import {
   NdwuTabsScrollMode,
 } from '@ndw-ui-kit/core';
 import {Meta, StoryObj, argsToTemplate} from '@storybook/angular';
+import {type CssTokenGroup} from '@sb/addons/css-tokens/shared';
 import {argsSourceTransform} from '@sb/helpers/args-to-source';
 import {booleanArgType, iconArgType, outputArgType, textArgType} from '@sb/helpers/arg-types';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
@@ -33,11 +34,40 @@ const VARIANTS: readonly NdwuTabVariant[] = ['default', 'bordered'];
 const SCROLL_MODES: readonly NdwuTabsScrollMode[] = ['auto', 'scrollable'];
 const TAB_WIDTH_MODES: readonly NdwuTabWidthMode[] = ['content', 'fixed'];
 const TONES: readonly NdwuBadgeTone[] = ['gray', 'negative', 'positive', 'warning', 'blue', 'violet', 'cyan', 'white'];
-const TAB_FIELDS = ['id', 'label', 'icon', 'badge', 'badgeTone', 'disabled', 'widthMode'] as const;
+const TAB_FIELDS = ['id', 'label', 'panelId', 'icon', 'badge', 'badgeTone', 'disabled', 'widthMode'] as const;
 const SELECTED_TAB_ID = 'tab2';
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 const SELECTION_PREFIX = '[selectedTabId]="selection[';
 const ITEM_INPUTS_TABLE = {category: 'item inputs'};
+
+const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
+  {
+    title: 'all variants',
+    keys: [
+      'tab-container-bg',
+      'tab-default-text',
+      'tab-hover-text',
+      'tab-selected-bg',
+      'tab-selected-text',
+      'tab-pressed-bg',
+      'tab-focus-outline',
+      'tab-focus-bg',
+      'tab-disabled-text',
+      'tab-disabled-selected-bg',
+      'tab-disabled-selected-text',
+    ],
+  },
+  {
+    title: 'default',
+    keys: ['tab-bordered-default-border', 'tab-hover-bg'],
+    if: {arg: 'variant', eq: 'default'},
+  },
+  {
+    title: 'bordered',
+    keys: ['tab-bordered-default-bg', 'tab-bordered-hover-bg', 'tab-bordered-selected-border'],
+    if: {arg: 'variant', eq: 'bordered'},
+  },
+];
 
 const PLAIN_TABS: readonly NdwuTabItem[] = [
   {id: 'tab1', label: 'Tab 1'},
@@ -146,12 +176,15 @@ const meta: Meta<TabsStoryArgs> = {
   component: NdwuTabsComponent,
   tags: ['autodocs'],
   parameters: {
+    cssTokens: CSS_TOKEN_GROUPS,
     docs: {
       description: {
         component: [
           'Tab bar: `ndwu-tabs` renders a `button[ndwu-tab-item]` for each entry of `tabs`.',
           'The app keeps the selection in its own state:',
           'bind `selectedTabId` to it and update it from `tabChange`.',
+          'Keyboard: Tab lands on the selected tab or the first enabled tab; arrows wrap and skip disabled tabs.',
+          'Home and End move focus to the first and last enabled tabs; Enter or Space selects.',
         ].join(' '),
       },
       source: {
@@ -163,8 +196,10 @@ const meta: Meta<TabsStoryArgs> = {
     tabs: {
       control: 'object',
       description: [
-        'Tabs to show: `id`, `label` (passed through `localize`)',
-        'and optional `icon`, `badge`, `badgeTone`, `disabled`, `widthMode`.',
+        'Tabs to show: `id`, `label` (an l10n key, localized for display) and',
+        'optional `panelId` (sets `aria-controls`; the selected tab\'s panel must be in',
+        'the DOM, other panels may be absent, e.g. rendered with `@if`), `icon`,',
+        '`badge`, `badgeTone`, `disabled`, `widthMode`.',
         'The item inputs below replace these fields of the first tab',
       ].join(' '),
     },

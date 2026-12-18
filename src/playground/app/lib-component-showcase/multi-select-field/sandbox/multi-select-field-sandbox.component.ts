@@ -2,12 +2,15 @@ import {ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal} 
 import {CommonModule, JsonPipe} from '@angular/common';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {NDWU_ICON_NAME, NDWU_SIZE, NdwuIconComponent, NdwuOption, type NdwuSize} from '@ndw-ui-kit/core';
 import {
+  NDWU_ICON_NAME,
+  NDWU_SIZE,
+  NdwuIconComponent,
   NdwuMultiSelectDisplayDirective,
-  NdwuMultiSelectFieldComponent,
-  NdwuValidators,
-} from '@ndw-ui-kit/core/form-field';
+  NdwuOption,
+  type NdwuSize,
+} from '@ndw-ui-kit/core';
+import {NdwuMultiSelectFieldComponent, NdwuValidators} from '@ndw-ui-kit/core/form-field';
 import {ThemeSwitcherComponent} from '@app/components';
 import {parseTextareaOptions} from '@app/utils';
 import {NdwuLocalizePipe} from '@ndw-ui-kit/core/l10n';

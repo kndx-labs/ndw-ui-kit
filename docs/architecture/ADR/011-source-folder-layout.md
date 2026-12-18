@@ -276,7 +276,7 @@ inside one entry point.
    components may share a group folder (`button/`, `radio/`, `modal/`).
 2. The Angular forms wrapper of a component or widget goes to `form-field/components/<name>-field/`, where
    `<name>` is the wrapped component or widget (`file-upload-field/` wraps the `file-upload` widget). A part used
-   by one wrapper only stays in that wrapper's folder (`multi-select-field/ndwu-multi-select-display.directive.ts`).
+   by one wrapper only stays in that wrapper's folder (`autocomplete-field/ndwu-autocomplete-footer.directive.ts`).
    A component of the `form-field` entry point that isn't a wrapper goes to `form-field/parts/<name>/`
    (`helper-message/`). Wrapper base classes go to `form-field/classes/`, validators and processors to
    `form-field/validation/`.

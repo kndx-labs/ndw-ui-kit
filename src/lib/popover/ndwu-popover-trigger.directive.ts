@@ -51,6 +51,7 @@ export interface NdwuOverlayConfig {
  */
 @Directive({
   selector: '[ndwuPopoverTrigger]',
+  exportAs: 'ndwuPopoverTrigger',
 })
 export class NdwuPopoverTriggerDirective implements OnDestroy {
   protected readonly injectedControllerFactory = inject(NDWU_POPOVER_CONTROLLER_FACTORY, {optional: true});

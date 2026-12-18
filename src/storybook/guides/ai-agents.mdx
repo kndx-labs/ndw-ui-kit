@@ -20,9 +20,9 @@ yarn storybook
 When Storybook prints `Storybook ready!`, the MCP server is at `http://localhost:6006/mcp`. Keep Storybook running
 while the agent works.
 
-- MCP works only on the dev server (`yarn storybook`). The static build (`yarn build-storybook`) and the published
-  Storybook serve files only and have no MCP server. Serving MCP from the published Storybook needs a server-side
-  `/mcp` endpoint on the hosting; the build already contains `manifests/components.json` for it.
+- The full MCP server runs only on the dev server (`yarn storybook`). The published Storybook has a docs-only endpoint
+  at `<deployment-url>/mcp` with `docs-list`, `docs-show` and `docs-show-story`; how to connect it:
+  [Remote MCP endpoint](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/README.md#remote-mcp-endpoint).
 - If port 6006 is busy, Storybook picks another one: use the port it prints.
 - Compodoc reads the library once at start. After changing a component's inputs or outputs, restart Storybook, or the
   agent gets the old API.

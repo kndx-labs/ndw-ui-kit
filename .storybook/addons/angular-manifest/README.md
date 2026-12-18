@@ -1,7 +1,7 @@
 # angular-manifest
 
-Local Storybook preset. It builds the component manifest that `@storybook/addon-mcp` serves to AI agents at
-`/manifests/components.json`. It runs in Node, has its own `tsconfig.json` and is excluded from
+Own implementation of the Storybook component manifest for Angular. It builds the manifest that `@storybook/addon-mcp`
+serves to AI agents at `/manifests/components.json`. It runs in Node, has its own `tsconfig.json` and is excluded from
 `.storybook/tsconfig.json`. The overview of all addons is in [../../README.md](../../README.md#addons).
 
 ## Pipeline
@@ -21,9 +21,11 @@ The `experimental_manifests` hook in `preset.ts` builds the manifest in these st
 
 ## Why an interpreter
 
-Stories build their templates in TypeScript: `render(args)`, helpers, `.map`, imports from other files. Running them
-needs Angular and the Storybook runtime, which the manifest build does not have. `static-eval.ts` reads the code and
-computes the values instead. It never runs story code.
+Stories build their templates in TypeScript: `render(args)`, helpers, `.map`, imports from other files. The manifest
+hook runs in the Storybook Node process, where the implementation only parses story files (`loadCsf`); webpack bundles
+them for the browser preview. Running them in Node would need a separate build of each story file with its imports: the
+kit components, Angular and Storybook packages. `static-eval.ts` reads the code and computes the values instead. It
+never runs story code.
 
 ## Supported subset
 
@@ -47,6 +49,7 @@ top-level class throws only when it is read.
 
 | Import | Resolved as |
 |---|---|
+| `?raw` suffix (`./x.stories.html?raw`, `@sb/demos/x.component.html?raw`) | Checked first. Default import only: the text of the file at the path without the suffix, relative to the importing file or under a `paths` alias, used as written (no `.ts` / `index.ts` candidates); the file joins the mtime cache. A named import or a missing file is `Unresolvable` |
 | Relative (`./story-args`) | Read as a file and evaluated |
 | `@ndw-ui-kit/*` | Not read as files; a variable of the Compodoc JSON (`CompodocValues.variable`, which falls back to the variable's source file) |
 | Other non-relative with a `/*` wildcard in `paths` of `.storybook/tsconfig.json`, such as `@sb/*` | Read as a file under the alias target |
@@ -97,6 +100,7 @@ non-string, `argsSourceTransform` runs directly. The last step is
 | What fails | Result |
 |---|---|
 | A story export cannot be evaluated | `safeExport` returns `{}`; the snippet comes silently from the meta `render` or meta args, with no log |
+| The story's static `docs.source.code` cannot be evaluated, such as an `.html?raw` import | Dropped silently, with no log; the snippet comes from the next step of [Snippet order](#snippet-order): the `render`, else the host element |
 | The `render` of a story is outside the subset | The story gets no snippet; log `angular-manifest: no snippet for <id>: <reason>` |
 | A component fails (for example "X is not in the Compodoc JSON") | Log `angular-manifest: <id> failed: <message>`; the component gets an `error` entry |
 | The whole build fails | Log `angular-manifest: manifest build failed`; the exit code is 1 in a production build |

@@ -22,7 +22,8 @@ import {SizeArg} from '@sb/helpers/story-args';
 import {withControlledArgs} from '@sb/helpers/story-controlled';
 import {withStackLayout} from '@sb/helpers/story-layout';
 import {arrayLiteral, indent} from '@sb/helpers/story-literal';
-import {lines} from '@sb/helpers/story-template';
+import {lines, prepareRawTemplate} from '@sb/helpers/story-template';
+import countryOptionTemplate from './ndwu-autocomplete.stories.html?raw';
 
 type AutocompleteStoryArgs = NdwuAutocompleteComponent & SizeArg;
 
@@ -109,23 +110,6 @@ const SEARCH_ATTRIBUTES = [
 const SEARCH_WITH_FOOTER = lines([
   SEARCH_FOOTER,
   formField(autocompleteElement([...SEARCH_ATTRIBUTES, '[footer]="searchFooter"'])),
-]);
-
-const COUNTRY_OPTION = lines([
-  '<ng-template #countryOption let-option let-raw="raw" let-query="query">',
-  '  @if (raw?.icon; as icon) {',
-  '    <ndwu-icon [name]="icon" aria-hidden="true" />',
-  '  }',
-  '  @let text = query ?? \'\';',
-  '  @let start = text ? option.label.toLocaleLowerCase().indexOf(text.toLocaleLowerCase()) : -1;',
-  '  <ndwu-option-label>',
-  '    @if (start >= 0) {',
-  '      {{ option.label.slice(0, start) }}<strong>{{ option.label.slice(start, start + text.length) }}</strong>{{ option.label.slice(start + text.length) }}',
-  '    } @else {',
-  '      {{ option.label }}',
-  '    }',
-  '  </ndwu-option-label>',
-  '</ng-template>',
 ]);
 
 const meta: Meta<AutocompleteStoryArgs> = {
@@ -342,7 +326,7 @@ export const OptionTemplate: Story = {
   render: () => ({
     template: lines([
       `@let countries = ${arrayLiteral(COUNTRIES)};`,
-      COUNTRY_OPTION,
+      prepareRawTemplate(countryOptionTemplate),
       formField(
         autocompleteElement([
           'ariaLabel="Country"',

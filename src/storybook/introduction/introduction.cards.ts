@@ -100,6 +100,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Core',
+    name: 'Select',
+    docsId: 'core-dropdown-select--docs',
+    description: 'Single choice from a dropdown list with groups, danger options and custom option templates.',
+    ready: false,
+  },
+  {
+    group: 'Core',
     name: 'Tooltip',
     docsId: 'core-tooltip--docs',
     description: 'Hint on hover or tap with text, HTML or template content.',
@@ -218,6 +225,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     ready: false,
   },
   {
+    group: 'Core',
+    name: 'Scrollbar',
+    docsId: 'core-scrollbar--docs',
+    description: 'Custom scroll box with thin tracks, auto-hide, track padding and a touch target.',
+    ready: false,
+  },
+  {
     group: 'Popover API',
     name: 'Popover Trigger',
     docsId: 'popover-api-popover-trigger--docs',
@@ -250,6 +264,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Autocomplete Field',
     docsId: 'form-field-autocomplete-field--docs',
     description: 'Autocomplete with label, hint and validation for reactive forms.',
+    ready: false,
+  },
+  {
+    group: 'Form Field',
+    name: 'Select Field',
+    docsId: 'form-field-select-field--docs',
+    description: 'Select with label, hint and validation for reactive forms.',
     ready: false,
   },
   {

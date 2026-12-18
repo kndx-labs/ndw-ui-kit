@@ -193,5 +193,6 @@ export const OpenedContextMenuForAccessibility: Story = {
   play: async ({canvas, userEvent}) => {
     await userEvent.click(canvas.getByRole('button', {name: 'Open menu'}));
     await expect(await screen.findByRole('menu')).toBeVisible();
+    await expect(await screen.findByRole('menuitem', {name: 'Cut'})).toBeVisible();
   },
 };

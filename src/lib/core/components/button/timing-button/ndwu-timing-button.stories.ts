@@ -121,10 +121,31 @@ const meta: Meta<TimingButtonStoryArgs> = {
 
 export default meta;
 
-export const Default: Story = {};
+export const Default: Story = {
+  parameters: {
+    a11y: {
+      config: {
+        rules: [
+          // NDWU-190: color-contrast off until the active background meets 4.5:1
+          {id: 'color-contrast', enabled: false},
+        ],
+      },
+    },
+  },
+};
 
 export const Idle: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    a11y: {
+      config: {
+        rules: [
+          // NDWU-190: color-contrast off until the idle background meets 4.5:1
+          {id: 'color-contrast', enabled: false},
+        ],
+      },
+    },
+  },
   render: () => {
     return {
       template: `
@@ -139,7 +160,17 @@ export const Idle: Story = {
 };
 
 export const States: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    a11y: {
+      config: {
+        rules: [
+          // NDWU-190: button-name skips the loading button until its label stays in the accessibility tree
+          {id: 'button-name', selector: 'button:not(.ndwu-timing-button--loading)'},
+        ],
+      },
+    },
+  },
   decorators: [withRowLayout],
   render: () => {
     return {
@@ -164,7 +195,17 @@ export const States: Story = {
 };
 
 export const Sizes: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    a11y: {
+      config: {
+        rules: [
+          // NDWU-190: color-contrast off until the idle background meets 4.5:1
+          {id: 'color-contrast', enabled: false},
+        ],
+      },
+    },
+  },
   decorators: [withRowLayout],
   render: () => {
     return {

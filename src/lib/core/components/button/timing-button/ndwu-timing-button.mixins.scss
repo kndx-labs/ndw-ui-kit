@@ -38,10 +38,11 @@
     background-color: var(--ndwu-timing-button-primary-active-bg);
   }
 
-  &:focus:not(:disabled, [aria-disabled='true']) {
-    border: 1px solid var(--ndwu-timing-button-primary-focus-border);
+  &:focus-visible:not(:disabled, [aria-disabled='true']) {
     background-color: var(--ndwu-timing-button-primary-focus-bg);
-    outline: 1px solid var(--ndwu-timing-button-primary-focus-outline);
+    box-shadow: 0 0 0 1px var(--ndwu-timing-button-primary-focus-outline);
+    outline: 1px solid var(--ndwu-timing-button-primary-focus-border);
+    outline-offset: -1px;
   }
 
   &:disabled {

@@ -154,7 +154,7 @@ const CssTokensTable = ({groups}: CssTokensTableProps): ReactElement => {
   );
 };
 
-const CssTokensDocsBlock =(): ReactElement | null => {
+const CssTokensDocsBlock = (): ReactElement | null => {
   const {preparedMeta} = useOf('meta', ['meta']);
   const groups = (preparedMeta.parameters as CssTokensParameters).cssTokens ?? EMPTY_GROUPS;
 

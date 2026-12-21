@@ -1,5 +1,12 @@
 <ndwu-table-toolbar size="L">
-  <button ndwuTableToolbarStart ndwu-button variant="primary" icon="add_S" label="Add device" (click)="onAdd()"></button>
+  <button
+    ndwuTableToolbarStart
+    ndwu-button
+    variant="primary"
+    icon="add_S"
+    label="Add device"
+    (click)="onAdd()"
+  ></button>
   <button
     ndwuTableToolbarStart
     ndwu-button
@@ -24,8 +31,19 @@
     (input)="onFilterChange($event)"
   />
 
-  <span ndwuTableToolbarEnd class="toolbar-action" role="status">{{ lastAction() }}</span>
-  <span ndwuTableToolbarEnd class="toolbar-count">Selected: {{ selectedCount() }}/{{ rows().length }}</span>
+  <span
+    ndwuTableToolbarEnd
+    class="toolbar-action"
+    role="status"
+  >
+    {{ lastAction() }}
+  </span>
+  <span
+    ndwuTableToolbarEnd
+    class="toolbar-count"
+  >
+    Selected: {{ selectedCount() }}/{{ rows().length }}
+  </span>
   <button
     ndwuTableToolbarEnd
     ndwu-icon-button
@@ -53,7 +71,11 @@
     (ndwuSortChange)="dataSource.pageIndex.set(0)"
   >
     <ng-container ndwuColumnDef="select">
-      <th ndwuHeaderCell *ndwuHeaderCellDef class="select-cell col-select">
+      <th
+        ndwuHeaderCell
+        *ndwuHeaderCellDef
+        class="select-cell col-select"
+      >
         <ndwu-checkbox
           size="L"
           aria-label="Select all rows on this page"
@@ -62,7 +84,11 @@
           (checkedChange)="toggleAll()"
         />
       </th>
-      <td ndwuCell *ndwuCellDef="let row" class="select-cell">
+      <td
+        ndwuCell
+        *ndwuCellDef="let row"
+        class="select-cell"
+      >
         <ndwu-checkbox
           size="L"
           [aria-label]="'Select ' + row.name"
@@ -73,13 +99,29 @@
     </ng-container>
 
     <ng-container ndwuColumnDef="enabled">
-      <th ndwuHeaderCell *ndwuHeaderCellDef class="col-enabled">Enabled</th>
-      <td ndwuCell *ndwuCellDef="let row">
-        <ndwu-toggle [aria-label]="'Enable ' + row.name" [checked]="isEnabled(row)" (checkedChange)="toggleEnabled(row)" />
+      <th
+        ndwuHeaderCell
+        *ndwuHeaderCellDef
+        class="col-enabled"
+      >
+        Enabled
+      </th>
+      <td
+        ndwuCell
+        *ndwuCellDef="let row"
+      >
+        <ndwu-toggle
+          [aria-label]="'Enable ' + row.name"
+          [checked]="isEnabled(row)"
+          (checkedChange)="toggleEnabled(row)"
+        />
       </td>
     </ng-container>
 
-    <ng-container ndwuColumnDef="name" [sticky]="namePinned()">
+    <ng-container
+      ndwuColumnDef="name"
+      [sticky]="namePinned()"
+    >
       <th
         ndwuHeaderCell
         *ndwuHeaderCellDef
@@ -97,7 +139,10 @@
           (pinnedChange)="namePinned.set($event)"
         ></button>
       </th>
-      <td ndwuCell *ndwuCellDef="let row">
+      <td
+        ndwuCell
+        *ndwuCellDef="let row"
+      >
         <button
           type="button"
           class="ndwu-table__expand-icon"
@@ -112,30 +157,78 @@
     </ng-container>
 
     <ng-container ndwuColumnDef="band">
-      <th ndwuHeaderCell *ndwuHeaderCellDef ndwuSortHeader="band" class="col-band">Band</th>
-      <td ndwuCell *ndwuCellDef="let row">
-        <ndwu-badge size="S" tone="gray">{{ row.band }}</ndwu-badge>
+      <th
+        ndwuHeaderCell
+        *ndwuHeaderCellDef
+        ndwuSortHeader="band"
+        class="col-band"
+      >
+        Band
+      </th>
+      <td
+        ndwuCell
+        *ndwuCellDef="let row"
+      >
+        <ndwu-badge
+          size="S"
+          tone="gray"
+        >
+          {{ row.band }}
+        </ndwu-badge>
       </td>
     </ng-container>
 
     <ng-container ndwuColumnDef="ip">
-      <th ndwuHeaderCell *ndwuHeaderCellDef class="col-ip">IP address</th>
-      <td ndwuCell *ndwuCellDef="let row">{{ row.ip }}</td>
+      <th
+        ndwuHeaderCell
+        *ndwuHeaderCellDef
+        class="col-ip"
+      >
+        IP address
+      </th>
+      <td
+        ndwuCell
+        *ndwuCellDef="let row"
+      >
+        {{ row.ip }}
+      </td>
     </ng-container>
 
     <ng-container ndwuColumnDef="status">
-      <th ndwuHeaderCell *ndwuHeaderCellDef ndwuSortHeader="status" class="col-status">Status</th>
-      <td ndwuCell *ndwuCellDef="let row">
-        <span class="status-dot" [class.online]="row.status === 'online'" [class.offline]="row.status === 'offline'"></span>
+      <th
+        ndwuHeaderCell
+        *ndwuHeaderCellDef
+        ndwuSortHeader="status"
+        class="col-status"
+      >
+        Status
+      </th>
+      <td
+        ndwuCell
+        *ndwuCellDef="let row"
+      >
+        <span
+          class="status-dot"
+          [class.online]="row.status === 'online'"
+          [class.offline]="row.status === 'offline'"
+        ></span>
         {{ row.status }}
       </td>
     </ng-container>
 
     <ng-container ndwuColumnDef="actions">
-      <th ndwuHeaderCell *ndwuHeaderCellDef class="col-actions">
+      <th
+        ndwuHeaderCell
+        *ndwuHeaderCellDef
+        class="col-actions"
+      >
         <span class="sb-table-visually-hidden">Actions</span>
       </th>
-      <td ndwuCell *ndwuCellDef="let row" class="actions-cell">
+      <td
+        ndwuCell
+        *ndwuCellDef="let row"
+        class="actions-cell"
+      >
         <button
           ndwu-icon-button
           icon="menu_kebab_S"
@@ -154,7 +247,12 @@
     </ng-container>
 
     <ng-container ndwuColumnDef="expandedDetail">
-      <td ndwuCell *ndwuCellDef="let row" [attr.colspan]="displayedColumns.length" class="detail-cell">
+      <td
+        ndwuCell
+        *ndwuCellDef="let row"
+        [attr.colspan]="displayedColumns.length"
+        class="detail-cell"
+      >
         <div class="detail-content">
           <strong>{{ row.name }}</strong> —
           MAC: {{ macFor(row) }} · Signal: {{ row.status === 'online' ? '-' + dbmFor(row) + ' dBm' : 'N/A' }}
@@ -164,7 +262,10 @@
     </ng-container>
 
     <ndwu-header-row *ndwuHeaderRowDef="displayedColumns; sticky: true" />
-    <ndwu-row *ndwuRowDef="let row; columns: displayedColumns" [class.ndwu-row--selected]="isSelected(row)" />
+    <ndwu-row
+      *ndwuRowDef="let row; columns: displayedColumns"
+      [class.ndwu-row--selected]="isSelected(row)"
+    />
     <ndwu-row
       *ndwuRowDef="let row; columns: ['expandedDetail']; when: isDetailRow"
       class="ndwu-row--detail"
@@ -173,7 +274,10 @@
 
     <ng-template ndwuNoDataRow>
       <tr>
-        <td class="no-data-cell" [attr.colspan]="displayedColumns.length">
+        <td
+          class="no-data-cell"
+          [attr.colspan]="displayedColumns.length"
+        >
           <ndwu-empty-state
             size="L"
             pictogram="pictogram_empty"

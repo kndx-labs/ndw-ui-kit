@@ -1,19 +1,59 @@
 <ndwu-table [dataSource]="[]">
   <ng-container ndwuColumnDef="name">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Name</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.name }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Name
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.name }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="band">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Band</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.band }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Band
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.band }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="ip">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>IP address</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.ip }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      IP address
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.ip }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="status">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Status</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.status }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Status
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.status }}
+    </td>
   </ng-container>
   <ndwu-header-row *ndwuHeaderRowDef="['name', 'band', 'ip', 'status']" />
   <ndwu-row *ndwuRowDef="let device; columns: ['name', 'band', 'ip', 'status']" />

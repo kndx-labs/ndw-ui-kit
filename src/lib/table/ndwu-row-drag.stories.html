@@ -1,28 +1,87 @@
-<ndwu-table [dataSource]="devices()" ndwuRowDrag [ndwuRowDragDisabled]="ndwuRowDragDisabled" (ndwuRowDrop)="onRowDrop($event)">
+<ndwu-table
+  [dataSource]="devices()"
+  ndwuRowDrag
+  [ndwuRowDragDisabled]="ndwuRowDragDisabled"
+  (ndwuRowDrop)="onRowDrop($event)"
+>
   <ng-container ndwuColumnDef="drag">
-    <th ndwuHeaderCell *ndwuHeaderCellDef class="sb-table-drag-cell">
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+      class="sb-table-drag-cell"
+    >
       <span class="sb-table-visually-hidden">Reorder</span>
     </th>
-    <td ndwuCell *ndwuCellDef="let device">
-      <button ndwuRowDragHandle [dragTexts]="dragTexts" [attr.aria-label]="'Reorder ' + device.name"></button>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      <button
+        ndwuRowDragHandle
+        [dragTexts]="dragTexts"
+        [attr.aria-label]="'Reorder ' + device.name"
+      ></button>
     </td>
   </ng-container>
   <ng-container ndwuColumnDef="name">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Name</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.name }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Name
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.name }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="band">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Band</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.band }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Band
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.band }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="ip">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>IP address</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.ip }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      IP address
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.ip }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="status">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Status</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.status }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Status
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.status }}
+    </td>
   </ng-container>
   <ndwu-header-row *ndwuHeaderRowDef="['drag', 'name', 'band', 'ip', 'status']" />
-  <ndwu-row *ndwuRowDef="let device; columns: ['drag', 'name', 'band', 'ip', 'status']" [ndwuRowDraggable]="device" />
+  <ndwu-row
+    *ndwuRowDef="let device; columns: ['drag', 'name', 'band', 'ip', 'status']"
+    [ndwuRowDraggable]="device"
+  />
 </ndwu-table>

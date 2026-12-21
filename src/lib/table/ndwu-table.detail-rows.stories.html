@@ -1,7 +1,18 @@
-<ndwu-table [dataSource]="devices" [multiTemplateDataRows]="true">
+<ndwu-table
+  [dataSource]="devices"
+  [multiTemplateDataRows]="true"
+>
   <ng-container ndwuColumnDef="name">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Name</th>
-    <td ndwuCell *ndwuCellDef="let device">
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Name
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
       <button
         type="button"
         class="ndwu-table__expand-icon"
@@ -15,19 +26,53 @@
     </td>
   </ng-container>
   <ng-container ndwuColumnDef="band">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Band</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.band }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Band
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.band }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="ip">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>IP address</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.ip }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      IP address
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.ip }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="status">
-    <th ndwuHeaderCell *ndwuHeaderCellDef>Status</th>
-    <td ndwuCell *ndwuCellDef="let device">{{ device.status }}</td>
+    <th
+      ndwuHeaderCell
+      *ndwuHeaderCellDef
+    >
+      Status
+    </th>
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+    >
+      {{ device.status }}
+    </td>
   </ng-container>
   <ng-container ndwuColumnDef="detail">
-    <td ndwuCell *ndwuCellDef="let device" colspan="4">
+    <td
+      ndwuCell
+      *ndwuCellDef="let device"
+      colspan="4"
+    >
       IP {{ device.ip }} · {{ device.band }} · last seen {{ device.status === 'online' ? 'now' : '2 hours ago' }}
     </td>
   </ng-container>

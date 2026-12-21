@@ -36,8 +36,7 @@
   }
 
   // Shared between all variants
-  &:focus {
-    border: 1px solid var(--ndwu-icon-button-focus-border);
+  &:focus-visible {
     outline: 2px solid var(--ndwu-icon-button-focus-outline);
     outline-offset: 0;
   }
@@ -80,6 +79,10 @@
       background-color: var(--ndwu-icon-button-active-bg);
     }
 
+    &:focus-visible {
+      border-color: var(--ndwu-icon-button-focus-border);
+    }
+
     &:disabled {
       border-color: var(--ndwu-icon-button-disabled-border);
       background-color: var(--ndwu-icon-button-disabled-bg);
@@ -111,9 +114,13 @@
       color: var(--ndwu-icon-button-flat-hover-icon);
     }
 
-    &:focus {
+    &:focus-visible {
       background-color: var(--ndwu-icon-button-flat-focus-bg);
       color: var(--ndwu-icon-button-flat-focus-icon);
+    }
+
+    &:active {
+      color: var(--ndwu-icon-button-flat-active-icon);
     }
 
     &:disabled {

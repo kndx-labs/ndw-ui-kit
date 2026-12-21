@@ -50,10 +50,9 @@
     background-color: var(--ndwu-button-#{$name}-hover-bg);
   }
 
-  &:focus:not(:disabled, [aria-disabled='true']) {
+  &:focus-visible:not(:disabled, [aria-disabled='true']) {
     border-color: var(--ndwu-button-#{$name}-focus-border);
     background-color: var(--ndwu-button-#{$name}-focus-bg);
-    outline: none;
   }
 
   &:focus-visible:not(:disabled) {

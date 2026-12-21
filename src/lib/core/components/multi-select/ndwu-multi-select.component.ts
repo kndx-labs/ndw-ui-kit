@@ -143,7 +143,15 @@ export class NdwuMultiSelectComponent<T = NdwuOption> implements NdwuControl {
   public readonly blurred = output<void>();
   public readonly focused = signal(false);
 
-  protected readonly currentValue = linkedSignal(() => this.value());
+  protected readonly currentValue = linkedSignal(
+    () => this.value(),
+    {
+      equal: (left, right) => {
+        return left.length === right.length && left.every((value, index) => value === right[index]);
+      },
+    },
+  );
+
   protected readonly pendingSelection = signal<(string | number)[]>([]);
   protected readonly generatedId = uniqueId('ndwu-multi-select-');
   protected readonly isMobileViewport = injectIsHandset();

@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, provideZonelessChangeDetection} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input as inputSignal, provideZonelessChangeDetection} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {NdwuMultiSelectComponent, NdwuMultiSelectDisplayDirective, type NdwuOption} from '@ndw-ui-kit/core';
 import {openPanel, restoreMultiSelectBrowserApis, stubMultiSelectBrowserApis} from './ndwu-multi-select.spec-helpers';
@@ -27,6 +27,21 @@ const OPTIONS: readonly NdwuOption[] = [
 })
 class MultiSelectDisplayTestHostComponent {
   public readonly options = OPTIONS;
+}
+
+@Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NdwuMultiSelectComponent],
+  template: `<ndwu-multi-select [options]="options" [value]="getSelected()" />`,
+})
+class MultiSelectFreshValueTestHostComponent {
+  public readonly options = OPTIONS;
+  public readonly selectedValues = inputSignal<(string | number)[]>(['a']);
+
+  public getSelected(): (string | number)[] {
+    return [...this.selectedValues()];
+  }
 }
 
 async function createMultiSelectFixture(
@@ -142,6 +157,25 @@ describe('NdwuMultiSelectComponent', () => {
 
     expect(emitted).toEqual([['a', 'b']]);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Alpha, Beta');
+  });
+
+  it('keeps mobile draft when parent returns equal values on each change detection', async () => {
+    stubMultiSelectBrowserApis(true);
+
+    const fixture = TestBed.createComponent(MultiSelectFreshValueTestHostComponent);
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await openPanel(fixture);
+    expect(document.body.querySelector('.ndwu-multi-select__panel-close')).not.toBeNull();
+    await clickOption(fixture, 1);
+
+    expect(getOptions()[1]?.querySelector<HTMLInputElement>('ndwu-checkbox input')?.checked).toBe(true);
+    fixture.componentRef.setInput('selectedValues', ['a']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(getOptions()[1]?.querySelector<HTMLInputElement>('ndwu-checkbox input')?.checked).toBe(true);
   });
 
   it('replaces open mobile draft when value changes outside', async () => {

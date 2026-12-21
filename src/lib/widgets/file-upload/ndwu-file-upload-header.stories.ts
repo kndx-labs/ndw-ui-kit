@@ -51,10 +51,7 @@ const HEADER_STATES: readonly NdwuFileInputValue[][] = [
 const PROGRESSBAR_NAME_OFF = {id: 'aria-progressbar-name', enabled: false};
 
 const headerSourceTransform: typeof argsSourceTransform = (code, context) => {
-  return argsSourceTransform(code, context).replace(
-    '<ndwu-file-upload-header',
-    `<ndwu-file-upload-header [files]="${literal(context.args['files'])}"`,
-  );
+  return argsSourceTransform(code.replace('[files]="files"', `[files]="${literal(context.args['files'])}"`), context);
 };
 
 const meta: Meta<HeaderStoryArgs> = {

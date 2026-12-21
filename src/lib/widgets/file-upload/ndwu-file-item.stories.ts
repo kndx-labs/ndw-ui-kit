@@ -93,10 +93,7 @@ const TEXTS_NOTE = 'An object, so it is not in "Show code"; the widget passes it
   + '[File Upload `CustomTexts`](?path=/docs/widgets-file-upload-file-upload--docs).';
 
 const fileItemSourceTransform: typeof argsSourceTransform = (code, context) => {
-  return argsSourceTransform(code, context).replace(
-    '<ndwu-file-item',
-    `<ndwu-file-item [file]="${literal(context.args['file'])}"`,
-  );
+  return argsSourceTransform(code.replace('[file]="file"', `[file]="${literal(context.args['file'])}"`), context);
 };
 
 const meta: Meta<FileItemStoryArgs> = {

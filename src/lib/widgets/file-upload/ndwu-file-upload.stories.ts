@@ -331,7 +331,6 @@ export const Single: Story = {
 export const Disabled: Story = {
   parameters: fixedStoryParameters(
     'The dropzone and every file action are disabled.',
-    NESTED_INTERACTIVE_OFF,
     PROGRESSBAR_NAME_OFF,
     DISABLED_CONTRAST_OFF,
   ),

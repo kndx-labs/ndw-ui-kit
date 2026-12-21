@@ -447,7 +447,7 @@ comment above it:
 a11y: {
   config: {
     rules: [
-      // NDWU-190: color-contrast off until the active background meets 4.5:1
+      // a11y-debt: color-contrast off: the active background is below 4.5:1
       {id: 'color-contrast', enabled: false},
     ],
   },
@@ -456,10 +456,11 @@ a11y: {
 
 | Comment | When |
 |---|---|
-| `// NDWU-<id>: <rule> off until <cause>` | A ticket fixes the cause; it turns the rule back on |
-| `// NDWU-176: <rule> off, no ticket yet: <cause>` | A library issue without a ticket yet |
+| `// a11y-debt: <rule> off: <defect>` | A library defect; the rule goes back on when the defect is fixed |
 | `// <rule> off by design: <reason>` | Not a defect, such as disabled content (WCAG 1.4.3 exempts inactive UI) |
-| `// NDWU-<id>: <rule> skips <elements>, no ticket yet: <cause>`, `// <rule> skips <elements> by design: <reason>` | A `selector` entry that skips only the failing elements, such as `{id: 'button-name', selector: 'button:not(.ndwu-button--loading)'}` |
+| `// a11y-debt: <rule> skips <elements>: <defect>`, `// <rule> skips <elements> by design: <reason>` | A `selector` entry that skips only the failing elements, such as `{id: 'button-name', selector: 'button:not(.ndwu-button--loading)'}` |
+
+`a11y-debt` marks every rule that a fix should turn back on: search for it to list them.
 
 Use meta `parameters` only when every story of the file fails the same rule. A cause shared by many stories gets a
 `selector` that skips only the failing elements in `preview.ts` instead of a switch per story: `color-contrast` skips

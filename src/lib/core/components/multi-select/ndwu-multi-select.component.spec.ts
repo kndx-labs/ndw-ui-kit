@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, input as inputSignal, provideZonelessChangeDetection} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input, provideZonelessChangeDetection} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {NdwuMultiSelectComponent, NdwuMultiSelectDisplayDirective, type NdwuOption} from '@ndw-ui-kit/core';
 import {openPanel, restoreMultiSelectBrowserApis, stubMultiSelectBrowserApis} from './ndwu-multi-select.spec-helpers';
@@ -37,7 +37,7 @@ class MultiSelectDisplayTestHostComponent {
 })
 class MultiSelectFreshValueTestHostComponent {
   public readonly options = OPTIONS;
-  public readonly selectedValues = inputSignal<(string | number)[]>(['a']);
+  public readonly selectedValues = input<(string | number)[]>(['a']);
 
   public getSelected(): (string | number)[] {
     return [...this.selectedValues()];
@@ -240,7 +240,7 @@ describe('NdwuMultiSelectComponent', () => {
       ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="hidden"]'),
     ];
 
-    expect(inputs.map((input) => [input.name, input.value, input.disabled])).toEqual([
+    expect(inputs.map((element) => [element.name, element.value, element.disabled])).toEqual([
       ['selection', 'a', true],
       ['selection', '2', true],
     ]);

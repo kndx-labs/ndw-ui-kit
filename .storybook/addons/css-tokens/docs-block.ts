@@ -17,8 +17,8 @@ interface CssTokensTableProps {
 }
 
 const HEADING_TEXT = 'CSS tokens';
-const HINT = 'Defaults of the component\'s CSS tokens in the light and dark themes. '
-  + 'Try other values in the CSS tokens tab of a story with Controls.';
+// @dprint-ignore
+const HINT = 'Defaults of the component\'s CSS tokens in the light and dark themes. Try other values in the CSS tokens tab of a story with Controls.';
 const COLUMN_TITLES = ['Token', 'Default', 'Light', 'Dark'] as const;
 const NOT_SET = 'not set globally';
 const NO_VALUE = '—';

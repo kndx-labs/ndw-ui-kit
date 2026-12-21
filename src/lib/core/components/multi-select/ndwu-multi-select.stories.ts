@@ -203,8 +203,10 @@ const meta: Meta<MultiSelectStoryArgs> = {
     },
     optionAdapter: {
       control: false,
-      description:
-        'Maps domain items to options (`value`, `label` and optional `disabled`, `hidden`, `variant`, `groupId`) by key or function; without it `options` are `NdwuOption[]`',
+      description: [
+        'Maps domain items to options (`value`, `label` and optional `disabled`, `hidden`, `variant`, `groupId`)',
+        'by key or function; without it `options` are `NdwuOption[]`',
+      ].join(' '),
     },
     groups: {
       control: 'object',
@@ -215,8 +217,10 @@ const meta: Meta<MultiSelectStoryArgs> = {
     ),
     maxVisibleOptions: {
       control: 'number',
-      description:
-        'Option rows visible before the list scrolls, group headers included; empty keeps the size default (L 9, XL 8, XXL 7); ignored in the Handset sheet; see Max Visible Options',
+      description: [
+        'Option rows visible before the list scrolls, group headers included;',
+        'empty keeps the size default (L 9, XL 8, XXL 7); ignored in the Handset sheet; see Max Visible Options',
+      ].join(' '),
     },
     optionTemplate: {
       control: false,
@@ -253,8 +257,10 @@ const meta: Meta<MultiSelectStoryArgs> = {
     ariaLabel: textArgType('Accessible name when there is no visible label, passed through the `localize` pipe'),
     ariaLabelledby: {
       control: false,
-      description:
-        'Id of the element that labels the trigger; without it and `ariaLabel` the multi-select uses the floating label of its `ndwu-form-field`',
+      description: [
+        'Id of the element that labels the trigger;',
+        'without it and `ariaLabel` the multi-select uses the floating label of its `ndwu-form-field`',
+      ].join(' '),
     },
     ariaDescribedby: textArgType('Id of the element that describes the trigger'),
     size: sizeArgType(SIZES),
@@ -398,11 +404,14 @@ export const OptionTemplate: Story = {
   render: () => ({
     template: lines([
       `@let environments = ${arrayLiteral(ENVIRONMENTS)};`,
-      inFormField('Environments', multiSelectWithContent([
-        'placeholder="Choose environments"',
-        '[options]="environments"',
-        '[value]="[\'production\']"',
-      ], ENVIRONMENT_OPTION)),
+      inFormField(
+        'Environments',
+        multiSelectWithContent([
+          'placeholder="Choose environments"',
+          '[options]="environments"',
+          '[value]="[\'production\']"',
+        ], ENVIRONMENT_OPTION),
+      ),
     ]),
   }),
 };
@@ -425,10 +434,13 @@ export const DisplayTemplate: Story = {
   },
   decorators: [moduleMetadata({imports: [NdwuMultiSelectDisplayDirective]})],
   render: () => ({
-    template: inFormField('Countries', multiSelectWithContent([
-      OPTIONS_BINDING,
-      '[value]="[\'de\', \'fr\']"',
-    ], COUNT_DISPLAY)),
+    template: inFormField(
+      'Countries',
+      multiSelectWithContent([
+        OPTIONS_BINDING,
+        '[value]="[\'de\', \'fr\']"',
+      ], COUNT_DISPLAY),
+    ),
   }),
 };
 
@@ -473,12 +485,14 @@ export const Sizes: Story = {
   },
   decorators: [withStackLayout],
   render: () => ({
-    template: lines(SIZES.map((size) => lines([
-      `<ndwu-form-field size="${size}">`,
-      indent(`<ndwu-floating-label label="Size ${size}" />`),
-      indent(multiSelectElement([`size="${size}"`, 'placeholder="Choose countries"', COUNTRIES_BINDING])),
-      '</ndwu-form-field>',
-    ]))),
+    template: lines(SIZES.map((size) =>
+      lines([
+        `<ndwu-form-field size="${size}">`,
+        indent(`<ndwu-floating-label label="Size ${size}" />`),
+        indent(multiSelectElement([`size="${size}"`, 'placeholder="Choose countries"', COUNTRIES_BINDING])),
+        '</ndwu-form-field>',
+      ])
+    )),
   }),
 };
 

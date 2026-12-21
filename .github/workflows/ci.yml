@@ -1,4 +1,4 @@
-# Runs lint, tests and release build checks for pull requests and master pushes.
+# Runs lint, tests, release build and Storybook a11y checks for pull requests and master pushes.
 name: CI
 
 on:
@@ -81,3 +81,49 @@ jobs:
           git diff --stat
           echo "::error::Generated files differ from checkout. Run 'yarn build' locally and commit the regenerated files."
           exit 1
+
+  storybook-a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Prepare Yarn via Corepack
+        run: |
+          PACKAGE_MANAGER=$(node -p "require('./package.json').packageManager")
+          corepack enable
+          corepack prepare "$PACKAGE_MANAGER" --activate
+
+      - name: Resolve Yarn cache dir
+        id: yarn-cache-dir
+        run: echo "dir=$(corepack yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Yarn packages
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          restore-keys: ${{ runner.os }}-yarn-
+
+      - name: Install dependencies
+        run: corepack yarn install --immutable
+
+      - name: Build Storybook
+        run: corepack yarn build-storybook
+
+      - name: Install Playwright Chromium
+        run: corepack yarn playwright install --with-deps --only-shell chromium
+
+      - name: Run a11y checks
+        run: |
+          corepack yarn http-server dist/storybook --port 6006 -a 127.0.0.1 --silent &
+          curl --retry 30 --retry-delay 1 --retry-connrefused -sf -o /dev/null http://127.0.0.1:6006/index.json
+          corepack yarn test:storybook --maxWorkers=2

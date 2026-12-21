@@ -121,10 +121,31 @@ const meta: Meta<TimingButtonStoryArgs> = {
 
 export default meta;
 
-export const Default: Story = {};
+export const Default: Story = {
+  parameters: {
+    a11y: {
+      config: {
+        rules: [
+          // a11y-debt: color-contrast off: the active background is below 4.5:1
+          {id: 'color-contrast', enabled: false},
+        ],
+      },
+    },
+  },
+};
 
 export const Idle: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    a11y: {
+      config: {
+        rules: [
+          // a11y-debt: color-contrast off: the idle background is below 4.5:1
+          {id: 'color-contrast', enabled: false},
+        ],
+      },
+    },
+  },
   render: () => {
     return {
       template: `
@@ -139,7 +160,17 @@ export const Idle: Story = {
 };
 
 export const States: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    a11y: {
+      config: {
+        rules: [
+          // a11y-debt: button-name skips the loading button: its label leaves the accessibility tree
+          {id: 'button-name', selector: 'button:not(.ndwu-timing-button--loading)'},
+        ],
+      },
+    },
+  },
   decorators: [withRowLayout],
   render: () => {
     return {
@@ -164,7 +195,17 @@ export const States: Story = {
 };
 
 export const Sizes: Story = {
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    a11y: {
+      config: {
+        rules: [
+          // a11y-debt: color-contrast off: the idle background is below 4.5:1
+          {id: 'color-contrast', enabled: false},
+        ],
+      },
+    },
+  },
   decorators: [withRowLayout],
   render: () => {
     return {

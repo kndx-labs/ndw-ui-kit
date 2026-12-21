@@ -63,9 +63,24 @@ const preview: Preview = {
       },
     },
     a11y: {
-      test: 'todo',
+      test: 'error',
       context: {
         exclude: ['sb-debug-panel'],
+      },
+      config: {
+        rules: [
+          // a11y-debt: color-contrast skips unfloated labels and select and multi-select placeholders: gray text is 4.11:1
+          {
+            id: 'color-contrast',
+            selector: [
+              '*:not(.ndwu-form-field__label:not(.ndwu-form-field__label--floating) > ndwu-floating-label)',
+              ':not(.ndwu-select__trigger-text--placeholder)',
+              ':not(.ndwu-multi-select__trigger-text--placeholder)',
+            ].join(''),
+          },
+          // aria-hidden-focus skips CDK focus-trap anchors by design: they only send focus back into the trap
+          {id: 'aria-hidden-focus', selector: '[aria-hidden="true"]:not(.cdk-focus-trap-anchor)'},
+        ],
       },
     },
     backgrounds: {

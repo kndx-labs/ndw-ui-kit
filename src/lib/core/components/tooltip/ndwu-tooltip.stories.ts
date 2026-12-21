@@ -300,5 +300,6 @@ export const OpenedForAccessibility: Story = {
   play: async ({canvas}) => {
     await userEvent.hover(canvas.getByRole('button', {name: 'Device status'}));
     await expect(await screen.findByRole('tooltip')).toBeVisible();
+    await expect(await screen.findByText('2 minutes ago')).toBeVisible();
   },
 };

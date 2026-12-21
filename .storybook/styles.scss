@@ -146,7 +146,8 @@ body.sb-debug-tap-areas {
     .ndwu-tag::after,
     .ndwu-checkbox__input::before,
     .ndwu-radio__input-wrapper::after,
-    .ndwu-toggle__track::after {
+    .ndwu-toggle__track::after,
+    .ndwu-form-field__password-toggle::after {
       border: 1px dashed rgb(255 0 128 / 60%);
       background-color: rgb(255 0 128 / 25%);
     }

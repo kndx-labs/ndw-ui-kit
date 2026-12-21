@@ -5,6 +5,7 @@
 @use 'styles/radius';
 @use 'styles/spacing';
 @use 'styles/mixins';
+@use 'styles/touch-target';
 @use 'styles/typography';
 
 // Empty keyframes: only used to get `animationstart` when the browser toggles
@@ -210,6 +211,10 @@ ndwu-form-field {
 
   &__required-asterisk {
     color: var(--ndwu-form-field-required-asterisk-color);
+  }
+
+  &__password-toggle {
+    @include touch-target.touchable();
   }
 
   &__input {

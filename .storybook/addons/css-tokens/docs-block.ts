@@ -34,38 +34,47 @@ const Table = styled.table({
   '& tbody th[scope="row"]': {fontWeight: 'normal'},
 });
 
-const Swatch = styled.span(({theme}) => ({
-  'display': 'inline-block',
-  'width': 16,
-  'height': 16,
-  'marginRight': 8,
-  'verticalAlign': 'middle',
-  'overflow': 'hidden',
-  'borderRadius': 4,
-  'border': `1px solid ${theme.appBorderColor}`,
-  'backgroundColor': '#fff',
-  'backgroundImage': 'linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%), '
-    + 'linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%)',
-  'backgroundSize': '8px 8px',
-  'backgroundPosition': '0 0, 4px 4px',
-  '& > span': {display: 'block', width: '100%', height: '100%'},
-}));
+const Swatch = styled.span(({theme}) => {
+  return {
+    'display': 'inline-block',
+    'width': 16,
+    'height': 16,
+    'marginRight': 8,
+    'verticalAlign': 'middle',
+    'overflow': 'hidden',
+    'borderRadius': 4,
+    'border': `1px solid ${theme.appBorderColor}`,
+    'backgroundColor': '#fff',
+    'backgroundImage': [
+      'linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%)',
+      'linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%)',
+    ]
+      .join(', ')
+    'backgroundSize': '8px 8px',
+    'backgroundPosition': '0 0, 4px 4px',
+    '& > span': {display: 'block', width: '100%', height: '100%'},
+  };
+});
 
 const readRows = (groups: readonly CssTokenGroup[], light: Element, dark: Element): CssTokenRows => {
   const names = groupTokenNames(groups);
   const defaults = rootTokenDefaults(names);
   const lightStyle = getComputedStyle(light);
   const darkStyle = getComputedStyle(dark);
-
-  return Object.fromEntries(names.map((name) => {
+  const entries = names.map((name) => {
     const defaultValue = defaults[name];
 
-    return [name, {
-      ...(defaultValue === undefined ? {} : {default: defaultValue}),
-      light: lightStyle.getPropertyValue(name).trim(),
-      dark: darkStyle.getPropertyValue(name).trim(),
-    }];
-  }));
+    return [
+      name,
+      {
+        ...(defaultValue === undefined ? {} : {default: defaultValue}),
+        light: lightStyle.getPropertyValue(name).trim(),
+        dark: darkStyle.getPropertyValue(name).trim(),
+      },
+    ];
+  });
+
+  return Object.fromEntries(entries);
 };
 
 const valueCell = (value: string | undefined): ReactElement => {
@@ -121,14 +130,17 @@ const CssTokensTable = ({groups}: CssTokensTableProps): ReactElement => {
   const dark = useRef<HTMLDivElement>(null);
   const [rows, setRows] = useState<CssTokenRows>(EMPTY_ROWS);
 
-  useLayoutEffect(() => {
-    if (!light.current || !dark.current) {
-      return;
-    }
-
-    resetCssTokens();
-    setRows(readRows(groups, light.current, dark.current));
-  }, [groups]);
+  useLayoutEffect(
+    () => {
+      if (!light.current || !dark.current) {
+        return;
+      }
+  
+      resetCssTokens();
+      setRows(readRows(groups, light.current, dark.current));
+    },
+    [groups],
+  );
 
   const head = createElement(
     'thead',

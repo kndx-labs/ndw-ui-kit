@@ -16,8 +16,21 @@ export const withModalOpener = moduleMetadata({imports: [SbModalOpenerComponent]
 
 const INDENT = '  ';
 
+const isString = (value: unknown): value is string => {
+  return String(value) === value;
+};
+
 const isPlainObject = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return value !== null
+    && value !== undefined
+    && Number(value) !== value
+    && Boolean(value) !== value
+    && !isString(value)
+    && !Array.isArray(value);
+};
+
+const indentation = (depth: number): string => {
+  return depth > 0 ? `${INDENT}${indentation(depth - 1)}` : '';
 };
 
 const hasValue = ([, value]: [string, unknown]): boolean => {
@@ -34,7 +47,7 @@ const quote = (value: string): string => {
 };
 
 const inlineSource = (value: unknown): string => {
-  if (typeof value === 'string') {
+  if (isString(value)) {
     return quote(value);
   }
 
@@ -54,8 +67,8 @@ const inlineSource = (value: unknown): string => {
 };
 
 export const objectSource = (value: unknown, indent = 0): string => {
-  const outer = INDENT.repeat(indent);
-  const inner = INDENT.repeat(indent + 1);
+  const outer = indentation(indent);
+  const inner = indentation(indent + 1);
 
   if (Array.isArray(value)) {
     if (value.length === 0) {

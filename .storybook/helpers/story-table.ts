@@ -14,6 +14,15 @@ import {
 import {literal} from './story-literal';
 import {lines} from './story-template';
 
+/**
+ * Shared fixture for the `Table/*` stories and the `sb-device-table` demo:
+ * - `Device`, `DEVICES`, `COLUMNS`: the sample rows and the columns they show;
+ * - `columnDef`, `headerRow`, `bodyRow`, `COLUMNS_LITERAL`: builders of the table markup for story templates;
+ * - `TABLE_IMPORTS`, `TABLE_A11Y`: the table directives every story imports and the axe switch for its structure;
+ * - `*_TEXTS`: the kit `table.*` translation keys for the paginator, skeleton, column pin and resize, and row drag;
+ * - `literalBinding`, `toggleId`, `VISUALLY_HIDDEN_STYLES`: small helpers for "Show code", selection and hidden text.
+ */
+
 export interface Device {
   id: number;
   name: string;

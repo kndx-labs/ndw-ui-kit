@@ -35,6 +35,11 @@ const Table = styled.table({
 });
 
 const Swatch = styled.span(({theme}) => {
+  const backgroundImageChunks = [
+    'linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%)',
+    'linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%)',
+  ];
+
   return {
     'display': 'inline-block',
     'width': 16,
@@ -45,11 +50,7 @@ const Swatch = styled.span(({theme}) => {
     'borderRadius': 4,
     'border': `1px solid ${theme.appBorderColor}`,
     'backgroundColor': '#fff',
-    'backgroundImage': [
-      'linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%)',
-      'linear-gradient(45deg, #ccc 25%, transparent 25%, transparent 75%, #ccc 75%)',
-    ]
-      .join(', ')
+    'backgroundImage': backgroundImageChunks.join(', '),
     'backgroundSize': '8px 8px',
     'backgroundPosition': '0 0, 4px 4px',
     '& > span': {display: 'block', width: '100%', height: '100%'},
@@ -135,7 +136,7 @@ const CssTokensTable = ({groups}: CssTokensTableProps): ReactElement => {
       if (!light.current || !dark.current) {
         return;
       }
-  
+
       resetCssTokens();
       setRows(readRows(groups, light.current, dark.current));
     },

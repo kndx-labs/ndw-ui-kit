@@ -43,7 +43,7 @@ const fieldTemplate = (size: NdwuSize, disabled: boolean, readonly: boolean, inp
 `;
 
 const meta: Meta<PasswordToggleStoryArgs> = {
-  title: 'Core/Form Field/Password Toggle',
+  title: 'Core/Form Field Frame/Password Toggle',
   component: NdwuPasswordToggleComponent,
   tags: ['autodocs'],
   decorators: [moduleMetadata({

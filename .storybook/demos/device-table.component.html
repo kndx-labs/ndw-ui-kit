@@ -6,14 +6,16 @@
     icon="add_S"
     label="Add device"
     (click)="onAdd()"
-  ></button>
+  >
+  </button>
   <button
     ndwuTableToolbarStart
     ndwu-button
     variant="secondary"
     [label]="loading() ? 'Stop loading' : 'Simulate loading'"
     (click)="toggleLoading()"
-  ></button>
+  >
+  </button>
   <button
     ndwuTableToolbarStart
     ndwu-button
@@ -21,7 +23,8 @@
     label="Delete selected"
     [disabled]="selectedCount() === 0"
     (click)="onDeleteSelected()"
-  ></button>
+  >
+  </button>
   <input
     ndwuTableToolbarStart
     class="toolbar-search"
@@ -51,7 +54,8 @@
     variant="flat"
     aria-label="Column settings"
     (click)="onSettings()"
-  ></button>
+  >
+  </button>
 </ndwu-table-toolbar>
 
 @if (loading()) {
@@ -137,7 +141,8 @@
           [pinned]="namePinned()"
           [pinTexts]="texts.columnPin"
           (pinnedChange)="namePinned.set($event)"
-        ></button>
+        >
+        </button>
       </th>
       <td
         ndwuCell
@@ -211,7 +216,8 @@
           class="status-dot"
           [class.online]="row.status === 'online'"
           [class.offline]="row.status === 'offline'"
-        ></span>
+        >
+        </span>
         {{ row.status }}
       </td>
     </ng-container>
@@ -235,14 +241,16 @@
           variant="flat"
           [attr.aria-label]="'More actions for ' + row.name"
           (click)="onRowMenu(row)"
-        ></button>
+        >
+        </button>
         <button
           ndwu-icon-button
           icon="trash_S"
           variant="flat"
           [attr.aria-label]="'Delete ' + row.name"
           (click)="onDelete(row)"
-        ></button>
+        >
+        </button>
       </td>
     </ng-container>
 

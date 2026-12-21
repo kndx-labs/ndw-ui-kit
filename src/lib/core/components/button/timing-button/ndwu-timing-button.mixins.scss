@@ -1,3 +1,5 @@
+@use 'styles/mixins';
+
 // Timing button variant: border, background, text, fill animation and state styles.
 // Uses primary CSS custom properties --ndwu-timing-button-primary-*.
 @mixin timing-button-variant() {
@@ -38,10 +40,15 @@
     background-color: var(--ndwu-timing-button-primary-active-bg);
   }
 
-  &:focus:not(:disabled, [aria-disabled='true']) {
-    border: 1px solid var(--ndwu-timing-button-primary-focus-border);
-    background-color: var(--ndwu-timing-button-primary-focus-bg);
-    outline: 1px solid var(--ndwu-timing-button-primary-focus-outline);
+  &:focus-visible:not(:disabled, [aria-disabled='true']) {
+    @include mixins.focus-ring((
+      0 0 0 1px var(--ndwu-timing-button-primary-focus-border),
+      0 0 0 2px var(--ndwu-timing-button-primary-focus-outline)
+    ));
+
+    & {
+      background-color: var(--ndwu-timing-button-primary-focus-bg);
+    }
   }
 
   &:disabled {

@@ -464,9 +464,9 @@ a11y: {
 
 Use meta `parameters` only when every story of the file fails the same rule. A cause shared by many stories gets a
 `selector` that skips only the failing elements in `preview.ts` instead of a switch per story: `color-contrast` skips
-unfloated `ndwu-floating-label`s and select placeholders, `aria-hidden-focus` skips CDK focus-trap anchors. A story's
-`rules` and `context.exclude` arrays replace the meta and `preview.ts` arrays, so a story with its own `rules` loses
-these narrowings; if it then fails on them, repeat the `preview.ts` entries in it.
+unfloated `ndwu-floating-label`s and select and multi-select placeholders, `aria-hidden-focus` skips CDK focus-trap
+anchors. A story's `rules` and `context.exclude` arrays replace the meta and `preview.ts` arrays, so a story with its
+own `rules` loses these narrowings; if it then fails on them, repeat the `preview.ts` entries in it.
 
 Known gaps:
 

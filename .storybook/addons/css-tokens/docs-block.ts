@@ -62,20 +62,21 @@ const readRows = (groups: readonly CssTokenGroup[], light: Element, dark: Elemen
   const defaults = rootTokenDefaults(names);
   const lightStyle = getComputedStyle(light);
   const darkStyle = getComputedStyle(dark);
-  const entries = names.map((name) => {
-    const defaultValue = defaults[name];
 
-    return [
-      name,
-      {
-        ...(defaultValue === undefined ? {} : {default: defaultValue}),
-        light: lightStyle.getPropertyValue(name).trim(),
-        dark: darkStyle.getPropertyValue(name).trim(),
-      },
-    ];
-  });
+  return Object.fromEntries(
+    names.map((name) => {
+      const defaultValue = defaults[name];
 
-  return Object.fromEntries(entries);
+      return [
+        name,
+        {
+          ...(defaultValue === undefined ? {} : {default: defaultValue}),
+          light: lightStyle.getPropertyValue(name).trim(),
+          dark: darkStyle.getPropertyValue(name).trim(),
+        },
+      ];
+    }),
+  );
 };
 
 const valueCell = (value: string | undefined): ReactElement => {

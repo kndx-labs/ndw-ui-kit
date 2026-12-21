@@ -6,9 +6,11 @@
   @include button-mixins.base();
   @include timing-button-mixins.timing-button-variant();
 
-  position: relative;
-  overflow: hidden;
-  width: var(--ndwu-timing-button-width, auto);
+  & {
+    position: relative;
+    overflow: hidden;
+    width: var(--ndwu-timing-button-width, auto);
+  }
 
   &.ndwu-timing-button--preloading {
     background-color: var(--ndwu-timing-button-primary-preloading-bg);

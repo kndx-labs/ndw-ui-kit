@@ -1,11 +1,12 @@
 @use 'styles/mixins';
 @use 'styles/padding';
+@use 'styles/spacing' as spacing;
 
 $close-btn-offset: 2px;
 
-.ndwu-multi-select-field__trigger {
+.ndwu-multi-select__trigger {
   display: flex;
-  gap: 8px;
+  gap: spacing.$spacing-8;
   justify-content: space-between;
   align-items: center;
   width: 100%;
@@ -22,7 +23,7 @@ $close-btn-offset: 2px;
   }
 }
 
-.ndwu-multi-select-field__trigger-text {
+.ndwu-multi-select__trigger-text {
   flex: 1;
   overflow: hidden;
   min-width: 0;
@@ -34,37 +35,37 @@ $close-btn-offset: 2px;
   }
 }
 
-.ndwu-multi-select-field__trigger-icon {
+.ndwu-multi-select__trigger-icon {
   flex-shrink: 0;
   opacity: 0.7;
 }
 
-.ndwu-multi-select-field__option-checkbox {
+.ndwu-multi-select__option-checkbox {
   display: inline-flex;
   pointer-events: none;
 }
 
-.ndwu-multi-select-field__option-label {
+.ndwu-multi-select__option-label {
   flex: 1;
   min-width: 0;
 }
 
-.ndwu-multi-select-field__option-template {
+.ndwu-multi-select__option-template {
   display: flex;
   gap: var(--ndwu-styled-option-gap);
   align-items: center;
   min-width: 0;
 }
 
-.ndwu-multi-select-field__panel-header {
+.ndwu-multi-select__panel-header {
   display: flex;
-  gap: 8px;
+  gap: spacing.$spacing-8;
   justify-content: space-between;
   align-items: center;
   width: 100%;
 }
 
-.ndwu-multi-select-field__panel-label {
+.ndwu-multi-select__panel-title {
   flex: 1;
   overflow: hidden;
   min-width: 0;
@@ -72,24 +73,24 @@ $close-btn-offset: 2px;
   white-space: nowrap;
 }
 
-.ndwu-multi-select-field__panel-close {
+.ndwu-multi-select__panel-close {
   flex-shrink: 0;
   margin-right: -$close-btn-offset;
 }
 
-.ndwu-multi-select-field__footer {
+.ndwu-multi-select__footer {
   display: flex;
   flex-grow: 1;
-  gap: 8px;
+  gap: spacing.$spacing-8;
   justify-content: space-between;
   align-items: center;
 }
 
-.ndwu-multi-select-field__select-all-container {
+.ndwu-multi-select__select-all-container {
   padding: 0 padding.$padding-12;
 }
 
-.ndwu-multi-select-field__select-all {
+.ndwu-multi-select__select-all {
   margin-right: auto;
   pointer-events: auto;
 }

@@ -47,7 +47,7 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
     docs: {
       description: {
         component:
-          'Low-level directive that opens any content (template, component or string) in an overlay on click, hover, focus or `open()`. The controller factory decides the overlay: dropdown, popover panel or tooltip. The content brings its own panel. `ndwuPopover` and `ndwuTooltip` are built on it. The directive adds no ARIA: set `aria-haspopup` and `aria-expanded` on the host; `aria-expanded` needs the directive instance (see `ContextMenu`, `viewChild` with `read`).',
+          'Low-level directive that opens any content (template, component or string) in an overlay on click, hover, focus or `open()`. The controller factory decides the overlay: dropdown, popover panel or tooltip. The content brings its own panel. `ndwuPopover` and `ndwuTooltip` are built on it. The directive adds no ARIA: set `aria-haspopup` and `aria-expanded` on the host. Get the directive instance with `#trigger="ndwuPopoverTrigger"` and bind `[attr.aria-expanded]="trigger.isOpen()"`; the same reference gives `open()`, `close()` and `toggle()` in the template (see `ContextMenu`).',
       },
       source: {
         transform: argsSourceTransform,
@@ -138,10 +138,12 @@ const meta: Meta<PopoverTriggerStoryArgs> = {
       props: {...args, ...CONTROLLER_FACTORIES},
       template: lines([
         `<button
+  #trigger="ndwuPopoverTrigger"
   ndwu-button
   variant="secondary"
   label="Open popover"
   popoverClass="sb-overlay-pane"
+  [attr.aria-expanded]="trigger.isOpen()"
   [ndwuPopoverTrigger]="content"
   [popoverControllerFactory]="${args.popoverControllerFactory}"${closeOnOriginClickBinding}
   ${argsToTemplate(args, {exclude})}
@@ -166,7 +168,7 @@ export const ContextMenu: Story = {
           '',
           '- **Factory input:** the first target passes the factory through `[popoverControllerFactory]`.',
           '- **Factory token:** the second target gets it from `NDWU_POPOVER_CONTROLLER_FACTORY` in the component `providers`, the path `hostDirectives` wrappers such as `ndwuTooltip` use, because a wrapper directive can\'t set an input of its own host directive. The token covers the whole template; where both are set, the input wins.',
-          '- **Button:** opens the same menu on click, moves focus into it (`[popoverTrapFocus]="true"`) and stays open on a second click (`[popoverCloseOnOriginClick]="false"`). The directive adds no ARIA, so the button sets `aria-haspopup` and `aria-expanded` itself.',
+          '- **Button:** opens the same menu on click, moves focus into it (`[popoverTrapFocus]="true"`) and stays open on a second click (`[popoverCloseOnOriginClick]="false"`). The directive adds no ARIA, so the button sets `aria-haspopup` itself and binds `aria-expanded` to `isOpen()` of `#buttonTrigger="ndwuPopoverTrigger"`.',
           '- **Keyboard:** Arrow keys, Home and End move between items, Tab cycles inside the menu, Escape closes.',
           '',
           'The class code (`open()`, `providers`, keyboard) is in `.storybook/demos/context-menu.component.ts`.',

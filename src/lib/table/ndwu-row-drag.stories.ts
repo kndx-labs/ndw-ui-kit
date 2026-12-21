@@ -49,6 +49,10 @@ const DRAG_STYLES = [VISUALLY_HIDDEN_STYLES, '.sb-table-drag-cell { width: 56px;
 const rowDragSourceTransform: typeof argsSourceTransform = (code, context) => {
   const withValues = code
     .replace('[dataSource]="devices()"', '[dataSource]="devices"')
+    .replace(
+      '\n  [ndwuRowDragDisabled]="ndwuRowDragDisabled"',
+      context.args['ndwuRowDragDisabled'] === true ? '\n  [ndwuRowDragDisabled]="true"' : '',
+    )
     .replace(' [dragTexts]="dragTexts"', literalBinding('dragTexts', context.args['dragTexts']));
 
   return argsSourceTransform(withValues, context);

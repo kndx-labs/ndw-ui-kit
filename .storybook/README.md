@@ -111,7 +111,7 @@ both use the same [template](../docs/architecture/ADR/000%20architecture-decisio
 | File | What it does | Why it is built this way |
 |---|---|---|
 | `main.ts` | Story globs `src/storybook/**/*.mdx`, `src/storybook/**/*.stories.ts`, `src/lib/**/*.stories.ts`, `src/charts/**/*.stories.ts`; addons: the local `addons/angular-manifest/preset.ts` (before docs), docs, a11y, themes, `@storybook/addon-mcp` (a11y runs [axe](https://github.com/dequelabs/axe-core), an automated accessibility checker, on every story and lists the violations, such as low text contrast, in the Accessibility panel); serves `src/lib/assets` at `/assets` and `src/storybook/assets` at `/sb-assets`; telemetry off; `angularFilterNonInputControls`, `componentsManifest`; `managerHead` / `previewHead`: when the URL `globals` hold `theme:dark`, the manager gets `color-scheme: dark` on `html`, the preview gets `ndwu-theme-dark` on `html` and the `--ndwu-color-gray-0` background | Icons, pictograms and fonts use `assets/...` URLs, so the assets folder must be served at `/assets`. The filter keeps Compodoc's public non-input members out of the controls. `componentsManifest` and `addons/angular-manifest` give the MCP server its component manifest ([ADR 001](docs/ADR/001-angular-manifest-addon.md)). The head snippets apply the dark theme before the first paint ([ADR 004](docs/ADR/004-theme-before-first-paint.md)) |
-| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Locale, Size, Tap areas and Interaction panel globals, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults with `sb-debug-panel` excluded from the checks, `storySort` with `Introduction`, then `Guides`, then `Registries` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/`. `excludeDecorators` keeps the decorators out of "Show code" ([ADR 007](docs/ADR/007-show-code.md)) |
+| `preview.ts` | Registers the Compodoc JSON, `applicationConfig` with `STORYBOOK_PROVIDERS`, the decorators, the Locale, Size, Tap areas and Interaction panel globals, the `surface` background, `controls.expanded`, `docs.container: ThemedDocsContainer`, `docs.codePanel`, `docs.source.excludeDecorators`, a11y defaults (`test: 'error'`, `sb-debug-panel` excluded from the checks, `color-contrast` / `aria-hidden-focus` `selector` narrowings, see [Accessibility checks](#accessibility-checks)), `storySort` with `Introduction`, then `Guides`, then `Registries` | The only file Storybook loads for every story. It imports and registers; logic lives in `decorators/`, `helpers/` and `theming/`. `excludeDecorators` keeps the decorators out of "Show code" ([ADR 007](docs/ADR/007-show-code.md)) |
 | `manager.ts` | `addons.setConfig` with the theme from the URL `globals` (`theming/storybook-themes.ts`); on `SET_GLOBALS` / `GLOBALS_UPDATED` switches it with `api.setOptions`; imports `./addons/css-tokens/register` | The Storybook UI follows the Theme toolbar ([ADR 004](docs/ADR/004-theme-before-first-paint.md)) |
 | `providers.ts` | `STORYBOOK_PROVIDERS`: `provideHttpClient()`, `provideNdwuAllIcons()`. For the Locale toolbar: `SB_LOCALES` (`en`, `de`), `SB_DEFAULT_LOCALE`, `isSbLocale` and `localizationProviders(locale)`: `provideTranslateService` with a loader over the playground `en` / `de` dictionaries and fallback `en`, plus `provideNdwuNgxTranslate()` | Separate, so later providers are added here without touching `preview.ts`. The localization providers are not in `STORYBOOK_PROVIDERS`: `withLocale` adds them per Locale item, so `no localization` runs without them ([ADR 008](docs/ADR/008-locale-toolbar.md)). Zoneless is not here: the builder flag `experimentalZoneless` adds the provider |
 | `styles.scss` | Kit theme with font faces, charts tokens, Storybook fixes, layout and overlay classes for stories; see [styles.scss](#stylesscss) | The theme as the playground uses it |
@@ -327,7 +327,9 @@ A card in `src/storybook/introduction/introduction.cards.ts` has the docs id `<t
 
 Overlays render outside the story root and only when open: add one `!autodocs` story whose `play` opens the overlay
 with `userEvent` and checks `expect(await screen.findByRole(...)).toBeVisible()` (`storybook/test`; `screen`, not
-`canvas`), so the a11y addon checks the open content.
+`canvas`), so the a11y addon checks the open content. Then wait for the content too, such as
+`screen.findByText(...)`: the role can appear before the first change detection fills the overlay, and axe would check
+an empty one.
 
 ### Dialogs and drawers
 
@@ -420,12 +422,68 @@ yarn build-storybook && npx wrangler pages dev dist/storybook --compatibility-fl
 
 Then POST an MCP request to `http://localhost:8788/mcp`.
 
+## Accessibility checks
+
+CI job `storybook-a11y` (`.github/workflows/ci.yml`) builds Storybook, serves `dist/storybook` and runs
+[`@storybook/test-runner`](https://github.com/storybookjs/test-runner) in index mode: it opens every story from
+`index.json` in Chromium, runs its `play`, and reads the a11y addon's axe report.
+
+Run it locally against a running Storybook on port 6006 (`yarn storybook`, or a served `dist/storybook`):
+
+```sh
+yarn playwright install --only-shell chromium
+yarn test:storybook
+```
+
+Pass `--url http://127.0.0.1:<port>` for another port.
+
+`parameters.a11y.test: 'error'` in `preview.ts` makes any violation fail the story; `'todo'` only warns, `'off'` skips
+axe. Incomplete results (axe could not decide, such as contrast over an image) never fail.
+
+To turn a rule off, add it to `parameters.a11y.config.rules` of the story, one entry per line, with a one-line
+comment above it:
+
+```ts
+a11y: {
+  config: {
+    rules: [
+      // a11y-debt: color-contrast off: the active background is below 4.5:1
+      {id: 'color-contrast', enabled: false},
+    ],
+  },
+},
+```
+
+| Comment | When |
+|---|---|
+| `// a11y-debt: <rule> off: <defect>` | A library defect; the rule goes back on when the defect is fixed |
+| `// <rule> off by design: <reason>` | Not a defect, such as disabled content (WCAG 1.4.3 exempts inactive UI) |
+| `// a11y-debt: <rule> skips <elements>: <defect>`, `// <rule> skips <elements> by design: <reason>` | A `selector` entry that skips only the failing elements, such as `{id: 'button-name', selector: 'button:not(.ndwu-button--loading)'}` |
+
+`a11y-debt` marks every rule that a fix should turn back on: search for it to list them.
+
+Use meta `parameters` only when every story of the file fails the same rule. A cause shared by many stories gets a
+`selector` that skips only the failing elements in `preview.ts` instead of a switch per story: `color-contrast` skips
+unfloated `ndwu-floating-label`s and select and multi-select placeholders, `aria-hidden-focus` skips CDK focus-trap
+anchors. A story's `rules` and `context.exclude` arrays replace the meta and `preview.ts` arrays, so a story with its
+own `rules` loses these narrowings; if it then fails on them, repeat the `preview.ts` entries in it.
+
+Known gaps:
+
+- When axe itself throws (for example on a bad `selector`), the story passes and CI prints nothing; the error shows
+  only in the Accessibility panel.
+- Only the light theme, the default size and the default locale are checked; docs pages are not run.
+- Overlays are checked only in stories whose `play` opens them (see [Overlays](#overlays)).
+- `@storybook/test-runner` 0.26.1 is the last version for Storybook 10 and is archived; with a move to Vite it gives
+  way to `@storybook/addon-vitest`.
+
 ## Outside `.storybook/`
 
 | File | Storybook part |
 |---|---|
 | `angular.json` | `storybook` and `build-storybook` targets on the `ndw-ui-kit` project: port 6006, no browser auto-open (`open: false`), `experimentalZoneless`, `styles` + `includePaths: ["src/lib", ".sass-aliases/src"]` for kit SCSS aliases, Compodoc on `tsconfig.compodoc.json` with private/protected/internal members off, output `dist/storybook`. `browserTarget: "ndw-ui-kit:build"` is required by the builder (without it, `start-storybook` fails); `lint` covers `.storybook/**/*.ts`, `.storybook/**/*.component.html` and `src/**/*.stories.html` |
-| `package.json` | Scripts `storybook`, `build-storybook` (run `prepare-sass-aliases`, `prepare-icons`, `prepare-pictograms` and `merge-playground-i18n` first; `build-storybook` ends with `build-storybook-worker`, which bundles the [remote MCP endpoint](#remote-mcp-endpoint) worker); `fmt`, `lint:ts-src`, `lint:styles` include `.storybook/`; `lint:ts-src` also lints `src/**/*.stories.html`. Storybook packages, Compodoc, `@angular-devkit/build-angular` and its devkit peers pinned to the `@angular/build` / `@angular/cli` version, webpack pinned through `resolutions`; `@types/react` `~18.3` for the manager panel (`.storybook/addons/css-tokens`); `@storybook/addon-mcp` pinned to `10.6.5` (`10.6.8` has a peer conflict with Storybook `10.6.5`); `@storybook/mcp` `10.6.5` as a `patch:` devDependency on a Yarn patch ([ADR 003](docs/ADR/003-remote-mcp-endpoint.md)); `@cloudflare/workers-types` for the worker in `.storybook/pages` |
+| `package.json` | Scripts `storybook`, `build-storybook` (run `prepare-sass-aliases`, `prepare-icons`, `prepare-pictograms` and `merge-playground-i18n` first; `build-storybook` ends with `build-storybook-worker`, which bundles the [remote MCP endpoint](#remote-mcp-endpoint) worker); `fmt`, `lint:ts-src`, `lint:styles` include `.storybook/`; `lint:ts-src` also lints `src/**/*.stories.html`. Storybook packages, Compodoc, `@angular-devkit/build-angular` and its devkit peers pinned to the `@angular/build` / `@angular/cli` version, webpack pinned through `resolutions`; `@types/react` `~18.3` for the manager panel (`.storybook/addons/css-tokens`); `@storybook/addon-mcp` pinned to `10.6.5` (`10.6.8` has a peer conflict with Storybook `10.6.5`); `@storybook/mcp` `10.6.5` as a `patch:` devDependency on a Yarn patch ([ADR 003](docs/ADR/003-remote-mcp-endpoint.md)); `@cloudflare/workers-types` for the worker in `.storybook/pages`; script `test:storybook` with `@storybook/test-runner`, `playwright` (the version test-runner resolves) and `http-server` pinned exactly ([Accessibility checks](#accessibility-checks)) |
+| `.github/workflows/ci.yml` | Job `storybook-a11y`: builds Storybook, serves it with `http-server` on 6006 and runs `yarn test:storybook` ([Accessibility checks](#accessibility-checks)) |
 | `tsconfig.json` | References `.storybook/tsconfig.json` |
 | `tsconfig.lib.json` | Includes only `src/lib/**`, excludes `**/*.stories.ts` |
 | `tsconfig.charts.lib.json` | Includes only `src/charts/**`, excludes `**/*.stories.ts` |

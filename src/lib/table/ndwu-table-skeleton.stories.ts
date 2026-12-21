@@ -36,7 +36,14 @@ const meta: Meta<NdwuTableSkeletonComponent> = {
   tags: ['autodocs'],
   parameters: {
     cssTokens: CSS_TOKEN_GROUPS,
-    a11y: {config: {rules: [{id: 'aria-prohibited-attr', enabled: false}]}},
+    a11y: {
+      config: {
+        rules: [
+          // a11y-debt: aria-prohibited-attr off: aria-label sits on a div without a role
+          {id: 'aria-prohibited-attr', enabled: false},
+        ],
+      },
+    },
     docs: {
       description: {
         component: [

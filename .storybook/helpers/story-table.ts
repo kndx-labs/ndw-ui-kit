@@ -122,7 +122,14 @@ export const TABLE_IMPORTS = [
   NdwuRowComponent,
 ];
 
-export const TABLE_A11Y = {config: {rules: [{id: 'aria-required-children', enabled: false}]}};
+export const TABLE_A11Y = {
+  config: {
+    rules: [
+      // a11y-debt: aria-required-children off: the role="table" host wraps a native table
+      {id: 'aria-required-children', enabled: false},
+    ],
+  },
+};
 
 export const PAGINATOR_TEXTS: NdwuTableTranslationTexts['paginator'] = {
   itemsPerPage: 'table.paginator.itemsPerPage',

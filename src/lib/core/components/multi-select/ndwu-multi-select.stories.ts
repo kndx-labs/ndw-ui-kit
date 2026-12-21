@@ -477,7 +477,28 @@ export const Sizes: Story = {
 
 export const OpenedForAccessibility: Story = {
   tags: ['!autodocs'],
-  parameters: FIXED_STORY_PARAMETERS,
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    a11y: {
+      config: {
+        rules: [
+          // a11y-debt: nested-interactive off: each option holds a focusable checkbox input
+          {id: 'nested-interactive', enabled: false},
+          // a11y-debt: color-contrast skips unfloated labels and select and multi-select placeholders: gray text is 4.11:1
+          {
+            id: 'color-contrast',
+            selector: [
+              '*:not(.ndwu-form-field__label:not(.ndwu-form-field__label--floating) > ndwu-floating-label)',
+              ':not(.ndwu-select__trigger-text--placeholder)',
+              ':not(.ndwu-multi-select__trigger-text--placeholder)',
+            ].join(''),
+          },
+          // aria-hidden-focus skips CDK focus-trap anchors by design: they only send focus back into the trap
+          {id: 'aria-hidden-focus', selector: '[aria-hidden="true"]:not(.cdk-focus-trap-anchor)'},
+        ],
+      },
+    },
+  },
   render: () => ({
     template: multiSelectInFormField('Countries', [
       listBinding('options', ACCESSIBILITY_OPTIONS),

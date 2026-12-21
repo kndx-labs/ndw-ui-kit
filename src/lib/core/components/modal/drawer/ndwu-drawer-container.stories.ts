@@ -78,10 +78,10 @@ const drawerConfig = (args: DrawerStoryArgs): NdwuDrawerConfig => {
 };
 
 const changedConfig = (args: DrawerStoryArgs): NdwuDrawerConfig => {
-  const defaults = new Map<string, unknown>(Object.entries(NDWU_DRAWER_CONFIG_DEFAULTS));
+  const defaults: Record<string, unknown> = {...NDWU_DRAWER_CONFIG_DEFAULTS};
 
   return Object.fromEntries(
-    Object.entries(drawerConfig(args)).filter(([key, value]) => defaults.get(key) !== value),
+    Object.entries(drawerConfig(args)).filter(([key, value]) => defaults[key] !== value),
   );
 };
 
@@ -91,6 +91,7 @@ const kitDefault = (key: keyof NdwuDrawerConfig) => ({
 
 const meta: Meta<DrawerStoryArgs> = {
   title: 'Core/Modal/Drawer',
+  component: NdwuDrawerContainerComponent,
   tags: ['autodocs'],
   decorators: [withModalOpener],
   parameters: {

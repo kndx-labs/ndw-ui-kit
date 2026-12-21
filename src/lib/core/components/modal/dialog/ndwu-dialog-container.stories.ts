@@ -79,15 +79,16 @@ const dialogConfig = (args: DialogStoryArgs): NdwuDialogConfig => {
 };
 
 const changedConfig = (args: DialogStoryArgs): NdwuDialogConfig => {
-  const defaults = new Map<string, unknown>(Object.entries(NDWU_DIALOG_CONFIG_DEFAULTS));
+  const defaults: Record<string, unknown> = {...NDWU_DIALOG_CONFIG_DEFAULTS};
 
   return Object.fromEntries(
-    Object.entries(dialogConfig(args)).filter(([key, value]) => defaults.get(key) !== value),
+    Object.entries(dialogConfig(args)).filter(([key, value]) => defaults[key] !== value),
   );
 };
 
 const meta: Meta<DialogStoryArgs> = {
   title: 'Core/Modal/Dialog',
+  component: NdwuDialogContainerComponent,
   tags: ['autodocs'],
   decorators: [withModalOpener],
   parameters: {

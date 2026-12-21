@@ -20,13 +20,12 @@ const isString = (value: unknown): value is string => {
   return String(value) === value;
 };
 
+const isPrimitive = (value: unknown): boolean => {
+  return value === null || value === undefined || Number(value) === value || Boolean(value) === value;
+};
+
 const isPlainObject = (value: unknown): value is Record<string, unknown> => {
-  return value !== null
-    && value !== undefined
-    && Number(value) !== value
-    && Boolean(value) !== value
-    && !isString(value)
-    && !Array.isArray(value);
+  return !isPrimitive(value) && !isString(value) && !Array.isArray(value);
 };
 
 const indentation = (depth: number): string => {

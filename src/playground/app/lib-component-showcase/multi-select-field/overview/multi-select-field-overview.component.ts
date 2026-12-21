@@ -3,15 +3,12 @@ import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {
   NDWU_SIZE,
   NdwuIconComponent,
+  NdwuMultiSelectDisplayDirective,
   NdwuOptionGroup,
   NdwuOptionLabelComponent,
   NdwuOptionTemplateDirective,
 } from '@ndw-ui-kit/core';
-import {
-  NdwuMultiSelectDisplayDirective,
-  NdwuMultiSelectFieldComponent,
-  NdwuValidators,
-} from '@ndw-ui-kit/core/form-field';
+import {NdwuMultiSelectFieldComponent, NdwuValidators} from '@ndw-ui-kit/core/form-field';
 import {ShowcaseLayoutComponent} from '@app/components';
 import {
   CONTINENT_GROUPS,

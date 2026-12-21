@@ -258,7 +258,7 @@ export const Disabled: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-176: color-contrast off, no ticket yet: content of an expanded disabled item is dimmed to 3.66:1
+          // a11y-debt: color-contrast off: content of an expanded disabled item is dimmed to 3.66:1
           {id: 'color-contrast', enabled: false},
         ],
       },

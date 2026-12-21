@@ -275,7 +275,7 @@ export const OpenedForAccessibility: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-176: aria-dialog-name off, no ticket yet: the dialog is not linked to its title and has no label input
+          // a11y-debt: aria-dialog-name off: the dialog is not linked to its title and has no label input
           {id: 'aria-dialog-name', enabled: false},
           // aria-hidden-focus skips CDK focus-trap anchors by design: they only send focus back into the trap
           {id: 'aria-hidden-focus', selector: '[aria-hidden="true"]:not(.cdk-focus-trap-anchor)'},

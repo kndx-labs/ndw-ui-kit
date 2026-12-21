@@ -177,7 +177,7 @@ export const Statuses: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-176: color-contrast off, no ticket yet: white text on the selected status backgrounds is below 4.5:1
+          // a11y-debt: color-contrast off: white text on the selected status backgrounds is below 4.5:1
           {id: 'color-contrast', enabled: false},
         ],
       },

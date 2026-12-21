@@ -168,7 +168,7 @@ const meta: Meta<NdwuTableComponent<Device>> = {
     a11y: {
       config: {
         rules: [
-          // NDWU-176: aria-required-children off, no ticket yet: the role="table" host wraps a native table
+          // a11y-debt: aria-required-children off: the role="table" host wraps a native table
           {id: 'aria-required-children', enabled: false},
         ],
       },

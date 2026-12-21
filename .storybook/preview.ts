@@ -69,7 +69,7 @@ const preview: Preview = {
       },
       config: {
         rules: [
-          // NDWU-176: color-contrast skips unfloated labels and select placeholders, no ticket yet: gray text is 4.11:1
+          // a11y-debt: color-contrast skips unfloated labels and select placeholders: gray text is 4.11:1
           {
             id: 'color-contrast',
             selector:

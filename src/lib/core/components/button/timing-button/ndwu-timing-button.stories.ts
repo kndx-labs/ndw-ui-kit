@@ -126,7 +126,7 @@ export const Default: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-190: color-contrast off until the active background meets 4.5:1
+          // a11y-debt: color-contrast off: the active background is below 4.5:1
           {id: 'color-contrast', enabled: false},
         ],
       },
@@ -140,7 +140,7 @@ export const Idle: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-190: color-contrast off until the idle background meets 4.5:1
+          // a11y-debt: color-contrast off: the idle background is below 4.5:1
           {id: 'color-contrast', enabled: false},
         ],
       },
@@ -165,7 +165,7 @@ export const States: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-190: button-name skips the loading button until its label stays in the accessibility tree
+          // a11y-debt: button-name skips the loading button: its label leaves the accessibility tree
           {id: 'button-name', selector: 'button:not(.ndwu-timing-button--loading)'},
         ],
       },
@@ -200,7 +200,7 @@ export const Sizes: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-190: color-contrast off until the idle background meets 4.5:1
+          // a11y-debt: color-contrast off: the idle background is below 4.5:1
           {id: 'color-contrast', enabled: false},
         ],
       },

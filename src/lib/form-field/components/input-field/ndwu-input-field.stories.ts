@@ -290,9 +290,9 @@ export const RightIcon: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-200: button-name off until the right icon button gets an accessible name
+          // a11y-debt: button-name off: the right icon button has no accessible name
           {id: 'button-name', enabled: false},
-          // NDWU-176: color-contrast skips the unfloated label, no ticket yet: gray text is 4.11:1
+          // a11y-debt: color-contrast skips the unfloated label: gray text is 4.11:1
           {
             id: 'color-contrast',
             selector: '*:not(.ndwu-form-field__label:not(.ndwu-form-field__label--floating) > ndwu-floating-label)',

@@ -141,7 +141,7 @@ export const States: Story = {
     a11y: {
       config: {
         rules: [
-          // NDWU-176: color-contrast off, no ticket yet: the gray loading label is 3.93:1
+          // a11y-debt: color-contrast off: the gray loading label is 3.93:1
           {id: 'color-contrast', enabled: false},
         ],
       },

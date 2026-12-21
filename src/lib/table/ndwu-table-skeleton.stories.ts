@@ -39,7 +39,7 @@ const meta: Meta<NdwuTableSkeletonComponent> = {
     a11y: {
       config: {
         rules: [
-          // NDWU-176: aria-prohibited-attr off, no ticket yet: aria-label sits on a div without a role
+          // a11y-debt: aria-prohibited-attr off: aria-label sits on a div without a role
           {id: 'aria-prohibited-attr', enabled: false},
         ],
       },

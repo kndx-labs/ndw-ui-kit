@@ -47,6 +47,7 @@ const GROUPED_OPTIONS: readonly NdwuOption[] = [...OPTIONS, {value: 'other', lab
 const ACCESSIBILITY_OPTIONS: readonly NdwuOption[] = [
   ...GROUPED_OPTIONS,
   {value: 'it', label: 'Italy', groupId: 'europe', disabled: true},
+  {value: 'reset', label: 'Reset region', variant: 'danger'},
 ];
 
 const COUNTRIES: readonly NdwuOption[] = [
@@ -115,12 +116,16 @@ const inFormField = (label: string, control: string): string => {
   ]);
 };
 
+const multiSelectOpening = (attributes: readonly string[]): string[] => {
+  return ['<ndwu-multi-select', ...attributes.map(indent)];
+};
+
 const multiSelectElement = (attributes: readonly string[]): string => {
-  return lines(['<ndwu-multi-select', ...attributes.map(indent), '/>']);
+  return lines([...multiSelectOpening(attributes), '/>']);
 };
 
 const multiSelectWithContent = (attributes: readonly string[], content: string): string => {
-  return lines(['<ndwu-multi-select', ...attributes.map(indent), '>', indent(content), '</ndwu-multi-select>']);
+  return lines([...multiSelectOpening(attributes), '>', indent(content), '</ndwu-multi-select>']);
 };
 
 const multiSelectInFormField = (label: string, attributes: readonly string[]): string => {
@@ -232,7 +237,9 @@ const meta: Meta<MultiSelectStoryArgs> = {
     placeholder: textArgType('Placeholder shown while no option is selected'),
     sheetTitle: textArgType('Title of the Handset sheet, passed through the `localize` pipe'),
     showSelectAll: booleanArgType('Shows the select all checkbox in the Handset sheet footer'),
-    selectAllLabel: textArgType('Label of the select all checkbox in the Handset sheet'),
+    selectAllLabel: textArgType(
+      'Label of the select all checkbox in the Handset sheet, passed through the `localize` pipe',
+    ),
     confirmBtnLabel: textArgType(
       'Label of the Handset sheet button that applies the selection, passed through the `localize` pipe',
     ),
@@ -410,7 +417,7 @@ export const DisplayTemplate: Story = {
           'The context has `selectedOptions` (the selected items of `options`, in their order), `selectedValues`,',
           '`normalizedOptions`, `allOptions` and `empty`. Its labels are not localized:',
           'pipe `label` through `localize` when labels are translation keys.',
-          'Put the empty text right inside the template, without its own element, so it keeps the placeholder style.',
+          'The empty text inherits the placeholder color of the trigger; an element with its own color does not.',
           'The `displayTemplate` input takes a `TemplateRef` with the same context instead.',
         ].join(' '),
       },

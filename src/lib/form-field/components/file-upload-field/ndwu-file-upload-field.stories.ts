@@ -77,12 +77,22 @@ const meta: Meta<FileUploadFieldStoryArgs> = {
       control: false,
       description: 'Texts or translation keys over the English defaults, see the widget\'s `CustomTexts`',
     },
-    size: sizeArgType(SIZES),
+    size: {
+      ...sizeArgType(SIZES),
+      description: [
+        'Field size. `inherit` takes it from the Size toolbar or the nearest size provider;',
+        'without either the inner widget is L under 510 px of its own width, else XL',
+        '(see [File Upload `ContainerWidth`](?path=/docs/widgets-file-upload-file-upload--docs))',
+      ].join(' '),
+    },
     disabled: formControlArgTypes.disabled,
     effectiveSize: {table: {disable: true}},
     filesChange: outputArgType('filesChange', 'Emits the list after a user change; the control gets the same value'),
     uploadRequested: outputArgType('uploadRequested', 'Emits the files to upload'),
-    cancelRequested: outputArgType('cancelRequested', 'Emits the in-flight files the user canceled or removed'),
+    cancelRequested: outputArgType('cancelRequested', [
+      'Emits the in-flight files the user canceled or removed,',
+      'or that a new single-mode pick replaced',
+    ].join(' ')),
   },
   args: {
     multiple: true,

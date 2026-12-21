@@ -187,8 +187,8 @@ export const States: Story = {
       description: {
         story: [
           'Every status: queued, uploading, uploaded, warning, validation error, server error with Retry, canceled.',
-          'Uploading, uploaded and failed rows show a progress bar; failed and warning rows show the `error` text',
-          'instead of the size.',
+          'Uploading, uploaded and failed rows show a progress bar; a failed or warning row with an `error` text',
+          'shows it instead of the size.',
         ].join(' '),
       },
     },

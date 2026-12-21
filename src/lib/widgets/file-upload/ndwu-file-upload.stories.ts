@@ -201,7 +201,7 @@ const meta: Meta<FileUploadStoryArgs> = {
     },
     disabled: {
       control: 'boolean',
-      description: 'Disables the dropzone and every file action',
+      description: 'Disables the dropzone, every file action and the header buttons',
       table: {defaultValue: {summary: 'false'}},
     },
     initialFiles: {

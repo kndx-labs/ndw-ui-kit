@@ -14,8 +14,16 @@ type HeaderStoryArgs = NdwuFileUploadHeaderComponent & SizeArg;
 
 type Story = StoryObj<HeaderStoryArgs>;
 
+interface A11yRule {
+  id: string;
+  enabled: boolean;
+}
+
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
+
+// a11y-debt: aria-progressbar-name off: the file item and header progress bars have no label
+const PROGRESSBAR_NAME_OFF: A11yRule = {id: 'aria-progressbar-name', enabled: false};
 
 const TEXTS_NOTE = 'An object, so it is not in "Show code"; the widget passes it from `translationTexts`, see '
   + '[File Upload `CustomTexts`](?path=/docs/widgets-file-upload-file-upload--docs).';
@@ -46,9 +54,6 @@ const HEADER_STATES: readonly NdwuFileInputValue[][] = [
   [file('report', 'success', 100), file('invoice', 'error', 0, {error: 'File exceeds size limit'})],
   [file('report', 'canceled', 0), file('invoice', 'canceled', 0)],
 ];
-
-// a11y-debt: aria-progressbar-name off: the file item and header progress bars have no label
-const PROGRESSBAR_NAME_OFF = {id: 'aria-progressbar-name', enabled: false};
 
 const headerSourceTransform: typeof argsSourceTransform = (code, context) => {
   return argsSourceTransform(code.replace('[files]="files"', `[files]="${literal(context.args['files'])}"`), context);
@@ -84,7 +89,7 @@ const meta: Meta<HeaderStoryArgs> = {
     },
     disabled: {
       control: 'boolean',
-      description: 'Disables Cancel all and Retry',
+      description: 'Disables Cancel all, Retry and the collapse toggle',
       table: {defaultValue: {summary: 'false'}},
     },
     isCollapsed: {

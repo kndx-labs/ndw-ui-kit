@@ -10,18 +10,16 @@ import {
   signal,
 } from '@angular/core';
 import {
-  NDWU_ICON_NAME,
   NdwuFloatingLabelComponent,
   NdwuFormFieldComponent,
   type NdwuHelperMessageStatus,
   NdwuHintDirective,
-  NdwuIconButtonComponent,
   NdwuInputDirective,
   type NdwuPasswordStrength,
   type NdwuPasswordStrengthHintTexts,
   NdwuPasswordStrengthIndicatorComponent,
+  NdwuPasswordToggleComponent,
   NdwuSizeDirective,
-  NdwuSuffixDirective,
 } from '@ndw-ui-kit/core';
 import {NdwuLocalizePipe} from '@ndw-ui-kit/core/l10n';
 import {NdwuFormFieldBase} from '../../classes/form-field-base';
@@ -40,10 +38,9 @@ import {NdwuHelperMessageComponent} from '../../parts/helper-message/ndwu-helper
     NdwuFormFieldComponent,
     NdwuHelperMessageComponent,
     NdwuHintDirective,
-    NdwuIconButtonComponent,
     NdwuInputDirective,
+    NdwuPasswordToggleComponent,
     NdwuPasswordStrengthIndicatorComponent,
-    NdwuSuffixDirective,
   ],
   hostDirectives: [{
     directive: NdwuSizeDirective,
@@ -74,14 +71,6 @@ export class NdwuPasswordInputFieldComponent extends NdwuFormFieldBase<string> i
     }
 
     return 'default';
-  });
-
-  protected readonly inputClass = computed(() => {
-    if (this.inputStatus() === 'error') {
-      return 'ndwu-form-field__input--invalid';
-    }
-
-    return '';
   });
 
   protected readonly hintStatus = computed((): NdwuHelperMessageStatus => {
@@ -118,18 +107,6 @@ export class NdwuPasswordInputFieldComponent extends NdwuFormFieldBase<string> i
     }
 
     return '';
-  });
-
-  protected readonly inputType = computed(() => {
-    return this.isPasswordVisible() ? 'text' : 'password';
-  });
-
-  protected readonly eyeIcon = computed(() => {
-    return this.isPasswordVisible() ? NDWU_ICON_NAME.EYE_OFF_S : NDWU_ICON_NAME.EYE_ON_S;
-  });
-
-  protected readonly eyeIconLabel = computed(() => {
-    return this.isPasswordVisible() ? this.hidePasswordIconLabel() : this.showPasswordIconLabel();
   });
 
   constructor() {

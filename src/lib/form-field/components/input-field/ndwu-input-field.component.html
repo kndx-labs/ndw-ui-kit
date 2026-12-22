@@ -8,7 +8,8 @@
 
   <input
     ndwuInput
-    [type]="inputType()"
+    #input
+    [type]="type()"
     [value]="inputValue"
     [attr.value]="inputValue"
     [placeholder]="placeholder() ? (placeholder() | localize) : ''"
@@ -23,14 +24,12 @@
 
   @if (isPasswordInput()) {
     <button
-      type="button"
-      class="ndwu-form-field__right-icon ndwu-form-field__password-toggle"
-      ndwuRightIcon
-      (click)="togglePasswordVisibility()"
-      [disabled]="isDisabled"
-      [attr.aria-label]="eyeIconLabel() ? (eyeIconLabel() | localize) : undefined"
+      ndwuPasswordToggle
+      [for]="input"
+      [(visible)]="isPasswordVisible"
+      [showLabel]="showPasswordIconLabel()"
+      [hideLabel]="hidePasswordIconLabel()"
     >
-      <ndwu-icon [name]="eyeIcon()"/>
     </button>
   }
 

@@ -1,43 +1,32 @@
 import {ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
 import {NdwuTranslationService} from '@ndw-ui-kit/core/l10n';
-import {NDWU_BYTES_FORMATTER} from '@ndw-ui-kit/core/utils';
-import {NdwuFileUploadComponent, type NdwuFileInputValue, type NdwuTranslationTexts} from '@ndw-ui-kit/core/widgets';
+import {NDWU_BYTES_FORMATTER, type NdwuBytesFormatter} from '@ndw-ui-kit/core/utils';
+import {type NdwuFileInputValue, NdwuFileUploadComponent, type NdwuTranslationTexts} from '@ndw-ui-kit/core/widgets';
+import {type ByteUnitKey, formatBytesForLocale} from './file-upload-bytes-formatter-demo.utils';
 
-const BYTE_UNIT_KEYS = ['b', 'kb', 'mb', 'gb'] as const;
+const UNIT_KEY_PREFIX = 'file-upload-showcase.bytes-formatter.units';
+
+// Reads the language and the unit translations on every call: nothing is captured,
+// so the sizes follow language switches (NDWU_BYTES_FORMATTER contract).
+function createDemoBytesFormatter(): NdwuBytesFormatter {
+  const translation = inject(NdwuTranslationService);
+  const translate = inject(TranslateService, {optional: true});
+  const unitLabel = (unit: ByteUnitKey): string => translation.instant(`${UNIT_KEY_PREFIX}.${unit}`);
+
+  return (bytes) => {
+    const lang = translate?.getCurrentLang() || 'en';
+
+    return formatBytesForLocale(bytes, lang, unitLabel);
+  };
+}
 
 @Component({
   selector: 'app-file-upload-bytes-formatter-demo',
   templateUrl: './file-upload-bytes-formatter-demo.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NdwuFileUploadComponent],
-  providers: [
-    {
-      provide: NDWU_BYTES_FORMATTER,
-      useFactory: () => {
-        const translation = inject(NdwuTranslationService);
-        const translate = inject(TranslateService, {optional: true});
-
-        return (bytes: number): string => {
-          const normalizedBytes = !bytes || bytes <= 0 ? 0 : bytes;
-          const unitIndex = normalizedBytes === 0
-            ? 0
-            : Math.min(
-              Math.floor(Math.log(normalizedBytes) / Math.log(1024)),
-              BYTE_UNIT_KEYS.length - 1,
-            );
-          const value = normalizedBytes / 1024 ** unitIndex;
-          const language = translate?.getCurrentLang() || 'en';
-          const formattedValue = new Intl.NumberFormat(language, {maximumFractionDigits: 1}).format(value);
-          const unit = translation.instant(
-            `file-upload-showcase.bytes-formatter.units.${BYTE_UNIT_KEYS[unitIndex]}`,
-          );
-
-          return `${formattedValue} ${unit}`;
-        };
-      },
-    },
-  ],
+  providers: [{provide: NDWU_BYTES_FORMATTER, useFactory: createDemoBytesFormatter}],
 })
 export class FileUploadBytesFormatterDemoComponent {
   public readonly translationTexts = input.required<NdwuTranslationTexts>();

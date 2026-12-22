@@ -22,6 +22,7 @@ import {
   NdwuSizeDirective,
 } from '@ndw-ui-kit/core';
 import type {NdwuTranslationTexts} from './ndwu-file-upload.types';
+import {NDWU_FILE_UPLOAD_DEFAULT_TEXTS} from './ndwu-file-upload.defaults';
 
 @Component({
   selector: 'ndwu-file-dropzone',
@@ -42,12 +43,6 @@ export class NdwuFileDropzoneComponent {
   protected readonly sizeSvc = inject(NdwuSizeDirective);
   protected readonly ICON_NAME = NDWU_ICON_NAME;
 
-  private readonly DEFAULT_DROPZONE_TEXTS = {
-    title: 'Upload file',
-    hint: 'Drag and drop a file here or',
-    browse: 'Browse file',
-  };
-
   public readonly accept = input<string>('');
   public readonly multiple = input(true, {transform: booleanAttribute});
   public readonly disabled = input(false, {transform: booleanAttribute});
@@ -59,7 +54,7 @@ export class NdwuFileDropzoneComponent {
     const inputTexts = this.dropzoneTexts();
 
     return {
-      ...this.DEFAULT_DROPZONE_TEXTS,
+      ...NDWU_FILE_UPLOAD_DEFAULT_TEXTS.dropzone,
       ...inputTexts,
     };
   });

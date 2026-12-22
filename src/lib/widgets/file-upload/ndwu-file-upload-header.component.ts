@@ -19,6 +19,7 @@ import {
 } from '@ndw-ui-kit/core';
 import {canRetry} from './ndwu-file-upload.transitions';
 import type {NdwuFileInputValue, NdwuTranslationTexts} from './ndwu-file-upload.types';
+import {NDWU_FILE_UPLOAD_DEFAULT_TEXTS} from './ndwu-file-upload.defaults';
 
 @Component({
   selector: 'ndwu-file-upload-header',
@@ -39,24 +40,6 @@ export class NdwuFileUploadHeaderComponent {
   protected readonly sizeSvc = inject(NdwuSizeDirective);
   protected readonly ICON_NAME = NDWU_ICON_NAME;
 
-  private readonly DEFAULT_HEADER_TEXTS = {
-    title: {
-      failed: 'Some items failed',
-      completed: 'Done',
-      canceled: 'Canceled',
-      inProgress: 'In progress',
-    },
-    subtitle: {
-      completed: '{{completed}} of {{total}} files completed',
-      canceled: '{{total}} files canceled',
-      inProgress: '{{progress}}% uploaded',
-    },
-    expand: 'Expand upload list',
-    collapse: 'Collapse upload list',
-    cancelAll: 'Cancel all',
-    retry: 'Retry',
-  };
-
   public readonly files = input.required<NdwuFileInputValue[]>();
   public readonly disabled = input(false, {transform: booleanAttribute});
   public readonly headerTitleTexts = input<NdwuTranslationTexts['header']>();
@@ -75,23 +58,23 @@ export class NdwuFileUploadHeaderComponent {
   public readonly isCollapsed = model(false);
 
   protected readonly effectiveHeaderTitleTexts = computed(() => ({
-    ...this.DEFAULT_HEADER_TEXTS.title,
+    ...NDWU_FILE_UPLOAD_DEFAULT_TEXTS.header.title,
     ...this.headerTitleTexts()?.title,
   }));
 
   protected readonly effectiveHeaderSubtitleTexts = computed(() => ({
-    ...this.DEFAULT_HEADER_TEXTS.subtitle,
+    ...NDWU_FILE_UPLOAD_DEFAULT_TEXTS.header.subtitle,
     ...this.headerSubtitleTexts()?.subtitle,
   }));
 
   protected readonly effectiveHeaderActionTexts = computed(() => ({
-    cancelAll: this.headerActionTexts()?.cancelAll ?? this.DEFAULT_HEADER_TEXTS.cancelAll,
-    retry: this.headerActionTexts()?.retry ?? this.DEFAULT_HEADER_TEXTS.retry,
+    cancelAll: this.headerActionTexts()?.cancelAll ?? NDWU_FILE_UPLOAD_DEFAULT_TEXTS.header.cancelAll,
+    retry: this.headerActionTexts()?.retry ?? NDWU_FILE_UPLOAD_DEFAULT_TEXTS.header.retry,
   }));
 
   protected readonly effectiveHeaderToggleTexts = computed(() => ({
-    expand: this.headerToggleTexts()?.expand ?? this.DEFAULT_HEADER_TEXTS.expand,
-    collapse: this.headerToggleTexts()?.collapse ?? this.DEFAULT_HEADER_TEXTS.collapse,
+    expand: this.headerToggleTexts()?.expand ?? NDWU_FILE_UPLOAD_DEFAULT_TEXTS.header.expand,
+    collapse: this.headerToggleTexts()?.collapse ?? NDWU_FILE_UPLOAD_DEFAULT_TEXTS.header.collapse,
   }));
 
   protected readonly rootClass = computed(() => {

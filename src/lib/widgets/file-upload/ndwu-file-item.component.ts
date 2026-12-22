@@ -14,6 +14,7 @@ import {
   NdwuSizeDirective,
 } from '@ndw-ui-kit/core';
 import type {NdwuFileInputValue, NdwuTranslationTexts} from './ndwu-file-upload.types';
+import {NDWU_FILE_UPLOAD_DEFAULT_TEXTS} from './ndwu-file-upload.defaults';
 
 const COMPACT_WIDTH_THRESHOLD = 360;
 
@@ -66,21 +67,6 @@ export class NdwuFileItemComponent {
       : NDWU_SIZE.XL;
   });
 
-  private readonly DEFAULT_STATUS_TEXTS = {
-    uploading: 'Uploading...',
-    success: 'Uploaded',
-    warning: 'Warning',
-    error: 'Upload failed. Check your connection and try again.',
-    canceled: 'Canceled',
-    queued: 'Queued',
-  };
-
-  private readonly DEFAULT_ACTION_TEXTS = {
-    remove: 'Remove',
-    cancel: 'Cancel',
-    retry: 'Retry',
-  };
-
   public readonly file = input.required<NdwuFileInputValue>();
   public readonly disabled = input(false, {transform: booleanAttribute});
   public readonly statusTexts = input<NdwuTranslationTexts['status']>();
@@ -98,12 +84,12 @@ export class NdwuFileItemComponent {
   public readonly fileCancel = output<string>();
 
   protected readonly effectiveStatusTexts = computed(() => ({
-    ...this.DEFAULT_STATUS_TEXTS,
+    ...NDWU_FILE_UPLOAD_DEFAULT_TEXTS.status,
     ...this.statusTexts(),
   }));
 
   protected readonly effectiveActionTexts = computed(() => ({
-    ...this.DEFAULT_ACTION_TEXTS,
+    ...NDWU_FILE_UPLOAD_DEFAULT_TEXTS.action,
     ...this.actionTexts(),
   }));
 

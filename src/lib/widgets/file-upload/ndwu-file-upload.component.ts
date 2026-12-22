@@ -32,6 +32,7 @@ import {
   applyFileUploadAction,
 } from './ndwu-file-upload.transitions';
 import type {NdwuFileInputValue, NdwuFileProgressUpdate, NdwuTranslationTexts} from './ndwu-file-upload.types';
+import {NDWU_FILE_UPLOAD_DEFAULT_TEXTS} from './ndwu-file-upload.defaults';
 
 const COMPACT_WIDTH_THRESHOLD = 510;
 
@@ -96,47 +97,6 @@ export class NdwuFileUploadComponent implements OnInit {
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly registry = inject(NdwuInteractionRegistry);
-  private readonly DEFAULT_TEXTS: NdwuTranslationTexts = {
-    status: {
-      uploading: 'Uploading...',
-      success: 'Uploaded',
-      warning: 'Warning',
-      error: 'Upload failed. Check your connection and try again.',
-      canceled: 'Canceled',
-      queued: 'Queued',
-    },
-    header: {
-      title: {
-        failed: 'Some items failed',
-        completed: 'Done',
-        canceled: 'Canceled',
-        inProgress: 'In progress',
-      },
-      subtitle: {
-        completed: '{{completed}} of {{total}} files completed',
-        canceled: '{{total}} files canceled',
-        inProgress: '{{progress}}% uploaded',
-      },
-      expand: 'Expand upload list',
-      collapse: 'Collapse upload list',
-      cancelAll: 'Cancel all',
-      retry: 'Retry',
-    },
-    action: {
-      remove: 'Remove',
-      cancel: 'Cancel',
-      retry: 'Retry',
-    },
-    dropzone: {
-      title: 'Upload file',
-      hint: 'Drag and drop a file here or',
-      browse: 'Browse file',
-    },
-    validation: {
-      tooLarge: 'File exceeds size limit',
-    },
-  };
-
   public readonly multiple = input(true, {transform: booleanAttribute});
   public readonly accept = input<string>('');
   public readonly maxSizeMB = input<number>(5);
@@ -163,7 +123,9 @@ export class NdwuFileUploadComponent implements OnInit {
   private readonly registryId = uniqueId('ndwu-file-upload-');
   private readonly focusedState = signal(false);
 
-  private readonly mergedTexts = computed(() => deepMerge(this.DEFAULT_TEXTS, this.translationTexts() ?? {}));
+  private readonly mergedTexts = computed(() => {
+    return deepMerge(NDWU_FILE_UPLOAD_DEFAULT_TEXTS, this.translationTexts() ?? {});
+  });
 
   protected readonly dropzoneTexts = computed(() => this.mergedTexts().dropzone);
   protected readonly statusTexts = computed(() => this.mergedTexts().status);
@@ -172,9 +134,7 @@ export class NdwuFileUploadComponent implements OnInit {
   protected readonly headerSubtitleTexts = computed(() => this.mergedTexts().header);
   protected readonly headerActionTexts = computed(() => this.mergedTexts().header);
   protected readonly headerToggleTexts = computed(() => this.mergedTexts().header);
-  protected readonly validationTooLargeText = computed(() => {
-    return this.mergedTexts().validation?.tooLarge ?? 'File exceeds size limit';
-  });
+  protected readonly validationTooLargeText = computed(() => this.mergedTexts().validation.tooLarge);
 
   public readonly files = this.fileList.asReadonly();
 

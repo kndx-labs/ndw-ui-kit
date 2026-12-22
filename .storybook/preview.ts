@@ -4,6 +4,7 @@ import {localeGlobalType, localeInitialGlobal, withLocale} from './decorators/wi
 import {sizeGlobalType, sizeInitialGlobal, withSize, withSizeProviderImport} from './decorators/with-size.decorator';
 import {withTheme} from './decorators/with-theme.decorator';
 import {withCssTokens} from './decorators/with-css-tokens.decorator';
+import {CssTokensDocsPage} from './addons/css-tokens/docs-block';
 import {
   debugGlobalTypes,
   debugInitialGlobals,
@@ -57,6 +58,7 @@ const preview: Preview = {
     },
     docs: {
       container: ThemedDocsContainer,
+      page: CssTokensDocsPage,
       codePanel: true,
       source: {
         excludeDecorators: true,

@@ -1,5 +1,5 @@
 import {InjectionToken} from '@angular/core';
-import {formatSize} from './file.utils';
+import {formatSize} from './bytes.utils';
 
 export type NdwuBytesFormatter = (bytes: number) => string;
 

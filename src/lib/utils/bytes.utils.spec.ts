@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
-import {type NdwuFileSizeUnits, formatSize} from './file.utils';
+import {type NdwuByteUnits, formatSize} from './bytes.utils';
 
-const RU: NdwuFileSizeUnits = {b: 'Б', kb: 'КБ', mb: 'МБ', gb: 'ГБ'};
+const RU: NdwuByteUnits = {b: 'Б', kb: 'КБ', mb: 'МБ', gb: 'ГБ'};
 
 describe('formatSize', () => {
   it('keeps current output for invalid and ordinary sizes', () => {

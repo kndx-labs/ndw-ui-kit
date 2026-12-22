@@ -1,8 +1,16 @@
+/**
+ * Makes every property optional at any depth; `undefined` is allowed explicitly
+ * and means "keep the target value" in `deepMerge`. Arrays and functions are kept as is.
+ */
 export type NdwuDeepPartial<T> = T extends (...args: never[]) => unknown ? T
   : T extends readonly unknown[] ? T
   : T extends object ? { [K in keyof T]?: NdwuDeepPartial<T[K]> | undefined }
   : T;
 
+/**
+ * Makes every property required and non-`undefined` at any depth, e.g. for a full set of defaults.
+ * Arrays and functions are kept as is.
+ */
 export type NdwuDeepRequired<T> = T extends (...args: never[]) => unknown ? T
   : T extends readonly unknown[] ? T
   : T extends object ? { [K in keyof T]-?: NdwuDeepRequired<Exclude<T[K], undefined>> }

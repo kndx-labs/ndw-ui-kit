@@ -1,4 +1,5 @@
 export * from './breakpoints';
+export * from './bytes-formatter.tokens';
 export * from './class-list';
 export * from './coerce';
 export * from './deep-merge';

@@ -1,0 +1,15 @@
+import {InjectionToken} from '@angular/core';
+import {formatSize} from './file.utils';
+
+export type NdwuBytesFormatter = (bytes: number) => string;
+
+/**
+ * Formats raw bytes unchanged, including zero, negative values and NaN.
+ * Called again on every NdwuTranslationService.onLangChange$ emission; read
+ * the current language at call time instead of capturing it in the factory.
+ * Formats any byte quantity shown by the library, not bit rates.
+ */
+export const NDWU_BYTES_FORMATTER = new InjectionToken<NdwuBytesFormatter>(
+  'NdwuBytesFormatter',
+  {factory: () => (bytes: number) => formatSize(bytes)},
+);

@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, output} from '@angular/core';
-import {NdwuLocalizePipe} from '@ndw-ui-kit/core/l10n';
-import {formatSize, shortenFileName} from '@ndw-ui-kit/core/utils';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {NdwuLocalizePipe, NdwuTranslationService} from '@ndw-ui-kit/core/l10n';
+import {NDWU_BYTES_FORMATTER, shortenFileName} from '@ndw-ui-kit/core/utils';
 import {
   NDWU_ICON_NAME,
   NDWU_PROGRESS_BAR_COLOR,
@@ -51,6 +52,9 @@ export class NdwuFileItemComponent {
   protected readonly sizeSvc = inject(NdwuSizeDirective);
   private readonly resizeSvc = inject(NdwuResizeObserverDirective);
   private readonly parentSize = inject(NDWU_SIZE_TOKEN, {optional: true, skipSelf: true});
+  private readonly translation = inject(NdwuTranslationService);
+  private readonly formatFileSize = inject(NDWU_BYTES_FORMATTER);
+  private readonly langChange = toSignal(this.translation.onLangChange$, {equal: () => false});
   protected readonly ICON_NAME = NDWU_ICON_NAME;
 
   public readonly effectiveSize = computed(() => {
@@ -152,7 +156,11 @@ export class NdwuFileItemComponent {
     return (texts as Record<string, string>)[status] ?? '';
   });
 
-  protected readonly formattedSize = computed(() => formatSize(this.file().size));
+  protected readonly formattedSize = computed(() => {
+    this.langChange();
+
+    return this.formatFileSize(this.file().size);
+  });
 
   protected readonly displayFileName = computed(() => {
     const value = this.effectiveSize() === NDWU_SIZE.XL ? 40 : 30;

@@ -821,21 +821,55 @@ const countryAdapter: NdwuOptionAdapter<Country> = {
 };
 ```
 
+String keys must point to properties whose types match the adapter fields:
+`value` accepts strings or numbers, `label` accepts strings, and the optional
+fields also accept `null` and `undefined`. Use a function selector for other
+conversions, such as a numeric ID used as a label:
+
+```typescript
+label: (item) => String(item.id),
+```
+
+When a generic function takes `NdwuOptionConfig<T>` or `NdwuOptionAdapter<T>`,
+pass `T` explicitly if nothing else in the call lets TypeScript infer it. For
+example, a call with only string selectors and no item array or function
+selector with an annotated parameter needs an explicit type argument. A
+config declared only with `satisfies NdwuOptionConfig<Country>` still needs
+that explicit type argument. A config declared with a type annotation does
+not:
+
+```typescript
+declare function configure<T>(config: NdwuOptionConfig<T>): void;
+
+configure<Country>({optionAdapter: {value: 'code', label: 'name'}});
+
+const checked = {optionAdapter: {value: 'code', label: 'name'}} satisfies NdwuOptionConfig<Country>;
+configure<Country>(checked);
+
+const config: NdwuOptionConfig<Country> = {
+  optionAdapter: {value: 'code', label: 'name'},
+};
+configure(config);
+```
+
 ##### Project-wide default adapter
 
 If your project mostly uses a single option shape across these components,
 you can provide a default adapter via DI:
 
 ```typescript
-import {NDWU_OPTION_CONFIG} from '@ndw-ui-kit/core';
+import {NDWU_OPTION_CONFIG, type NdwuOptionConfig} from '@ndw-ui-kit/core';
 
 providers: [
   {
     provide: NDWU_OPTION_CONFIG,
-    useValue: {optionAdapter: countryAdapter}, // default adapter for all option-based components
+    useValue: {optionAdapter: countryAdapter} satisfies NdwuOptionConfig<Country>, // default adapter for all option-based components
   },
 ]
 ```
+
+Angular doesn't type `useValue`, so an inline adapter isn't checked without
+`satisfies`.
 
 ##### Multi-select custom trigger display
 

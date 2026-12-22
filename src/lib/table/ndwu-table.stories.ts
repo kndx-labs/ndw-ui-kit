@@ -1,64 +1,41 @@
+import {computed, signal} from '@angular/core';
+import {NdwuCheckboxComponent, NdwuIconComponent} from '@ndw-ui-kit/core';
 import {NdwuEmptyStateComponent} from '@ndw-ui-kit/core/widgets';
 import {
-  NdwuCellDefDirective,
-  NdwuCellDirective,
-  NdwuColumnDefDirective,
   NdwuFooterCellDefDirective,
   NdwuFooterCellDirective,
   NdwuFooterRowComponent,
   NdwuFooterRowDefDirective,
-  NdwuHeaderCellDefDirective,
-  NdwuHeaderCellDirective,
-  NdwuHeaderRowComponent,
-  NdwuHeaderRowDefDirective,
   NdwuNoDataRowDirective,
-  NdwuRowComponent,
-  NdwuRowDefDirective,
   NdwuTableComponent,
 } from '@ndw-ui-kit/core/table';
 import {Meta, StoryObj, moduleMetadata} from '@storybook/angular';
 import {CssTokenGroup} from '@sb/addons/css-tokens/shared';
-import {lines} from '@sb/helpers/story-template';
-
-interface Device {
-  name: string;
-  band: string;
-  ip: string;
-  status: 'online' | 'offline';
-}
-
-type Column = keyof Device;
+import {SbDeviceTableComponent} from '@sb/demos/device-table.component';
+import deviceTableTemplate from '@sb/demos/device-table.component.html?raw';
+import {
+  COLUMNS,
+  COLUMNS_LITERAL,
+  Column,
+  DEVICES,
+  Device,
+  TABLE_A11Y,
+  TABLE_IMPORTS,
+  bodyRow,
+  columnDef,
+  headerRow,
+  toggleId,
+} from '@sb/helpers/story-table';
+import {lines, prepareRawTemplate} from '@sb/helpers/story-template';
+import detailRowsTemplate from './ndwu-table.detail-rows.stories.html?raw';
+import emptyStateTemplate from './ndwu-table.empty-state.stories.html?raw';
+import rowSelectionTemplate from './ndwu-table.row-selection.stories.html?raw';
 
 type Story = StoryObj<NdwuTableComponent<Device>>;
 
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
-const DEVICES: readonly Device[] = [
-  {name: 'Living-Room-AP', band: '5 GHz', ip: '192.168.1.2', status: 'online'},
-  {name: 'Office-Main', band: '2.4 GHz', ip: '192.168.1.10', status: 'online'},
-  {name: 'Guest-Network', band: '2.4 GHz', ip: '192.168.1.15', status: 'offline'},
-  {name: 'Lab-5G', band: '5 GHz', ip: '192.168.1.20', status: 'online'},
-  {name: 'Garage-AP', band: '2.4 GHz', ip: '192.168.1.33', status: 'offline'},
-  {name: 'Backyard-Mesh', band: '5 GHz', ip: '192.168.1.50', status: 'online'},
-  {name: 'Basement-Node', band: '2.4 GHz', ip: '192.168.1.60', status: 'offline'},
-  {name: 'Attic-Repeater', band: '5 GHz', ip: '192.168.1.70', status: 'online'},
-  {name: 'Kitchen-Speaker', band: '2.4 GHz', ip: '192.168.1.80', status: 'online'},
-  {name: 'Hallway-Camera', band: '2.4 GHz', ip: '192.168.1.90', status: 'offline'},
-  {name: 'Bedroom-TV', band: '5 GHz', ip: '192.168.1.100', status: 'online'},
-  {name: 'Study-Printer', band: '2.4 GHz', ip: '192.168.1.110', status: 'online'},
-];
-
 const ONLINE_COUNT = DEVICES.filter(({status}) => status === 'online').length;
-
-const COLUMNS: readonly Column[] = ['name', 'band', 'ip', 'status'];
-const COLUMNS_LITERAL = `[${COLUMNS.map((column) => `'${column}'`).join(', ')}]`;
-
-const HEADERS: Readonly<Record<Column, string>> = {
-  name: 'Name',
-  band: 'Band',
-  ip: 'IP address',
-  status: 'Status',
-};
 
 const FOOTERS: Readonly<Record<Column, string>> = {
   name: `${DEVICES.length} devices`,
@@ -83,60 +60,61 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   },
 ];
 
-const columnDef = (column: Column, withFooter: boolean): string => {
-  const footerCell = withFooter ? [`    <td ndwuFooterCell *ndwuFooterCellDef>${FOOTERS[column]}</td>`] : [];
-
-  return lines([
-    `  <ng-container ndwuColumnDef="${column}">`,
-    `    <th ndwuHeaderCell *ndwuHeaderCellDef>${HEADERS[column]}</th>`,
-    `    <td ndwuCell *ndwuCellDef="let device">{{ device.${column} }}</td>`,
-    ...footerCell,
-    '  </ng-container>',
-  ]);
-};
-
 const columnDefs = (withFooter: boolean): string => {
-  return lines(COLUMNS.map((column) => columnDef(column, withFooter)));
+  return lines(COLUMNS.map((column) => columnDef(column, withFooter ? {footer: FOOTERS[column]} : {})));
 };
 
-const BODY_ROW = `  <ndwu-row *ndwuRowDef="let device; columns: ${COLUMNS_LITERAL}" />`;
+const BODY_ROW = bodyRow(COLUMNS_LITERAL);
 
 const BASIC_TABLE = lines([
   '<ndwu-table [dataSource]="devices">',
   columnDefs(false),
-  `  <ndwu-header-row *ndwuHeaderRowDef="${COLUMNS_LITERAL}" />`,
+  headerRow(COLUMNS_LITERAL),
   BODY_ROW,
-  '</ndwu-table>',
-]);
-
-const EMPTY_TABLE = lines([
-  '<ndwu-table [dataSource]="[]">',
-  columnDefs(false),
-  `  <ndwu-header-row *ndwuHeaderRowDef="${COLUMNS_LITERAL}" />`,
-  BODY_ROW,
-  '  <ng-template ndwuNoDataRow>',
-  '    <tr>',
-  `      <td colspan="${COLUMNS.length}">`,
-  '        <ndwu-empty-state',
-  '          size="L"',
-  '          pictogram="pictogram_empty"',
-  '          header="No devices yet"',
-  '          description="Connected devices appear here"',
-  '        />',
-  '      </td>',
-  '    </tr>',
-  '  </ng-template>',
   '</ndwu-table>',
 ]);
 
 const STICKY_TABLE = lines([
   '<ndwu-table tabindex="0" [dataSource]="devices">',
   columnDefs(true),
-  `  <ndwu-header-row *ndwuHeaderRowDef="${COLUMNS_LITERAL}; sticky: true" />`,
+  headerRow(`${COLUMNS_LITERAL}; sticky: true`),
   BODY_ROW,
   `  <ndwu-footer-row *ndwuFooterRowDef="${COLUMNS_LITERAL}" />`,
   '</ndwu-table>',
 ]);
+
+const SELECTION_ROWS = DEVICES.slice(0, 5);
+
+const selectionProps = (rows: readonly Device[]) => {
+  const selected = signal<ReadonlySet<number>>(new Set());
+  const count = computed(() => selected().size);
+
+  return {
+    devices: rows,
+    allSelected: computed(() => count() === rows.length),
+    someSelected: computed(() => count() > 0 && count() < rows.length),
+    isSelected: (device: Device) => selected().has(device.id),
+    toggleRow: (device: Device) => {
+      selected.update((ids) => toggleId(ids, device.id));
+    },
+    toggleAll: () => {
+      selected.update((ids) => new Set(ids.size === rows.length ? [] : rows.map(({id}) => id)));
+    },
+  };
+};
+
+const detailProps = (rows: readonly Device[]) => {
+  const expanded = signal<ReadonlySet<number>>(new Set());
+
+  return {
+    devices: rows,
+    isDetailRow: () => true,
+    isExpanded: (device: Device) => expanded().has(device.id),
+    toggleExpand: (device: Device) => {
+      expanded.update((ids) => toggleId(ids, device.id));
+    },
+  };
+};
 
 const meta: Meta<NdwuTableComponent<Device>> = {
   title: 'Table/Table',
@@ -145,18 +123,10 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   decorators: [
     moduleMetadata({
       imports: [
-        NdwuColumnDefDirective,
-        NdwuHeaderCellDefDirective,
-        NdwuCellDefDirective,
+        ...TABLE_IMPORTS,
         NdwuFooterCellDefDirective,
-        NdwuHeaderCellDirective,
-        NdwuCellDirective,
         NdwuFooterCellDirective,
-        NdwuHeaderRowDefDirective,
-        NdwuRowDefDirective,
         NdwuFooterRowDefDirective,
-        NdwuHeaderRowComponent,
-        NdwuRowComponent,
         NdwuFooterRowComponent,
         NdwuNoDataRowDirective,
         NdwuEmptyStateComponent,
@@ -165,14 +135,7 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   ],
   parameters: {
     cssTokens: CSS_TOKEN_GROUPS,
-    a11y: {
-      config: {
-        rules: [
-          // a11y-debt: aria-required-children off: the role="table" host wraps a native table
-          {id: 'aria-required-children', enabled: false},
-        ],
-      },
-    },
+    a11y: TABLE_A11Y,
     docs: {
       description: {
         component: [
@@ -181,6 +144,8 @@ const meta: Meta<NdwuTableComponent<Device>> = {
           'Rows come from `dataSource`: an array, an Observable or a CDK `DataSource`.',
           'The other inputs (`trackBy`, `fixedLayout`, `multiTemplateDataRows`) come from CDK `CdkTable`.',
           'See `Table/Toolbar` and `Table/Skeleton` for the bar above the table and the loading placeholder.',
+          'See `Table/Sort`, `Table/Paginator`, `Table/Column Resize`, `Table/Column Pin` and `Table/Row Drag`',
+          'for the interactive pieces, and `DeviceTable` below for all of them together.',
         ].join(' '),
       },
     },
@@ -188,7 +153,8 @@ const meta: Meta<NdwuTableComponent<Device>> = {
   argTypes: {
     dataSource: {
       control: 'object',
-      description: 'Rows of the table; the story binds them as `devices`, an array of `{name, band, ip, status}` objects',
+      description:
+        'Rows of the table; the story binds them as `devices`, an array of `{id, name, band, ip, status}` objects',
     },
   },
   args: {
@@ -228,7 +194,7 @@ export const EmptyState: Story = {
     },
   },
   render: () => ({
-    template: EMPTY_TABLE,
+    template: prepareRawTemplate(emptyStateTemplate),
   }),
 };
 
@@ -252,5 +218,78 @@ export const StickyHeaderWithFooter: Story = {
     props: {devices: DEVICES},
     template: STICKY_TABLE,
     styles: ['ndwu-table { max-height: 336px; }'],
+  }),
+};
+
+export const RowSelection: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: [
+          'A `select` column with `ndwu-checkbox` in the header and in each row; the app keeps the selected ids.',
+          'The header box is checked when every row is selected and indeterminate when some are;',
+          '`ndwu-row--selected` on `ndwu-row` paints a selected row.',
+          'Name the checkboxes through their `aria-label` input.',
+        ].join(' '),
+      },
+    },
+  },
+  decorators: [moduleMetadata({imports: [NdwuCheckboxComponent]})],
+  render: () => ({
+    props: selectionProps(SELECTION_ROWS),
+    template: prepareRawTemplate(rowSelectionTemplate),
+  }),
+};
+
+export const DetailRows: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: [
+          '`[multiTemplateDataRows]="true"` lets one data row render two row definitions: the normal row and a',
+          'detail row (`when: isDetailRow`) with one cell across all columns (`colspan`) and the `ndwu-row--detail` class.',
+          'The expand button (`ndwu-table__expand-icon`) sets `aria-expanded`;',
+          'the detail row is hidden with `display: none`, because `when` is checked only when the rows change.',
+        ].join(' '),
+      },
+    },
+  },
+  decorators: [moduleMetadata({imports: [NdwuIconComponent]})],
+  render: () => ({
+    props: detailProps(SELECTION_ROWS),
+    template: prepareRawTemplate(detailRowsTemplate),
+  }),
+};
+
+export const DeviceTable: Story = {
+  parameters: {
+    ...FIXED_STORY_PARAMETERS,
+    docs: {
+      description: {
+        story: lines([
+          'All features together: toolbar, filter, loading skeleton, row selection, an enabled toggle,',
+          'sort, column resize and pin, detail rows, row actions, an empty state and the paginator.',
+          '',
+          '- **Data source:** `new NdwuTableDataSource<Device>({filterPredicate})` filters, sorts and pages the rows:',
+          '`[dataSource]="dataSource"`, `[(ndwuSort)]="dataSource.sort"`, and on the paginator',
+          '`[length]="dataSource.length()"`, `[(pageSize)]="dataSource.pageSize"`, `[(pageIndex)]="dataSource.pageIndex"`.',
+          '- **Kit texts:** the paginator, skeleton, pin and resize take the kit `table.*` translation keys.',
+          '- **Loading:** the skeleton has a known `aria-prohibited-attr` violation, see `Table/Skeleton`.',
+          '',
+          'The class code is in `.storybook/demos/device-table.component.ts`, the styles in its `.scss`.',
+          'Row drag is not here: it is always off on a table with `ndwuSort` (see `Table/Row Drag`).',
+        ]),
+      },
+      source: {
+        code: prepareRawTemplate(deviceTableTemplate),
+        language: 'html',
+      },
+    },
+  },
+  decorators: [moduleMetadata({imports: [SbDeviceTableComponent]})],
+  render: () => ({
+    template: '<sb-device-table />',
   }),
 };

@@ -20,6 +20,16 @@
     "custom-texts-description": "The dropzone title and the Queued status are hidden with empty strings; the hint and button text are overridden.",
     "custom-texts-hint": "Attach a document",
     "custom-texts-browse": "Select document",
+    "bytes-formatter": {
+      "title": "Custom byte formatter",
+      "units": {
+        "b": "B",
+        "kb": "KB",
+        "mb": "MB",
+        "gb": "GB"
+      }
+    },
+    "bytes-formatter-description": "The upload below gets NDWU_BYTES_FORMATTER from its wrapper component's providers: the number uses the current locale and the units come from translations. Switch EN/DE in the header to see the sizes change. Other sections on this page keep the default formatter. An app can also call formatSize with translated units; that keeps the decimal point.",
     "current-size": "Current size"
   }
 }

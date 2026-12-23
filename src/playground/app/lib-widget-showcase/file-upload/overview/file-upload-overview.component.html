@@ -93,6 +93,16 @@
     </div>
 
     <div class="state-section">
+      <h4>{{ 'file-upload-showcase.bytes-formatter.title' | localize }}</h4>
+      <p class="description">{{ 'file-upload-showcase.bytes-formatter-description' | localize }}</p>
+      <div class="example-row">
+        <app-file-upload-bytes-formatter-demo
+          [translationTexts]="translationTexts"
+        />
+      </div>
+    </div>
+
+    <div class="state-section">
       <h4>{{ 'file-upload-showcase.file-item-reference' | localize }}</h4>
       <p class="description">{{ 'file-upload-showcase.file-item-reference-description' | localize }}</p>
       <div class="reference-row">

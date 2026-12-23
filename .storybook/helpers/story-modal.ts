@@ -1,5 +1,6 @@
+import {type NdwuDialogConfig, type NdwuDrawerConfig, type NdwuModalType} from '@ndw-ui-kit/core';
 import {ArgTypes, moduleMetadata} from '@storybook/angular';
-import {SbModalOpenerComponent} from './modal-opener.component';
+import {SbModalOpenFn, SbModalOpenerComponent} from './modal-opener.component';
 
 export interface AfterClosedArg {
   afterClosed: (result: unknown) => void;
@@ -16,8 +17,20 @@ export const withModalOpener = moduleMetadata({imports: [SbModalOpenerComponent]
 
 const INDENT = '  ';
 
+const isString = (value: unknown): value is string => {
+  return String(value) === value;
+};
+
+const isPrimitive = (value: unknown): boolean => {
+  return value === null || value === undefined || Number(value) === value || Boolean(value) === value;
+};
+
 const isPlainObject = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return !isPrimitive(value) && !isString(value) && !Array.isArray(value);
+};
+
+const indentation = (depth: number): string => {
+  return depth > 0 ? `${INDENT}${indentation(depth - 1)}` : '';
 };
 
 const hasValue = ([, value]: [string, unknown]): boolean => {
@@ -34,7 +47,7 @@ const quote = (value: string): string => {
 };
 
 const inlineSource = (value: unknown): string => {
-  if (typeof value === 'string') {
+  if (isString(value)) {
     return quote(value);
   }
 
@@ -54,8 +67,8 @@ const inlineSource = (value: unknown): string => {
 };
 
 export const objectSource = (value: unknown, indent = 0): string => {
-  const outer = INDENT.repeat(indent);
-  const inner = INDENT.repeat(indent + 1);
+  const outer = indentation(indent);
+  const inner = indentation(indent + 1);
 
   if (Array.isArray(value)) {
     if (value.length === 0) {
@@ -109,5 +122,27 @@ export const modalStoryParameters = (code: string, story: string) => {
       source: {code, language: 'ts'},
       description: {story},
     },
+  };
+};
+
+export const modalConfig = <T extends object>(args: T): Partial<Omit<T, 'afterClosed'>> => {
+  return Object.fromEntries(
+    Object.entries(args).filter(([key, value]) => key !== 'afterClosed' && value !== '' && value !== undefined),
+  ) as Partial<Omit<T, 'afterClosed'>>;
+};
+
+export const changedFields = <T extends object>(config: T, defaults: object): Partial<T> => {
+  const lookup: Record<string, unknown> = {...defaults};
+
+  return Object.fromEntries(Object.entries(config).filter(([key, value]) => lookup[key] !== value)) as Partial<T>;
+};
+
+export const openTemplateWith = (type: NdwuModalType, config: NdwuDialogConfig | NdwuDrawerConfig): SbModalOpenFn => {
+  return ({modal, injector, viewContainerRef, template}) => {
+    if (template === null) {
+      throw new Error(`sb-modal-opener: bind [template] to open a template ${type}`);
+    }
+
+    return modal.openTemplate(template, {type, viewContainerRef, config: {...config, injector}});
   };
 };

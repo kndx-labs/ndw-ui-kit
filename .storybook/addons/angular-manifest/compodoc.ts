@@ -25,6 +25,13 @@ export interface CompodocClass {
   formControl: boolean;
 }
 
+export interface CompodocService {
+  name: string;
+  file: string;
+  description: string;
+  deprecated: string | null;
+}
+
 interface CompodocVariable {
   defaultValue: string;
   file: string;
@@ -35,6 +42,8 @@ export interface CompodocData {
   variables: Map<string, CompodocVariable>;
   typeAliases: Map<string, string>;
   typeFiles: Map<string, string>;
+  services: Map<string, CompodocService>;
+  classFiles: Map<string, string>;
 }
 
 export interface FormattedType {
@@ -231,7 +240,24 @@ export const readCompodoc = async (path: string): Promise<CompodocData> => {
     typeFiles.set(name, text(raw.file));
   }
 
-  return {classes, variables, typeAliases, typeFiles};
+  const services = new Map<string, CompodocService>();
+
+  for (const [name, raw] of byName(list(json.injectables))) {
+    services.set(name, {
+      name,
+      file: text(raw.file),
+      description: text(raw.rawdescription).trim() || htmlToText(text(raw.description)),
+      deprecated: deprecation(raw),
+    });
+  }
+
+  const classFiles = new Map<string, string>();
+
+  for (const [name, raw] of byName(list(json.classes))) {
+    classFiles.set(name, text(raw.file));
+  }
+
+  return {classes, variables, typeAliases, typeFiles, services, classFiles};
 };
 
 export const literal = (value: unknown): string | null => {

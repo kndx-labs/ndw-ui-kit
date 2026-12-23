@@ -5,9 +5,10 @@ import {extractDescription, loadCsf} from 'storybook/internal/csf-tools';
 import {logger} from 'storybook/internal/node-logger';
 import type {IndexEntry, StoryIndexEntry} from 'storybook/internal/types';
 import {buildApiDescription} from './api-description.js';
-import {CompodocClass, CompodocData, CompodocValues, readCompodoc} from './compodoc.js';
+import {CompodocClass, CompodocData, CompodocService, CompodocValues, readCompodoc} from './compodoc.js';
 import {readEntryPoints, readPathAliases} from './entry-points.js';
 import {HostSelector, hostMarkup, parseSelectors, preferredSelector} from './selector.js';
+import {buildServiceDescription} from './service-description.js';
 import {buildSnippet, readPath, storyPackages} from './snippet.js';
 import {StaticEvaluator, Unresolvable} from './static-eval.js';
 import {TypeSources} from './type-source.js';
@@ -28,9 +29,12 @@ interface ComponentManifest {
   import?: string;
   jsDocTags?: Record<string, string[]>;
   apiDescription?: string;
+  subcomponents?: Record<string, SubcomponentManifest>;
   stories?: StoryManifest[];
   error?: {name: string; message: string};
 }
+
+type SubcomponentManifest = Pick<ComponentManifest, 'name' | 'path' | 'description' | 'import' | 'jsDocTags' | 'apiDescription'>;
 
 interface ComponentsManifest {
   v: 0;
@@ -67,6 +71,9 @@ interface Cache {
 const DEFAULT_ENTRY_POINT = '@ndw-ui-kit/core';
 const MAX_SUMMARY_LENGTH = 90;
 const API_ONLY_PREFIX = '[API only — no stories]';
+const SERVICE_PREFIX = '[API only]';
+const MODAL_OPENER_TAG = '<sb-modal-opener';
+const MANIFEST_PARAMETERS = ['parameters', 'angularManifest'];
 
 let cache: Cache | null = null;
 
@@ -91,6 +98,12 @@ const stringAt = (value: unknown, path: string[]): string | undefined => {
   return typeof result === 'string' && result.trim() ? result.trim() : undefined;
 };
 
+const stringsAt = (value: unknown, path: string[]): string[] => {
+  const result = readPath(value, path);
+
+  return Array.isArray(result) ? result.filter((item): item is string => typeof item === 'string') : [];
+};
+
 const safeExport = (evaluator: StaticEvaluator, file: string, name: string): unknown => {
   try {
     return evaluator.exportValue(file, name);
@@ -107,6 +120,29 @@ const directiveHost = (code: string, selectors: HostSelector[]): string => {
   const attr = preferredSelector(selectors)?.attrs[0]?.name;
 
   return attr && new RegExp(`<button\\b[^>]*\\s${attr}[\\s=>]`).test(code) ? 'button' : 'div';
+};
+
+const entrySegment = (specifier: string): string => {
+  if (specifier === DEFAULT_ENTRY_POINT) {
+    return 'core';
+  }
+
+  return specifier
+    .replace(`${DEFAULT_ENTRY_POINT}/`, '')
+    .replace('@ndw-ui-kit/', '')
+    .replaceAll('/', '-');
+};
+
+const kebabName = (name: string): string => {
+  return name
+    .replace(/^Ndwu/, '')
+    .replace(/(Component|Directive)$/, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase();
+};
+
+const apiOnlyId = (name: string, entryPoint: string): string => {
+  return `api-${entrySegment(entryPoint)}-${kebabName(name)}`;
 };
 
 const buildStories = (
@@ -134,6 +170,12 @@ const buildStories = (
       logger.warn(`angular-manifest: no snippet for ${entry.id}: ${reason ?? 'unknown reason'}`);
     }
 
+    if (snippet?.includes(MODAL_OPENER_TAG)) {
+      logger.warn(
+        `angular-manifest: ${entry.id} snippet is the <sb-modal-opener> template, not the service call; a story helper left the evaluator subset (addons/angular-manifest/README.md, Supported subset)`,
+      );
+    }
+
     return {
       id: entry.id,
       name: entry.name,
@@ -141,6 +183,55 @@ const buildStories = (
       ...(snippet === null ? {} : {snippet}),
     };
   });
+};
+
+const serviceTarget = (name: string, context: BuildContext): {service: CompodocService; entryPoint: string} | null => {
+  const service = context.data.services.get(name);
+  const entryPoint = context.entryPoints.get(name);
+
+  return service && entryPoint ? {service, entryPoint} : null;
+};
+
+const describeService = (
+  service: CompodocService,
+  importLine: string | null,
+  typesPointer: string | null,
+  context: BuildContext,
+): string => {
+  return buildServiceDescription({
+    service,
+    importLine,
+    typesPointer,
+    classFiles: context.data.classFiles,
+    values: context.values,
+    typeSources: context.typeSources,
+  });
+};
+
+const serviceSubcomponents = (id: string, meta: unknown, context: BuildContext): Record<string, SubcomponentManifest> => {
+  const result: Record<string, SubcomponentManifest> = {};
+
+  for (const name of stringsAt(meta, [...MANIFEST_PARAMETERS, 'services'])) {
+    const target = serviceTarget(name, context);
+
+    if (!target) {
+      logger.warn(`angular-manifest: ${id}: ${name} is not an exported injectable`);
+      continue;
+    }
+
+    const {service, entryPoint} = target;
+
+    result[name] = {
+      name,
+      path: `./${service.file}`,
+      ...(service.description ? {description: service.description} : {}),
+      import: `import { ${name} } from '${entryPoint}';`,
+      ...(service.deprecated === null ? {} : {jsDocTags: {deprecated: [service.deprecated]}}),
+      apiDescription: describeService(service, null, apiOnlyId(name, entryPoint), context),
+    };
+  }
+
+  return result;
 };
 
 const componentManifest = (
@@ -154,6 +245,7 @@ const componentManifest = (
   const file = resolve(context.rootDir, first.importPath);
   const csf = loadCsf(code, {makeTitle: (title) => title, fileName: file}).parse();
   const meta = context.evaluator.exportValue(file, 'default');
+  const subcomponents = serviceSubcomponents(id, meta, context);
   const selectors = parseSelectors(component.selector);
   const preferred = preferredSelector(selectors);
   const hostFallback = component.kind === 'directive' ? directiveHost(code, selectors) : 'div';
@@ -180,7 +272,9 @@ const componentManifest = (
       typeSources: context.typeSources,
       argTypes: readPath(meta, ['argTypes']),
       importLine: null,
+      usage: stringAt(meta, [...MANIFEST_PARAMETERS, 'usage']) ?? null,
     }),
+    ...(Object.keys(subcomponents).length > 0 ? {subcomponents} : {}),
     stories: buildStories(entries, file, csf, meta, host, context),
   };
 };
@@ -219,25 +313,6 @@ const buildComponent = async (
   }
 };
 
-const entrySegment = (specifier: string): string => {
-  if (specifier === DEFAULT_ENTRY_POINT) {
-    return 'core';
-  }
-
-  return specifier
-    .replace(`${DEFAULT_ENTRY_POINT}/`, '')
-    .replace('@ndw-ui-kit/', '')
-    .replaceAll('/', '-');
-};
-
-const kebabName = (name: string): string => {
-  return name
-    .replace(/^Ndwu/, '')
-    .replace(/(Component|Directive)$/, '')
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .toLowerCase();
-};
-
 const isKitSelector = (selectors: HostSelector[]): boolean => {
   return selectors.some((selector) => {
     return (selector.element ?? '').startsWith('ndwu') || (selector.attrs[0]?.name ?? '').startsWith('ndwu');
@@ -245,7 +320,7 @@ const isKitSelector = (selectors: HostSelector[]): boolean => {
 };
 
 const apiOnlyManifest = (component: CompodocClass, entryPoint: string, context: BuildContext): ComponentManifest => {
-  const id = `api-${entrySegment(entryPoint)}-${kebabName(component.name)}`;
+  const id = apiOnlyId(component.name, entryPoint);
   const path = `./${component.file}`;
   const importLine = `import { ${component.name} } from '${entryPoint}';`;
 
@@ -268,6 +343,7 @@ const apiOnlyManifest = (component: CompodocClass, entryPoint: string, context: 
         typeSources: context.typeSources,
         argTypes: undefined,
         importLine,
+        usage: null,
       }),
       stories: [],
     };
@@ -290,6 +366,55 @@ const apiOnlyComponents = (covered: Set<string>, context: BuildContext): Record<
       const manifest = apiOnlyManifest(component, entryPoint, context);
 
       result[manifest.id] = manifest;
+    }
+  }
+
+  return result;
+};
+
+const serviceEntries = (
+  components: Record<string, ComponentManifest>,
+  context: BuildContext,
+): Record<string, ComponentManifest> => {
+  const owners = new Map<string, string[]>();
+
+  for (const component of Object.values(components)) {
+    for (const name of Object.keys(component.subcomponents ?? {})) {
+      owners.set(name, [...(owners.get(name) ?? []), component.id]);
+    }
+  }
+
+  const result: Record<string, ComponentManifest> = {};
+
+  for (const [name, ids] of owners) {
+    const target = serviceTarget(name, context);
+
+    if (!target) {
+      continue;
+    }
+
+    const {service, entryPoint} = target;
+    const id = apiOnlyId(name, entryPoint);
+    const path = `./${service.file}`;
+    const importLine = `import { ${name} } from '${entryPoint}';`;
+
+    try {
+      result[id] = {
+        id,
+        name,
+        path,
+        ...(service.description ? {description: service.description} : {}),
+        summary: `${SERVICE_PREFIX} Opened from the stories of ${ids.join(', ')}`,
+        import: importLine,
+        ...(service.deprecated === null ? {} : {jsDocTags: {deprecated: [service.deprecated]}}),
+        apiDescription: describeService(service, importLine, null, context),
+        stories: [],
+      };
+    } catch (error) {
+      const {name: errorName, message} = error instanceof Error ? error : new Error(String(error));
+
+      logger.warn(`angular-manifest: ${id} failed: ${message}`);
+      result[id] = {id, name, path, error: {name: errorName, message}};
     }
   }
 
@@ -332,7 +457,10 @@ const build = async (configDir: string, entries: StoryIndexEntry[]): Promise<Bui
   const covered = new Set(Object.values(components).map((component) => component.name));
   const storyFiles = entries.map((entry) => resolve(rootDir, entry.importPath));
 
-  return {components: {...components, ...apiOnlyComponents(covered, context)}, files: [...new Set([compodocPath, ...storyFiles, ...evaluator.files, ...typeSources.files])]};
+  return {
+    components: {...components, ...apiOnlyComponents(covered, context), ...serviceEntries(components, context)},
+    files: [...new Set([compodocPath, ...storyFiles, ...evaluator.files, ...typeSources.files])],
+  };
 };
 
 const mtimes = (files: string[]): Promise<number[]> => {

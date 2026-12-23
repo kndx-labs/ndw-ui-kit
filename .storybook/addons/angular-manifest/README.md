@@ -100,7 +100,7 @@ non-string, `argsSourceTransform` runs directly. The last step is
 | Parameter | Type | Effect |
 |---|---|---|
 | `parameters.angularManifest.usage` | string (markdown) | Replaces the generated `**Usage:**` line, e.g. for a component that is opened through a service and never placed in a template |
-| `parameters.angularManifest.services` | string[] | Each name that is a Compodoc injectable exported from an entry point becomes a subcomponent of the entry (import, inject line, public methods, a pointer to the service entry) and gets one API-only entry `api-<entry>-<name>` (the same plus the returned classes and referenced types). An unknown name is logged and skipped |
+| `parameters.angularManifest.services` | string[] | Each name that is a Compodoc injectable exported from an entry point becomes a subcomponent of the entry (import, inject line, public methods, a pointer to the service entry) and gets one API-only entry `api-<entry>-<name>` (the same plus the kit classes its public signatures name and the referenced types). An unknown name is logged and skipped; a value that is not a string array is logged |
 
 ## Failure modes
 
@@ -110,7 +110,9 @@ non-string, `argsSourceTransform` runs directly. The last step is
 | A snippet contains `<sb-modal-opener` | Log `angular-manifest: <id> snippet is the <sb-modal-opener> template, not the service call; …`; the snippet stays |
 | The story's static `docs.source.code` cannot be evaluated | Dropped silently, with no log; the snippet comes from the next step of [Snippet order](#snippet-order): the `render`, else the host element |
 | The `render` of a story is outside the subset | The story gets no snippet; log `angular-manifest: no snippet for <id>: <reason>` |
+| `angularManifest.services` is not a string array | Log `angular-manifest: <id>: angularManifest.services is not a string array`; the string items are used |
 | A name in `angularManifest.services` is not an exported injectable | Log `angular-manifest: <id>: <name> is not an exported injectable`; skipped |
+| A service named in `angularManifest.services` fails | Log `angular-manifest: <id>: <name> failed: <message>`; the subcomponent is left out, the entry stays |
 | A component fails (for example "X is not in the Compodoc JSON") | Log `angular-manifest: <id> failed: <message>`; the component gets an `error` entry |
 | The whole build fails | Log `angular-manifest: manifest build failed`; the exit code is 1 in a production build |
 | A story is not `autodocs` or has no `subtype: story` | Not in the manifest |
@@ -128,9 +130,10 @@ A story has no snippet or a wrong one? Check in this order:
 
 `type-source.ts` reads interface and type alias declarations and class type parameters verbatim from the library
 sources. The Compodoc JSON merges generic arguments (`Record<K | V>`), turns object types into `literal type` and has no
-type parameters of components. `classMembers` reads the public instance members of a service and of the classes its
-methods return: overload signatures (else the implementation signature), `readonly` properties with a type annotation,
-and their JSDoc.
+type parameters of components. `classMembers` reads the public instance members of a service and of the kit classes
+its public signatures name: overload signatures (else the implementation signature), `readonly` properties with a type
+annotation, and their JSDoc, without decorators. Getters, setters, mutable properties and `readonly` properties without
+a type annotation are left out.
 
 ## Cache
 

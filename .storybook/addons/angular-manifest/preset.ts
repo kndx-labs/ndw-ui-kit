@@ -36,6 +36,13 @@ interface ComponentManifest {
 
 type SubcomponentManifest = Pick<ComponentManifest, 'name' | 'path' | 'description' | 'import' | 'jsDocTags' | 'apiDescription'>;
 
+type ServiceFields = SubcomponentManifest & Required<Pick<SubcomponentManifest, 'path' | 'import'>>;
+
+interface ServiceTarget {
+  service: CompodocService;
+  entryPoint: string;
+}
+
 interface ComponentsManifest {
   v: 0;
   components: Record<string, ComponentManifest>;
@@ -96,12 +103,6 @@ const stringAt = (value: unknown, path: string[]): string | undefined => {
   const result = readPath(value, path);
 
   return typeof result === 'string' && result.trim() ? result.trim() : undefined;
-};
-
-const stringsAt = (value: unknown, path: string[]): string[] => {
-  const result = readPath(value, path);
-
-  return Array.isArray(result) ? result.filter((item): item is string => typeof item === 'string') : [];
 };
 
 const safeExport = (evaluator: StaticEvaluator, file: string, name: string): unknown => {
@@ -185,11 +186,37 @@ const buildStories = (
   });
 };
 
-const serviceTarget = (name: string, context: BuildContext): {service: CompodocService; entryPoint: string} | null => {
+const serviceNames = (id: string, meta: unknown): string[] => {
+  const value = readPath(meta, [...MANIFEST_PARAMETERS, 'services']);
+
+  if (value === undefined) {
+    return [];
+  }
+
+  const names = Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+
+  if (!Array.isArray(value) || names.length !== value.length) {
+    logger.warn(`angular-manifest: ${id}: angularManifest.services is not a string array`);
+  }
+
+  return names;
+};
+
+const serviceTarget = (name: string, context: BuildContext): ServiceTarget | null => {
   const service = context.data.services.get(name);
   const entryPoint = context.entryPoints.get(name);
 
   return service && entryPoint ? {service, entryPoint} : null;
+};
+
+const serviceFields = (name: string, {service, entryPoint}: ServiceTarget): ServiceFields => {
+  return {
+    name,
+    path: `./${service.file}`,
+    ...(service.description ? {description: service.description} : {}),
+    import: `import { ${name} } from '${entryPoint}';`,
+    ...(service.deprecated === null ? {} : {jsDocTags: {deprecated: [service.deprecated]}}),
+  };
 };
 
 const describeService = (
@@ -211,7 +238,7 @@ const describeService = (
 const serviceSubcomponents = (id: string, meta: unknown, context: BuildContext): Record<string, SubcomponentManifest> => {
   const result: Record<string, SubcomponentManifest> = {};
 
-  for (const name of stringsAt(meta, [...MANIFEST_PARAMETERS, 'services'])) {
+  for (const name of serviceNames(id, meta)) {
     const target = serviceTarget(name, context);
 
     if (!target) {
@@ -219,16 +246,14 @@ const serviceSubcomponents = (id: string, meta: unknown, context: BuildContext):
       continue;
     }
 
-    const {service, entryPoint} = target;
-
-    result[name] = {
-      name,
-      path: `./${service.file}`,
-      ...(service.description ? {description: service.description} : {}),
-      import: `import { ${name} } from '${entryPoint}';`,
-      ...(service.deprecated === null ? {} : {jsDocTags: {deprecated: [service.deprecated]}}),
-      apiDescription: describeService(service, null, apiOnlyId(name, entryPoint), context),
-    };
+    try {
+      result[name] = {
+        ...serviceFields(name, target),
+        apiDescription: describeService(target.service, null, apiOnlyId(name, target.entryPoint), context),
+      };
+    } catch (error) {
+      logger.warn(`angular-manifest: ${id}: ${name} failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   return result;
@@ -393,28 +418,22 @@ const serviceEntries = (
       continue;
     }
 
-    const {service, entryPoint} = target;
-    const id = apiOnlyId(name, entryPoint);
-    const path = `./${service.file}`;
-    const importLine = `import { ${name} } from '${entryPoint}';`;
+    const id = apiOnlyId(name, target.entryPoint);
+    const fields = serviceFields(name, target);
 
     try {
       result[id] = {
         id,
-        name,
-        path,
-        ...(service.description ? {description: service.description} : {}),
+        ...fields,
         summary: `${SERVICE_PREFIX} Opened from the stories of ${ids.join(', ')}`,
-        import: importLine,
-        ...(service.deprecated === null ? {} : {jsDocTags: {deprecated: [service.deprecated]}}),
-        apiDescription: describeService(service, importLine, null, context),
+        apiDescription: describeService(target.service, fields.import, null, context),
         stories: [],
       };
     } catch (error) {
       const {name: errorName, message} = error instanceof Error ? error : new Error(String(error));
 
       logger.warn(`angular-manifest: ${id} failed: ${message}`);
-      result[id] = {id, name, path, error: {name: errorName, message}};
+      result[id] = {id, name, path: fields.path, error: {name: errorName, message}};
     }
   }
 

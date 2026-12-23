@@ -84,7 +84,7 @@ const meta: Meta<DialogStoryArgs> = {
     cssTokens: CSS_TOKEN_GROUPS,
     angularManifest: {
       // @dprint-ignore
-      usage: '`this.modalService.openDialog(NdwuDialogContainerComponent, config)` or your own content component, with `modalService = inject(NdwuModalService)`; the container is never placed in a template. A content component reads `inject(NDWU_MODAL_REF)` and `inject(NDWU_MODAL_DATA)`. API: `api-core-modal-service`',
+      usage: '`this.modalService.openDialog(NdwuDialogContainerComponent, config)` or your own content component, with `modalService = inject(NdwuModalService)`; the container is never placed in a template. A content component reads `inject(NDWU_MODAL_REF)` and `inject(NDWU_MODAL_DATA)`.',
       services: ['NdwuModalService'],
     },
     docs: {

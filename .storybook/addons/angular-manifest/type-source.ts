@@ -82,9 +82,11 @@ const memberSignature = (source: SourceFile, member: ClassMember, overloaded: Se
     return null;
   }
 
+  const decorators = 'decorators' in member ? member.decorators : null;
+  const signatureStart = decorators?.at(-1)?.end ?? start;
   const {code} = source;
   const body = code
-    .slice(start, end)
+    .slice(signatureStart, end)
     .trim()
     .replace(/;$/, '')
     .replace(/^public\s+/, '');
@@ -144,7 +146,9 @@ export class TypeSources {
     }
 
     const members = declaration.body.body;
-    const overloaded = new Set(members.filter((member) => t.isTSDeclareMethod(member)).map(memberName));
+    const overloaded = new Set(
+      members.filter((member) => t.isTSDeclareMethod(member) && isPublicInstance(member)).map(memberName),
+    );
     const blocks = members.flatMap((member) => {
       const signature = memberSignature(source, member, overloaded);
 

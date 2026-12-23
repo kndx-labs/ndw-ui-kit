@@ -181,6 +181,8 @@ const meta: Meta<MultiSelectStoryArgs> = {
           'On desktop each click on an option applies the new value at once.',
           'On Handset screens the list opens as a full-screen sheet with `sheetTitle`, a close button,',
           'an optional select all checkbox and a confirm button that applies the selection.',
+          'To see the sheet, open a story on its own page and pick a mobile viewport in the Viewport toolbar;',
+          'the docs page ignores the viewport.',
           'In a reactive form use `ndwu-multi-select-field`.',
         ].join(' '),
       },
@@ -427,6 +429,8 @@ export const DisplayTemplate: Story = {
           '`normalizedOptions`, `allOptions` and `empty`. Its labels are not localized:',
           'pipe `label` through `localize` when labels are translation keys.',
           'The empty text inherits the placeholder color of the trigger; an element with its own color does not.',
+          'Set `placeholder` too: the template replaces its text,',
+          'but it keeps the floating label up while nothing is selected.',
           'The `displayTemplate` input takes a `TemplateRef` with the same context instead.',
         ].join(' '),
       },
@@ -437,6 +441,7 @@ export const DisplayTemplate: Story = {
     template: inFormField(
       'Countries',
       multiSelectWithContent([
+        'placeholder="Choose countries"',
         OPTIONS_BINDING,
         '[value]="[\'de\', \'fr\']"',
       ], COUNT_DISPLAY),
@@ -454,6 +459,7 @@ export const LocalizeLabels: Story = {
           'this story provides the `countries.*` keys.',
           '`[localizeLabels]="false"` shows labels as they are: use it for text that users typed,',
           'such as tag or client names, which must not be looked up as keys.',
+          'With two or more selected values the trigger does not translate the labels yet and shows the keys.',
         ].join(' '),
       },
     },

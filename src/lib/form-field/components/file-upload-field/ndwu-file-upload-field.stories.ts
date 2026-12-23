@@ -32,16 +32,6 @@ const meta: Meta<FileUploadFieldStoryArgs> = {
   decorators: [withFormControl, ...withValueOutput('control.value'), withStackLayout],
   parameters: {
     sizes: SIZES,
-    a11y: {
-      config: {
-        rules: [
-          // a11y-debt: nested-interactive off: the dropzone is a role="button" with a button inside
-          {id: 'nested-interactive', enabled: false},
-          // a11y-debt: aria-progressbar-name off: the file item and header progress bars have no label
-          {id: 'aria-progressbar-name', enabled: false},
-        ],
-      },
-    },
     docs: {
       description: {
         component: [
@@ -86,7 +76,6 @@ const meta: Meta<FileUploadFieldStoryArgs> = {
       ].join(' '),
     },
     disabled: formControlArgTypes.disabled,
-    effectiveSize: {table: {disable: true}},
     filesChange: outputArgType('filesChange', 'Emits the list after a user change; the control gets the same value'),
     uploadRequested: outputArgType('uploadRequested', 'Emits the files to upload'),
     cancelRequested: outputArgType('cancelRequested', [

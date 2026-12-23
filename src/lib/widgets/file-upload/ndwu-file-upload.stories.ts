@@ -16,24 +16,10 @@ type FileUploadStoryArgs = NdwuFileUploadComponent & SizeArg & AdaptiveSizeArg;
 
 type Story = StoryObj<FileUploadStoryArgs>;
 
-interface A11yRule {
-  id: string;
-  enabled: boolean;
-}
-
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const SIZES_LARGEST_FIRST = [NDWU_SIZE.XL, NDWU_SIZE.L];
 const SIZE_FLAGS = viewportSizeFlags(NDWU_SIZE.XL, NDWU_SIZE.L);
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
-
-// a11y-debt: nested-interactive off: the dropzone is a role="button" with a button inside
-const NESTED_INTERACTIVE_OFF: A11yRule = {id: 'nested-interactive', enabled: false};
-// a11y-debt: aria-progressbar-name off: the file item and header progress bars have no label
-const PROGRESSBAR_NAME_OFF: A11yRule = {id: 'aria-progressbar-name', enabled: false};
-// a11y-debt: color-contrast off: warning text is 3.58:1 and canceled text 4.11:1
-const STATUS_CONTRAST_OFF: A11yRule = {id: 'color-contrast', enabled: false};
-// color-contrast off by design: disabled content (WCAG 1.4.3 exempts inactive UI)
-const DISABLED_CONTRAST_OFF: A11yRule = {id: 'color-contrast', enabled: false};
 
 const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   {
@@ -143,10 +129,9 @@ const UPLOAD_HANDLERS_NOTE = 'The handlers live in '
   + 'the template in '
   + '[file-upload-progress.component.html](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/file-upload-progress.component.html).';
 
-const fixedStoryParameters = (story: string, ...rules: A11yRule[]): Parameters => {
+const fixedStoryParameters = (story: string): Parameters => {
   return {
     ...FIXED_STORY_PARAMETERS,
-    a11y: {config: {rules}},
     docs: {
       description: {story},
     },
@@ -227,10 +212,6 @@ const meta: Meta<FileUploadStoryArgs> = {
       'Size flags: a map of size to `Signal<boolean>`; the largest true flag wins and beats `size`.',
       'Story values: `unbound` binds nothing; `viewport` binds XL on wide screens and L under `Breakpoints.Handset`',
     ].join(' ')),
-    files: {table: {disable: true}},
-    hasFiles: {table: {disable: true}},
-    isCollapsed: {table: {disable: true}},
-    effectiveSize: {table: {disable: true}},
     filesChange: outputArgType('filesChange', 'Emits the whole list after a user adds, removes, cancels or retries a file'),
     uploadRequested: outputArgType(
       'uploadRequested',
@@ -265,7 +246,6 @@ export default meta;
 
 export const Default: Story = {
   parameters: {
-    a11y: {config: {rules: [NESTED_INTERACTIVE_OFF]}},
     docs: {
       description: {
         story: [
@@ -281,7 +261,6 @@ export const Default: Story = {
 export const UploadProgress: Story = {
   parameters: {
     ...FIXED_STORY_PARAMETERS,
-    a11y: {config: {rules: [NESTED_INTERACTIVE_OFF]}},
     docs: {
       source: {
         code: prepareRawTemplate(fileUploadProgressTemplate),
@@ -309,9 +288,6 @@ export const MixedStates: Story = {
       'One list with every file state: uploading, uploaded, validation error, server error with retry,',
       'warning, canceled and queued. The header sums them up.',
     ].join(' '),
-    NESTED_INTERACTIVE_OFF,
-    PROGRESSBAR_NAME_OFF,
-    STATUS_CONTRAST_OFF,
   ),
   render: () => ({
     template: fileUploadTemplate([`[initialFiles]="${arrayLiteral(MIXED_FILES)}"`]),
@@ -321,7 +297,6 @@ export const MixedStates: Story = {
 export const Single: Story = {
   parameters: fixedStoryParameters(
     'With `multiple` off the dropzone hides while a file is in the list; removing the file brings it back.',
-    PROGRESSBAR_NAME_OFF,
   ),
   render: () => ({
     template: fileUploadTemplate(['[multiple]="false"', `[initialFiles]="${arrayLiteral([SUCCESS])}"`]),
@@ -329,11 +304,26 @@ export const Single: Story = {
 };
 
 export const Disabled: Story = {
-  parameters: fixedStoryParameters(
-    'The dropzone and every file action are disabled.',
-    PROGRESSBAR_NAME_OFF,
-    DISABLED_CONTRAST_OFF,
-  ),
+  parameters: {
+    ...fixedStoryParameters('The dropzone and every file action are disabled.'),
+    a11y: {
+      config: {
+        rules: [
+          // color-contrast off by design: disabled content (WCAG 1.4.3 exempts inactive UI)
+          {id: 'color-contrast', enabled: false},
+          // a11y-debt: aria-progressbar-name skips file item and file upload header progress bars: they have no label
+          {
+            id: 'aria-progressbar-name',
+            selector: [
+              '[role="progressbar"]',
+              ':not(.ndwu-file-item__progress [role="progressbar"])',
+              ':not(.ndwu-file-upload-header__progress [role="progressbar"])',
+            ].join(''),
+          },
+        ],
+      },
+    },
+  },
   render: () => ({
     template: fileUploadTemplate([
       '[disabled]="true"',
@@ -349,8 +339,6 @@ export const CustomTexts: Story = {
       'are hidden with empty strings, and the hint and button text are replaced.',
       'In an app the values are usually translation keys.',
     ].join(' '),
-    NESTED_INTERACTIVE_OFF,
-    PROGRESSBAR_NAME_OFF,
   ),
   render: () => ({
     template: fileUploadTemplate([
@@ -362,9 +350,10 @@ export const CustomTexts: Story = {
 
 export const Sizes: Story = {
   parameters: fixedStoryParameters(
-    'XL and L: the dropzone and the list get smaller paddings, text and button.',
-    NESTED_INTERACTIVE_OFF,
-    PROGRESSBAR_NAME_OFF,
+    [
+      'XL and L: at L the dropzone gets a smaller pictogram, paddings and button,',
+      'and the list rows and the header get smaller paddings and text.',
+    ].join(' '),
   ),
   decorators: [withStackLayout],
   render: () => ({
@@ -384,8 +373,6 @@ export const ContainerWidth: Story = {
       'A standalone `ndwu-file-item` switches at 360 px of its own width.',
       'Drag the corner of the dashed box to resize it.',
     ].join(' '),
-    NESTED_INTERACTIVE_OFF,
-    PROGRESSBAR_NAME_OFF,
   ),
   decorators: [withResizableLayout],
   render: () => ({

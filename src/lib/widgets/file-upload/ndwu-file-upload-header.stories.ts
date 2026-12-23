@@ -14,16 +14,8 @@ type HeaderStoryArgs = NdwuFileUploadHeaderComponent & SizeArg;
 
 type Story = StoryObj<HeaderStoryArgs>;
 
-interface A11yRule {
-  id: string;
-  enabled: boolean;
-}
-
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
-
-// a11y-debt: aria-progressbar-name off: the file item and header progress bars have no label
-const PROGRESSBAR_NAME_OFF: A11yRule = {id: 'aria-progressbar-name', enabled: false};
 
 const TEXTS_NOTE = 'An object, so it is not in "Show code"; the widget passes it from `translationTexts`, see '
   + '[File Upload `CustomTexts`](?path=/docs/widgets-file-upload-file-upload--docs).';
@@ -56,7 +48,7 @@ const HEADER_STATES: readonly NdwuFileInputValue[][] = [
 ];
 
 const headerSourceTransform: typeof argsSourceTransform = (code, context) => {
-  return argsSourceTransform(code.replace('[files]="files"', `[files]="${literal(context.args['files'])}"`), context);
+  return argsSourceTransform(code.replace('[files]="files"', () => `[files]="${literal(context.args['files'])}"`), context);
 };
 
 const meta: Meta<HeaderStoryArgs> = {
@@ -66,7 +58,6 @@ const meta: Meta<HeaderStoryArgs> = {
   parameters: {
     sizes: SIZES,
     cssTokens: CSS_TOKEN_GROUPS,
-    a11y: {config: {rules: [PROGRESSBAR_NAME_OFF]}},
     docs: {
       description: {
         component: [
@@ -94,7 +85,7 @@ const meta: Meta<HeaderStoryArgs> = {
     },
     isCollapsed: {
       control: 'boolean',
-      description: 'Two-way (`[(isCollapsed)]`): the toggle flips it; the widget hides its list while it is `true`',
+      description: 'Two-way (`[(isCollapsed)]`): the toggle flips it; `ndwu-file-upload` hides its file list while it is `true`',
       table: {defaultValue: {summary: 'false'}},
     },
     headerTitleTexts: {
@@ -107,7 +98,9 @@ const meta: Meta<HeaderStoryArgs> = {
     headerSubtitleTexts: {
       control: false,
       description: [
-        'Subtitle texts or keys with `{{completed}}`, `{{total}}` and `{{progress}}` parameters.',
+        'Subtitle texts or translation keys; the header passes `{{completed}}`, `{{total}}` and `{{progress}}` to `localize`.',
+        'Known issue: they are filled in only when the translation service finds the key,',
+        'so the English defaults show the raw template.',
         TEXTS_NOTE,
       ].join(' '),
     },

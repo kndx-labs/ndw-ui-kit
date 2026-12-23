@@ -13,19 +13,9 @@ type FileItemStoryArgs = NdwuFileItemComponent & SizeArg;
 
 type Story = StoryObj<FileItemStoryArgs>;
 
-interface A11yRule {
-  id: string;
-  enabled: boolean;
-}
-
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const SIZES_LARGEST_FIRST = [NDWU_SIZE.XL, NDWU_SIZE.L];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
-
-// a11y-debt: aria-progressbar-name off: the file item and header progress bars have no label
-const PROGRESSBAR_NAME_OFF: A11yRule = {id: 'aria-progressbar-name', enabled: false};
-// a11y-debt: color-contrast off: warning text is 3.58:1 and canceled text 4.11:1
-const STATUS_CONTRAST_OFF: A11yRule = {id: 'color-contrast', enabled: false};
 
 const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   {
@@ -93,7 +83,7 @@ const TEXTS_NOTE = 'An object, so it is not in "Show code"; the widget passes it
   + '[File Upload `CustomTexts`](?path=/docs/widgets-file-upload-file-upload--docs).';
 
 const fileItemSourceTransform: typeof argsSourceTransform = (code, context) => {
-  return argsSourceTransform(code.replace('[file]="file"', `[file]="${literal(context.args['file'])}"`), context);
+  return argsSourceTransform(code.replace('[file]="file"', () => `[file]="${literal(context.args['file'])}"`), context);
 };
 
 const meta: Meta<FileItemStoryArgs> = {
@@ -103,7 +93,6 @@ const meta: Meta<FileItemStoryArgs> = {
   parameters: {
     sizes: SIZES,
     cssTokens: CSS_TOKEN_GROUPS,
-    a11y: {config: {rules: [PROGRESSBAR_NAME_OFF]}},
     docs: {
       description: {
         component: [
@@ -151,7 +140,6 @@ const meta: Meta<FileItemStoryArgs> = {
         'without either the row is L under 360 px of its own width, else XL',
       ].join(' '),
     },
-    effectiveSize: {table: {disable: true}},
     removed: outputArgType('removed', 'Emits the file id on Remove (queued, uploaded, warning, failed or canceled file)'),
     retryRequested: outputArgType('retryRequested', 'Emits the file id on Retry (failed file with `isRetryable`)'),
     cancelRequested: outputArgType('cancelRequested', 'Emits the file id on Cancel (uploading file)'),
@@ -182,7 +170,6 @@ export const Default: Story = {
 export const States: Story = {
   parameters: {
     ...FIXED_STORY_PARAMETERS,
-    a11y: {config: {rules: [PROGRESSBAR_NAME_OFF, STATUS_CONTRAST_OFF]}},
     docs: {
       description: {
         story: [

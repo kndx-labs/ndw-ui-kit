@@ -85,6 +85,11 @@ const meta: Meta<DrawerStoryArgs> = {
   decorators: [withModalOpener],
   parameters: {
     cssTokens: CSS_TOKEN_GROUPS,
+    angularManifest: {
+      // @dprint-ignore
+      usage: '`this.modalService.openDrawer(NdwuDrawerContainerComponent, config)` or your own content component, with `modalService = inject(NdwuModalService)`; the container is never placed in a template. A content component reads `inject(NDWU_MODAL_REF)` and `inject(NDWU_MODAL_DATA)`. API: `api-core-modal-service`',
+      services: ['NdwuModalService'],
+    },
     docs: {
       description: {
         // @dprint-ignore

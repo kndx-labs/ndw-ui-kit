@@ -107,6 +107,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Core',
+    name: 'Multi Select',
+    docsId: 'core-dropdown-multi-select--docs',
+    description: 'Multiple choice from a dropdown list with groups, a Handset sheet and custom option and value templates.',
+    ready: false,
+  },
+  {
+    group: 'Core',
     name: 'Tooltip',
     docsId: 'core-tooltip--docs',
     description: 'Hint on hover or tap with text, HTML or template content.',
@@ -271,6 +278,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Select Field',
     docsId: 'form-field-select-field--docs',
     description: 'Select with label, hint and validation for reactive forms.',
+    ready: false,
+  },
+  {
+    group: 'Form Field',
+    name: 'Multi Select Field',
+    docsId: 'form-field-multi-select-field--docs',
+    description: 'Multi-select with label, hint and validation for reactive forms.',
     ready: false,
   },
   {

@@ -1,5 +1,6 @@
+import {type NdwuDialogConfig, type NdwuDrawerConfig, type NdwuModalType} from '@ndw-ui-kit/core';
 import {ArgTypes, moduleMetadata} from '@storybook/angular';
-import {SbModalOpenerComponent} from './modal-opener.component';
+import {SbModalOpenFn, SbModalOpenerComponent} from './modal-opener.component';
 
 export interface AfterClosedArg {
   afterClosed: (result: unknown) => void;
@@ -121,5 +122,27 @@ export const modalStoryParameters = (code: string, story: string) => {
       source: {code, language: 'ts'},
       description: {story},
     },
+  };
+};
+
+export const modalConfig = <T extends object>(args: T): Partial<Omit<T, 'afterClosed'>> => {
+  return Object.fromEntries(
+    Object.entries(args).filter(([key, value]) => key !== 'afterClosed' && value !== '' && value !== undefined),
+  ) as Partial<Omit<T, 'afterClosed'>>;
+};
+
+export const changedFields = <T extends object>(config: T, defaults: object): Partial<T> => {
+  const lookup: Record<string, unknown> = {...defaults};
+
+  return Object.fromEntries(Object.entries(config).filter(([key, value]) => lookup[key] !== value)) as Partial<T>;
+};
+
+export const openTemplateWith = (type: NdwuModalType, config: NdwuDialogConfig | NdwuDrawerConfig): SbModalOpenFn => {
+  return ({modal, injector, viewContainerRef, template}) => {
+    if (template === null) {
+      throw new Error(`sb-modal-opener: bind [template] to open a template ${type}`);
+    }
+
+    return modal.openTemplate(template, {type, viewContainerRef, config: {...config, injector}});
   };
 };

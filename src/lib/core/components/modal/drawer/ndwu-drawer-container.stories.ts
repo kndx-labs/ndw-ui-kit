@@ -21,11 +21,14 @@ import {SbModalOpenFn} from '@sb/helpers/modal-opener.component';
 import {
   AfterClosedArg,
   afterClosedArgType,
+  changedFields,
+  modalConfig,
   modalOpener,
   modalSource,
   modalSources,
   modalStoryParameters,
   objectSource,
+  openTemplateWith,
   withModalOpener,
 } from '@sb/helpers/story-modal';
 import {withRowLayout} from '@sb/helpers/story-layout';
@@ -69,20 +72,6 @@ const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
 
 const openDrawerWith = (content: NdwuModalContentComponent, config: NdwuDrawerConfig): SbModalOpenFn => {
   return ({modal, injector}) => modal.openDrawer(content, {...config, injector});
-};
-
-const drawerConfig = (args: DrawerStoryArgs): NdwuDrawerConfig => {
-  return Object.fromEntries(
-    Object.entries(args).filter(([key, value]) => key !== 'afterClosed' && value !== '' && value !== undefined),
-  );
-};
-
-const changedConfig = (args: DrawerStoryArgs): NdwuDrawerConfig => {
-  const defaults: Record<string, unknown> = {...NDWU_DRAWER_CONFIG_DEFAULTS};
-
-  return Object.fromEntries(
-    Object.entries(drawerConfig(args)).filter(([key, value]) => defaults[key] !== value),
-  );
 };
 
 const kitDefault = (key: keyof NdwuDrawerConfig) => ({
@@ -188,7 +177,7 @@ const meta: Meta<DrawerStoryArgs> = {
   render: (args) => ({
     props: {
       afterClosed: args.afterClosed,
-      open: openDrawerWith(NdwuDrawerContainerComponent, drawerConfig(args)),
+      open: openDrawerWith(NdwuDrawerContainerComponent, modalConfig(args)),
     },
     template: modalOpener('Open drawer', 'open'),
   }),
@@ -202,7 +191,11 @@ export const Default: Story = {
       source: {
         language: 'ts',
         transform: (_code: string, {args}: {args: DrawerStoryArgs}) => {
-          return modalSource('openDrawer', changedConfig(args), 'NdwuDrawerContainerComponent');
+          return modalSource(
+            'openDrawer',
+            changedFields(modalConfig(args), NDWU_DRAWER_CONFIG_DEFAULTS),
+            'NdwuDrawerContainerComponent',
+          );
         },
       },
     },
@@ -300,16 +293,6 @@ export const ComponentSlots: Story = {
   }),
 };
 
-const openTemplateDrawerWith = (config: NdwuDrawerConfig): SbModalOpenFn => {
-  return ({modal, injector, viewContainerRef, template}) => {
-    if (template === null) {
-      throw new Error('sb-modal-opener: bind [template] to open a template drawer');
-    }
-
-    return modal.openTemplate(template, {type: 'drawer', viewContainerRef, config: {...config, injector}});
-  };
-};
-
 const templateExampleSource = (
   name: string,
   imports: readonly string[],
@@ -395,8 +378,8 @@ const SCROLLABLE_DRAWER_CONFIG: NdwuDrawerConfig = {
   autoFocus: 'first-tabbable',
 };
 
-const openTemplateDrawer = openTemplateDrawerWith(TEMPLATE_DRAWER_CONFIG);
-const openScrollableDrawer = openTemplateDrawerWith(SCROLLABLE_DRAWER_CONFIG);
+const openTemplateDrawer = openTemplateWith('drawer', TEMPLATE_DRAWER_CONFIG);
+const openScrollableDrawer = openTemplateWith('drawer', SCROLLABLE_DRAWER_CONFIG);
 
 const TEMPLATE_API_EXAMPLES: readonly TemplateExample[] = [
   {
@@ -475,7 +458,7 @@ const HEADER_DRAWER_CONFIG: NdwuDrawerConfig = {
   hasCloseButton: false,
 };
 
-const openHeaderDrawer = openTemplateDrawerWith(HEADER_DRAWER_CONFIG);
+const openHeaderDrawer = openTemplateWith('drawer', HEADER_DRAWER_CONFIG);
 
 const TEMPLATE_HEADER_EXAMPLES: readonly TemplateExample[] = [
   {

@@ -506,6 +506,68 @@ so cross-origin CDN URLs will not work.
 - `Delete` and `Backspace` on a focused removable tag emit `removed` and call `preventDefault()`.
   The event still bubbles, so document-level keyboard shortcuts must skip events with `defaultPrevented`.
 
+### Tree
+
+`<ndwu-tree>` renders nested data through an adapter. Keep expansion, selection,
+loading and highlighted keys in the consumer:
+
+```typescript
+import {NdwuTreeAdapter} from '@ndw-ui-kit/core';
+
+interface FileNode {
+  path: string;
+  name: string;
+  children?: readonly FileNode[];
+  hasChildren?: boolean;
+}
+
+const fileAdapter: NdwuTreeAdapter<FileNode, string> = {
+  key: 'path',
+  label: 'name',
+  children: 'children',
+  hasChildren: 'hasChildren',
+};
+```
+
+```html
+<ndwu-tree
+  ariaLabel="Files"
+  [nodes]="roots()"
+  [nodeAdapter]="fileAdapter"
+  [(expanded)]="expanded"
+  [(selected)]="selected"
+  [loading]="loading()"
+  (nodeExpanded)="loadChildren($event)"
+/>
+```
+
+Lazy nodes must set `hasChildren: true` before their children are loaded.
+`nodeExpanded` fires after `expandedChange`; set a loading key while fetching.
+On failure, remove that node's key from `expanded` so the row closes and can
+be expanded again. Pass new `nodes` references when children change.
+
+The component keeps no state. Bind `expanded` and `selected` to signals or
+fields; without bindings, user changes have no effect. To reject a selection,
+leave `selected` unchanged in `selectedChange` (or restore the previous key).
+The same applies to expansion through `expandedChange`.
+
+Open at a path by setting its ancestor keys, selecting its last key, then
+scrolling after updating the tree:
+
+```typescript
+const target = path.at(-1);
+this.expanded.set(new Set(path.slice(0, -1)));
+this.selected.set(target ?? null);
+if (target !== undefined) {
+  this.tree()?.scrollToNode(target);
+}
+```
+
+`scrollToNode` waits for the next render and ignores hidden or unknown keys.
+Tree keys must be unique across the full tree. `nodes`, `expanded`, `loading`
+and `highlighted` are compared by reference, so replace each collection after
+an update.
+
 ### Localization
 
 Without a translation provider, components show texts and translation keys

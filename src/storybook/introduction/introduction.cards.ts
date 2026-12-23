@@ -142,6 +142,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Core',
+    name: 'Tree',
+    docsId: 'core-tree--docs',
+    description: 'Single-select tree with controlled expansion, lazy loading and custom rows.',
+    ready: false,
+  },
+  {
+    group: 'Core',
     name: 'Chip',
     docsId: 'core-chip--docs',
     description: 'Action chip with status colours, icon-only and loading states.',

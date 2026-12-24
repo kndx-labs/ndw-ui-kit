@@ -33,6 +33,7 @@
 @use 'core/components/tag/ndwu-tag.tokens' as ndwu-tag-tokens;
 @use 'core/components/textarea/ndwu-textarea.tokens' as ndwu-textarea-tokens;
 @use 'core/components/accordion/ndwu-accordion.tokens' as ndwu-accordion-tokens;
+@use 'core/components/tree/ndwu-tree.tokens' as ndwu-tree-tokens;
 @use 'widgets/empty-state/ndwu-empty-state.tokens' as ndwu-empty-state-tokens;
 @use 'core/components/password-strength-indicator/ndwu-password-strength-indicator.tokens' as ndwu-password-strength-indicator-tokens;
 @use 'core/components/scrollbar/ndwu-scrollbar.tokens' as ndwu-scrollbar-tokens;
@@ -82,6 +83,7 @@ $component-tokens: (
   'ndwu-tabs': ndwu-tabs-tokens.$ndwu-tabs-tokens,
   'ndwu-tag': ndwu-tag-tokens.$ndwu-tag-tokens,
   'ndwu-accordion': ndwu-accordion-tokens.$ndwu-accordion-tokens,
+  'ndwu-tree': ndwu-tree-tokens.$ndwu-tree-tokens,
   'ndwu-empty-state': ndwu-empty-state-tokens.$ndwu-empty-state-tokens,
   'ndwu-password-strength-indicator': ndwu-password-strength-indicator-tokens.$ndwu-password-strength-indicator-tokens,
   'ndwu-table': ndwu-table-tokens.$ndwu-table-tokens,

@@ -1,0 +1,15 @@
+@use 'styles/colors';
+
+$ndwu-tree-tokens: (
+  tree-row-bg: colors.$gray-0,
+  tree-row-hover-bg: colors.$gray-10,
+  tree-row-selected-bg: colors.$brand-10,
+  tree-row-selected-hover-bg: colors.$brand-15,
+  tree-row-disabled-bg: colors.$gray-5,
+  tree-row-highlighted-bg: colors.$green-5,
+  tree-row-highlighted-border-color: colors.$green-30,
+  tree-focus-ring-color: colors.$brand-50,
+  tree-text-color: colors.$gray-80,
+  tree-text-disabled-color: colors.$gray-40,
+  tree-meta-color: colors.$gray-50,
+);

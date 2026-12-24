@@ -1,4 +1,5 @@
 export * from './accordion/';
+export * from './tree/';
 export * from './autocomplete/';
 export * from './badge/ndwu-badge.component';
 export * from './button/base/ndwu-button-base.directive';

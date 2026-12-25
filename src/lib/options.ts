@@ -1,5 +1,5 @@
 import {InjectionToken, isDevMode} from '@angular/core';
-import type {NdwuOption, NdwuOptionAdapter, NdwuOptionConfig} from './shared.types';
+import type {NdwuOption, NdwuOptionAdapter, NdwuOptionConfig, NdwuOptionFieldSelector} from './shared.types';
 
 export const NDWU_OPTION_CONFIG = new InjectionToken<NdwuOptionConfig<unknown> | null>(
   'NDWU_OPTION_CONFIG',
@@ -26,14 +26,15 @@ export function ndwuResolveOptionsAdapter<T>(
 ): NdwuOptionAdapter<T> {
   return explicitAdapter
     ?? (diConfig?.optionAdapter as NdwuOptionAdapter<T> | undefined)
-    ?? NDWU_DEFAULT_OPTION_ADAPTER as NdwuOptionAdapter<T>;
+    ?? NDWU_DEFAULT_OPTION_ADAPTER as unknown as NdwuOptionAdapter<T>;
 }
 
-function resolve<T, R>(item: T, selector: Extract<keyof T, string> | ((item: T) => R)): R {
+function resolve<T, R>(item: T, selector: NdwuOptionFieldSelector<T, R>): R {
   if (typeof selector === 'function') {
     return selector(item);
   }
 
+  // TypeScript can't relate T[NdwuOptionFieldKey<T, R>] to R for a generic T.
   return item[selector] as unknown as R;
 }
 
@@ -46,9 +47,21 @@ export function ndwuNormalizeOptions<T>(
   return items.map((item, index) => {
     const value = resolve(item, adapter.value);
 
-    if (isDevMode()) {
-      const label = resolve(item, adapter.label);
+    const secondaryText = adapter.secondaryText
+      ? resolve(item, adapter.secondaryText) ?? undefined
+      : undefined;
 
+    const variant = adapter.variant
+      ? resolve(item, adapter.variant) ?? undefined
+      : undefined;
+
+    const groupId = adapter.groupId
+      ? resolve(item, adapter.groupId) ?? undefined
+      : undefined;
+
+    const label = resolve(item, adapter.label);
+
+    if (isDevMode()) {
       if (value === null || value === undefined) {
         console.warn(
           `[ndw-ui-kit] ndwuNormalizeOptions: item at index ${index} resolved value to ${value} via adapter.`,
@@ -70,21 +83,9 @@ export function ndwuNormalizeOptions<T>(
 
     seen.add(value);
 
-    const secondaryText = adapter.secondaryText
-      ? resolve(item, adapter.secondaryText)
-      : undefined;
-
-    const variant = adapter.variant
-      ? resolve(item, adapter.variant)
-      : undefined;
-
-    const groupId = adapter.groupId
-      ? resolve(item, adapter.groupId)
-      : undefined;
-
     const normalized: NdwuOption = {
       value,
-      label: String(resolve(item, adapter.label)),
+      label: String(label),
       disabled: adapter.disabled
         ? !!resolve(item, adapter.disabled)
         : false,

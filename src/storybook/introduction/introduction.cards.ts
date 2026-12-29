@@ -107,6 +107,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Core',
+    name: 'Multi Select',
+    docsId: 'core-dropdown-multi-select--docs',
+    description: 'Multiple choice from a dropdown list with groups, a Handset sheet and custom option and value templates.',
+    ready: false,
+  },
+  {
+    group: 'Core',
     name: 'Tooltip',
     docsId: 'core-tooltip--docs',
     description: 'Hint on hover or tap with text, HTML or template content.',
@@ -275,6 +282,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Form Field',
+    name: 'Multi Select Field',
+    docsId: 'form-field-multi-select-field--docs',
+    description: 'Multi-select with label, hint and validation for reactive forms.',
+    ready: false,
+  },
+  {
+    group: 'Form Field',
     name: 'Schedule Editor Field',
     docsId: 'form-field-schedule-editor-field--docs',
     description: 'Schedule editor bound to a reactive form control.',
@@ -291,7 +305,10 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     group: 'Table',
     name: 'Table',
     docsId: 'table-table--docs',
-    description: 'Data table built from column, cell and row definitions, with empty state and sticky header.',
+    description: [
+      'Data table built from column, cell and row definitions, with empty state, sticky header,',
+      'row selection, detail rows and a full example.',
+    ].join(' '),
     ready: false,
   },
   {
@@ -306,6 +323,41 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Skeleton',
     docsId: 'table-skeleton--docs',
     description: 'Pulsing table placeholder with set rows, columns and column widths.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Sort',
+    docsId: 'table-sort--docs',
+    description: 'Click-to-sort headers that cycle a column through ascending, descending and no sort.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Paginator',
+    docsId: 'table-paginator--docs',
+    description: 'Page buttons, range text and page size select under a table.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Column Resize',
+    docsId: 'table-column-resize--docs',
+    description: 'Header handle that sets a column width by drag or keyboard.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Column Pin',
+    docsId: 'table-column-pin--docs',
+    description: 'Header button that keeps a column at the left edge while the table scrolls sideways.',
+    ready: false,
+  },
+  {
+    group: 'Table',
+    name: 'Row Drag',
+    docsId: 'table-row-drag--docs',
+    description: 'Row reordering by drag or keyboard with a grip handle.',
     ready: false,
   },
   {

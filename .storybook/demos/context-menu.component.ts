@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, TemplateRef, signal, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, TemplateRef, signal} from '@angular/core';
 import {NdwuButtonComponent} from '@ndw-ui-kit/core';
 import {
   NDWU_POPOVER_CONTROLLER_FACTORY,
@@ -9,7 +9,7 @@ import {
 type SbContextMenuAction = 'Cut' | 'Copy' | 'Paste' | 'Select all' | 'Delete';
 
 interface SbContextMenuContext {
-  execute: (action: SbContextMenuAction) => void;
+  trigger: NdwuPopoverTriggerDirective;
 }
 
 @Component({
@@ -23,33 +23,19 @@ interface SbContextMenuContext {
 export class SbContextMenuComponent {
   protected readonly ndwuCreateDropdownController = ndwuCreateDropdownController;
 
-  protected readonly inputTrigger = viewChild.required('inputTarget', {read: NdwuPopoverTriggerDirective});
-
-  protected readonly tokenTrigger = viewChild.required('tokenTarget', {read: NdwuPopoverTriggerDirective});
-
-  protected readonly buttonTrigger = viewChild.required('buttonTarget', {read: NdwuPopoverTriggerDirective});
-
   protected readonly lastAction = signal<SbContextMenuAction | 'none'>('none');
 
-  protected readonly buttonMenuContext: SbContextMenuContext = {
-    execute: (action) => {
-      this.execute(action, this.buttonTrigger());
-    },
-  };
-
-  private readonly menuTemplate = viewChild.required<TemplateRef<SbContextMenuContext>>('menu');
-
-  protected openAt(trigger: NdwuPopoverTriggerDirective, event: MouseEvent): void {
+  protected openAt(
+    trigger: NdwuPopoverTriggerDirective,
+    menu: TemplateRef<SbContextMenuContext>,
+    event: MouseEvent,
+  ): void {
     event.preventDefault();
 
-    const context: SbContextMenuContext = {
-      execute: (action) => {
-        this.execute(action, trigger);
-      },
-    };
+    const context: SbContextMenuContext = {trigger};
 
     trigger.open({
-      content: this.menuTemplate(),
+      content: menu,
       context,
       trapFocus: true,
       closeOnOriginClick: false,
@@ -77,7 +63,7 @@ export class SbContextMenuComponent {
     items[target]?.focus();
   }
 
-  private execute(action: SbContextMenuAction, trigger: NdwuPopoverTriggerDirective): void {
+  protected execute(action: SbContextMenuAction, trigger: NdwuPopoverTriggerDirective): void {
     this.lastAction.set(action);
     trigger.close();
   }

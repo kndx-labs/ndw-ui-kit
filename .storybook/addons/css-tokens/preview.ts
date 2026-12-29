@@ -156,3 +156,14 @@ export const setRenderedStory = (story: RenderedCssTokensStory): void => {
   rendered = story;
   applyCssTokens();
 };
+
+export const resetCssTokens = (): void => {
+  rendered = null;
+  applyCssTokens();
+};
+
+export const rootTokenDefaults = (names: readonly string[]): Readonly<Record<string, string | undefined>> => {
+  const rules = rootRules();
+
+  return Object.fromEntries(names.map((name) => [name, tokenDefault(rules, name)]));
+};

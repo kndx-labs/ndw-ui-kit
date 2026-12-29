@@ -5,6 +5,7 @@
 @use 'styles/radius';
 @use 'styles/spacing';
 @use 'styles/mixins';
+@use 'styles/touch-target';
 @use 'styles/typography';
 
 // Empty keyframes: only used to get `animationstart` when the browser toggles
@@ -212,6 +213,10 @@ ndwu-form-field {
     color: var(--ndwu-form-field-required-asterisk-color);
   }
 
+  &__password-toggle {
+    @include touch-target.touchable();
+  }
+
   &__input {
     border: 1px solid var(--ndwu-form-field-border-color);
     border-radius: radius.$radius-L;
@@ -365,6 +370,10 @@ ndwu-form-field {
     color: var(--ndwu-form-field-icon-hover-color, var(--ndwu-form-field-hover-border-color));
   }
 
+  &__wrapper--readonly:hover &__password-toggle:not(:disabled) {
+    color: var(--ndwu-form-field-icon-hover-color, var(--ndwu-form-field-hover-border-color));
+  }
+
   &__input:disabled ~ &__right-icon {
     color: var(--ndwu-form-field-icon-disabled-color, var(--ndwu-form-field-disabled-text));
   }
@@ -410,8 +419,7 @@ ndwu-form-field {
       height: 20px;
     }
 
-    .ndwu-form-field__right-icon,
-    .ndwu-form-field__password-toggle {
+    .ndwu-form-field__right-icon {
       right: spacing.$spacing-8;
     }
 
@@ -463,8 +471,7 @@ ndwu-form-field {
       height: 20px;
     }
 
-    .ndwu-form-field__right-icon,
-    .ndwu-form-field__password-toggle {
+    .ndwu-form-field__right-icon {
       right: spacing.$spacing-12;
     }
 
@@ -516,8 +523,7 @@ ndwu-form-field {
       height: 24px;
     }
 
-    .ndwu-form-field__right-icon,
-    .ndwu-form-field__password-toggle {
+    .ndwu-form-field__right-icon {
       right: spacing.$spacing-16;
     }
 

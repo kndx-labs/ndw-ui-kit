@@ -17,6 +17,7 @@ export * from './field-frame/control/ndwu-control-provider.directive';
 export * from './field-frame/directives/ndwu-floating-label.component';
 export * from './field-frame/directives/ndwu-hint.directive';
 export * from './field-frame/directives/ndwu-right-icon.directive';
+export * from './field-frame/directives/ndwu-password-toggle.component';
 export * from './field-frame/directives/ndwu-suffix.directive';
 export * from './field-frame/ndwu-form-field.component';
 export * from './icon/ndwu-icon.component';

@@ -12,13 +12,13 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  NDWU_ICON_NAME,
   NdwuFloatingLabelComponent,
   NdwuFormFieldComponent,
   NdwuHintDirective,
   NdwuIconComponent,
   type NdwuIconName,
   NdwuInputDirective,
+  NdwuPasswordToggleComponent,
   NdwuRightIconDirective,
   NdwuSizeDirective,
 } from '@ndw-ui-kit/core';
@@ -38,6 +38,7 @@ import {NdwuHelperMessageComponent} from '../../parts/helper-message/ndwu-helper
     NdwuIconComponent,
     NdwuInputDirective,
     NdwuFloatingLabelComponent,
+    NdwuPasswordToggleComponent,
     NdwuRightIconDirective,
   ],
   hostDirectives: [{
@@ -64,22 +65,6 @@ export class NdwuInputFieldComponent extends NdwuFormFieldBase<string> implement
   protected readonly isPasswordVisible = signal<boolean>(false);
   protected readonly isPasswordInput = computed(() => {
     return this.type() === 'password';
-  });
-
-  protected readonly inputType = computed(() => {
-    if (this.type() === 'password') {
-      return this.isPasswordVisible() ? 'text' : 'password';
-    }
-
-    return this.type();
-  });
-
-  protected readonly eyeIcon = computed(() => {
-    return this.isPasswordVisible() ? NDWU_ICON_NAME.EYE_OFF_S : NDWU_ICON_NAME.EYE_ON_S;
-  });
-
-  protected readonly eyeIconLabel = computed(() => {
-    return this.isPasswordVisible() ? this.hidePasswordIconLabel() : this.showPasswordIconLabel();
   });
 
   protected readonly showRightIcon = computed(() => {

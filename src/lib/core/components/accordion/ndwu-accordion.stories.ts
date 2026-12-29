@@ -255,7 +255,14 @@ export const Disabled: Story = {
     ...fixedStoryParameters(
       'A disabled item cannot be toggled by the user, and arrow keys skip it. `expanded` still works from code (third item).',
     ),
-    a11y: {config: {rules: [{id: 'color-contrast', enabled: false}]}},
+    a11y: {
+      config: {
+        rules: [
+          // a11y-debt: color-contrast off: content of an expanded disabled item is dimmed to 3.66:1
+          {id: 'color-contrast', enabled: false},
+        ],
+      },
+    },
   },
   render: () => ({
     template: accordion(

@@ -549,6 +549,86 @@ as trusted HTML, so inline styles such as `style="position: relative; top: 2px"`
 A string without a translation is sanitized by Angular, so inline styles are removed from it.
 To render other HTML as-is, pass a `SafeHtml` value; it is not translated.
 
+#### Byte format
+
+`NDWU_BYTES_FORMATTER` formats byte quantities shown by the library. Today,
+`ndwu-file-item` uses it for file size, including items in `ndwu-file-upload`
+and `ndwu-file-upload-field`. It uses `formatSize` by default, so `1536` bytes
+renders as `1.5 KB`. Bit rates are outside this token's scope.
+
+Provide the token at application root to change formatting for every file item:
+
+```typescript
+import {
+  NDWU_BYTES_FORMATTER,
+  type NdwuBytesFormatter,
+} from '@ndw-ui-kit/core/utils';
+
+const bytesFormatter: NdwuBytesFormatter = bytes => `${bytes} bytes`;
+
+bootstrapApplication(AppComponent, {
+  providers: [{provide: NDWU_BYTES_FORMATTER, useValue: bytesFormatter}],
+});
+```
+
+A provider on a component applies only to uploads inside that component. The
+closest provider wins, including for items rendered inside `ndwu-file-upload`:
+
+```typescript
+@Component({
+  providers: [{
+    provide: NDWU_BYTES_FORMATTER,
+    useValue: (bytes: number) => `${bytes} bytes`,
+  }],
+})
+export class UploadSectionComponent {}
+```
+
+The formatter receives raw bytes unchanged, including `0`, negative values and
+`NaN`. It is called again whenever `NdwuTranslationService.onLangChange$`
+emits. Read current language at call time so the output follows language and
+translation refreshes.
+
+Use the library size calculation with application translation keys:
+
+```typescript
+import {inject} from '@angular/core';
+import {NdwuTranslationService} from '@ndw-ui-kit/core/l10n';
+import {NDWU_BYTES_FORMATTER, formatSize} from '@ndw-ui-kit/core/utils';
+
+{
+  provide: NDWU_BYTES_FORMATTER,
+  useFactory: () => {
+    const t = inject(NdwuTranslationService);
+
+    // Reads current language on every call; no language value is captured.
+    return (bytes: number) => formatSize(bytes, {
+      b: t.instant('unit.b'),
+      kb: t.instant('unit.kb'),
+      mb: t.instant('unit.mb'),
+      gb: t.instant('unit.gb'),
+    });
+  },
+}
+```
+
+Or use an application formatter with its own number format and units:
+
+```typescript
+import {inject} from '@angular/core';
+import {NDWU_BYTES_FORMATTER} from '@ndw-ui-kit/core/utils';
+
+{
+  provide: NDWU_BYTES_FORMATTER,
+  useFactory: () => {
+    const formatter = inject(AppSizeFormatter);
+
+    // Reads current language on every call; no language value is captured.
+    return (bytes: number) => formatter.formatAsSize(bytes, true);
+  },
+}
+```
+
 ### Component size
 
 Components support size variants: `S`, `L`, `XL`, `XXL` (not all components

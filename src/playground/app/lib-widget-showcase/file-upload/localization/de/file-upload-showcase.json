@@ -20,6 +20,16 @@
     "custom-texts-description": "Dropzone-Titel und Warteschlangenstatus werden mit leeren Zeichenketten ausgeblendet; Hinweistext und Schaltflächentext werden überschrieben.",
     "custom-texts-hint": "Dokument anhängen",
     "custom-texts-browse": "Dokument auswählen",
+    "bytes-formatter": {
+      "title": "Benutzerdefinierter Byte-Formatierer",
+      "units": {
+        "b": "Byte",
+        "kb": "KB",
+        "mb": "MB",
+        "gb": "GB"
+      }
+    },
+    "bytes-formatter-description": "Der folgende Upload erhält NDWU_BYTES_FORMATTER über die Provider seiner umgebenden Komponente: Die Zahl verwendet die aktuelle Spracheinstellung, die Einheiten stammen aus den Übersetzungen. Wechseln Sie mit der Kopfzeile zwischen EN und DE, um die Größenänderung zu sehen. Die anderen Bereiche dieser Seite verwenden weiterhin den Standardformatierer. Eine Anwendung kann auch formatSize mit übersetzten Einheiten aufrufen; dabei bleibt der Dezimalpunkt erhalten.",
     "current-size": "Aktuelle Größe"
   }
 }

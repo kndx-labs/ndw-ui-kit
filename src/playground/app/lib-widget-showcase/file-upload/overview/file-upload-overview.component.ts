@@ -13,6 +13,7 @@ import {NdwuFileUploadFieldComponent} from '@ndw-ui-kit/core/form-field';
 import {NdwuLocalizePipe} from '@ndw-ui-kit/core/l10n';
 import {NdwuSizeFlags} from '@ndw-ui-kit/core/utils';
 import {ShowcaseLayoutComponent} from '@app/components';
+import {FileUploadBytesFormatterDemoComponent} from './bytes-formatter-demo/file-upload-bytes-formatter-demo.component';
 
 type ProgressTarget = Pick<NdwuFileUploadComponent, 'updateFileProgress'>;
 
@@ -28,6 +29,7 @@ type ProgressTarget = Pick<NdwuFileUploadComponent, 'updateFileProgress'>;
     NdwuFileUploadFieldComponent,
     NdwuLocalizePipe,
     ShowcaseLayoutComponent,
+    FileUploadBytesFormatterDemoComponent,
   ],
 })
 export class FileUploadOverviewComponent implements OnDestroy {

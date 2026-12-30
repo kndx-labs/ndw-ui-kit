@@ -243,12 +243,15 @@ export const readCompodoc = async (path: string): Promise<CompodocData> => {
   const services = new Map<string, CompodocService>();
 
   for (const [name, raw] of byName(list(json.injectables))) {
-    services.set(name, {
+    services.set(
       name,
-      file: text(raw.file),
-      description: text(raw.rawdescription).trim() || htmlToText(text(raw.description)),
-      deprecated: deprecation(raw),
-    });
+      {
+        name,
+        file: text(raw.file),
+        description: text(raw.rawdescription).trim() || htmlToText(text(raw.description)),
+        deprecated: deprecation(raw),
+      },
+    );
   }
 
   const classFiles = new Map<string, string>();

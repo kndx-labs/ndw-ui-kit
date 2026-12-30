@@ -17,8 +17,10 @@ type Story = StoryObj<HeaderStoryArgs>;
 const SIZES = [NDWU_SIZE.L, NDWU_SIZE.XL];
 const FIXED_STORY_PARAMETERS = {controls: {disable: true}};
 
-const TEXTS_NOTE = 'An object, so it is not in "Show code"; the widget passes it from `translationTexts`, see '
-  + '[File Upload `CustomTexts`](?path=/docs/widgets-file-upload-file-upload--docs).';
+const TEXTS_NOTE = [
+  'An object, so it is not in "Show code"; the widget passes it from `translationTexts`, see',
+  '[File Upload `CustomTexts`](?path=/docs/widgets-file-upload-file-upload--docs).',
+].join(' ');
 
 const CSS_TOKEN_GROUPS: readonly CssTokenGroup[] = [
   {

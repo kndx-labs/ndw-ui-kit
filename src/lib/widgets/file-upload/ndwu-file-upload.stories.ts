@@ -124,10 +124,12 @@ const CUSTOM_TEXTS: NdwuTranslationTexts = {
   },
 };
 
-const UPLOAD_HANDLERS_NOTE = 'The handlers live in '
-  + '[file-upload-progress.component.ts](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/file-upload-progress.component.ts), '
-  + 'the template in '
-  + '[file-upload-progress.component.html](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/file-upload-progress.component.html).';
+const UPLOAD_HANDLERS_NOTE = [
+  'The handlers live in',
+  '[file-upload-progress.component.ts](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/file-upload-progress.component.ts),',
+  'the template in',
+  '[file-upload-progress.component.html](https://github.com/kndx-labs/ndw-ui-kit/blob/master/.storybook/demos/file-upload-progress.component.html).',
+].join(' ');
 
 const fixedStoryParameters = (story: string): Parameters => {
   return {

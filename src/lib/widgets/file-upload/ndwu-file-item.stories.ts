@@ -79,8 +79,10 @@ const LONG_NAME_FILE: NdwuFileInputValue = {
   name: 'Quarterly_financial_report_final_version_v3.pdf',
 };
 
-const TEXTS_NOTE = 'An object, so it is not in "Show code"; the widget passes it from `translationTexts`, see '
-  + '[File Upload `CustomTexts`](?path=/docs/widgets-file-upload-file-upload--docs).';
+const TEXTS_NOTE = [
+  'An object, so it is not in "Show code"; the widget passes it from `translationTexts`, see',
+  '[File Upload `CustomTexts`](?path=/docs/widgets-file-upload-file-upload--docs).',
+].join(' ');
 
 const fileItemSourceTransform: typeof argsSourceTransform = (code, context) => {
   return argsSourceTransform(code.replace('[file]="file"', () => `[file]="${literal(context.args['file'])}"`), context);

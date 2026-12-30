@@ -37,8 +37,8 @@ export class NdwuLocalizeHtmlPipe implements PipeTransform {
 
     const html = this.translationService.instant(key, args);
 
-    if (html === key) {
-      return key;
+    if (html === key || this.translationService.instant(key) === key) {
+      return html;
     }
 
     if (this.cache?.html !== html) {

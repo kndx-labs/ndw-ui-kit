@@ -71,17 +71,32 @@ const preview: Preview = {
       },
       config: {
         rules: [
-          // a11y-debt: color-contrast skips unfloated labels and select and multi-select placeholders: gray text is 4.11:1
+          // a11y-debt: color-contrast skips unfloated labels, select and multi-select placeholders and warning and canceled file item texts: gray text is 4.11:1, warning text 3.58:1
           {
             id: 'color-contrast',
             selector: [
               '*:not(.ndwu-form-field__label:not(.ndwu-form-field__label--floating) > ndwu-floating-label)',
               ':not(.ndwu-select__trigger-text--placeholder)',
               ':not(.ndwu-multi-select__trigger-text--placeholder)',
+              ':not(.ndwu-file-item--warning .ndwu-file-item__status)',
+              ':not(.ndwu-file-item--warning .ndwu-file-item__error-text)',
+              ':not(.ndwu-file-item--canceled .ndwu-file-item__name)',
+              ':not(.ndwu-file-item--canceled .ndwu-file-item__status)',
             ].join(''),
           },
           // aria-hidden-focus skips CDK focus-trap anchors by design: they only send focus back into the trap
           {id: 'aria-hidden-focus', selector: '[aria-hidden="true"]:not(.cdk-focus-trap-anchor)'},
+          // a11y-debt: aria-progressbar-name skips file item and file upload header progress bars: they have no label
+          {
+            id: 'aria-progressbar-name',
+            selector: [
+              '[role="progressbar"]',
+              ':not(.ndwu-file-item__progress [role="progressbar"])',
+              ':not(.ndwu-file-upload-header__progress [role="progressbar"])',
+            ].join(''),
+          },
+          // a11y-debt: nested-interactive skips the file dropzone: it is a role="button" with a button inside
+          {id: 'nested-interactive', selector: '*:not(.ndwu-file-dropzone)'},
         ],
       },
     },

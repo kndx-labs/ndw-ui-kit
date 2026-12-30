@@ -296,6 +296,13 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
   },
   {
     group: 'Form Field',
+    name: 'File Upload Field',
+    docsId: 'form-field-file-upload-field--docs',
+    description: 'File upload bound to a reactive form control.',
+    ready: false,
+  },
+  {
+    group: 'Form Field',
     name: 'Validators',
     docsId: 'form-field-validators--docs',
     description: 'NdwuValidators: Angular validators with translation keys for field error messages.',
@@ -372,6 +379,27 @@ export const INTRODUCTION_CARDS: readonly IntroductionCard[] = [
     name: 'Schedule Editor',
     docsId: 'widgets-schedule-editor--docs',
     description: 'Weekly schedule grid with drag to add or remove time, full and thumbnail modes.',
+    ready: false,
+  },
+  {
+    group: 'Widgets',
+    name: 'File Upload',
+    docsId: 'widgets-file-upload-file-upload--docs',
+    description: 'Dropzone and file list with upload states; the app drives progress.',
+    ready: false,
+  },
+  {
+    group: 'Widgets',
+    name: 'File Item',
+    docsId: 'widgets-file-upload-file-item--docs',
+    description: 'One file row: status icon, name, size or error, progress bar and actions.',
+    ready: false,
+  },
+  {
+    group: 'Widgets',
+    name: 'File Upload Header',
+    docsId: 'widgets-file-upload-header--docs',
+    description: 'Summary of a file list: title, overall progress, Cancel all or Retry, collapse toggle.',
     ready: false,
   },
   {

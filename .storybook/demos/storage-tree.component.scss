@@ -1,0 +1,47 @@
+@use 'styles/spacing';
+@use 'styles/typography';
+
+.sb-storage-tree__item {
+  display: flex;
+  flex: 1;
+  gap: spacing.$spacing-8;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.sb-storage-tree__details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: spacing.$spacing-2;
+  min-width: 0;
+}
+
+.sb-storage-tree__item > ndwu-icon {
+  flex: 0 0 20px;
+}
+
+.sb-storage-tree__item > ndwu-badge {
+  flex-shrink: 0;
+}
+
+.sb-storage-tree__label {
+  overflow: hidden;
+  font-weight: typography.$fontWeight-L;
+  font-size: typography.$fontSize-small;
+  line-height: typography.$lineHeight-H5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-storage-tree__item--device .sb-storage-tree__label {
+  font-weight: typography.$fontWeight-XL;
+  font-size: typography.$fontSize-medium;
+}
+
+.sb-storage-tree__size {
+  color: var(--ndwu-tree-meta-color);
+  font-weight: typography.$fontWeight-L;
+  font-size: typography.$fontSize-xsmall;
+  line-height: typography.$lineHeight-xsmall;
+}

@@ -1,0 +1,76 @@
+<div
+  ndwuTree
+  class="ndwu-tree"
+  [values]="selectedValues()"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-labelledby]="ariaLabelledby()"
+  (valuesChange)="onValuesChange($event)"
+>
+  @for (row of rows(); track row.key) {
+    <div
+      #item="ndwuTreeItem"
+      ndwuTreeItem
+      class="ndwu-tree__row"
+      [class.ndwu-tree__row--expandable]="row.expandable"
+      [class.ndwu-tree__row--dblclick]="expandOn() === 'dblclick'"
+      [class.ndwu-tree__row--selected]="isSelected(row.key)"
+      [class.ndwu-tree__row--disabled]="row.disabled"
+      [class.ndwu-tree__row--highlighted]="isHighlighted(row.key)"
+      [style.padding-left.px]="rowPadding(row.level)"
+      [value]="row.key"
+      [label]="row.label"
+      [level]="row.level"
+      [posInSet]="row.posInSet"
+      [setSize]="row.setSize"
+      [expandable]="row.expandable"
+      [expanded]="row.expanded"
+      [loading]="isLoading(row.key)"
+      [disabled]="row.disabled"
+      (expandedChange)="onItemExpandedChange(row, $event)"
+    >
+      <div class="ndwu-tree__line">
+        @if (row.expandable) {
+          <div
+            aria-hidden="true"
+            class="ndwu-tree__toggle"
+            (click)="onToggleClick($event, item)"
+            (dblclick)="stopPropagation($event)"
+          >
+            @if (isLoading(row.key)) {
+              <ndwu-spokes-loader [size]="20" />
+            } @else {
+              <ndwu-icon [name]="row.expanded ? 'chevron_down_S' : 'chevron_right_S'" />
+            }
+          </div>
+        } @else {
+          <div aria-hidden="true" class="ndwu-tree__toggle"></div>
+        }
+
+        <div class="ndwu-tree__content">
+          @if (nodeTemplate(); as template) {
+            <ng-container
+              [ngTemplateOutlet]="template.templateRef"
+              [ngTemplateOutletContext]="{
+                $implicit: row.node,
+                level: row.level,
+                expanded: row.expanded,
+                selected: isSelected(row.key),
+                disabled: row.disabled,
+              }"
+            />
+          } @else {
+            <div class="ndwu-tree__default-content">
+              @if (row.icon) {
+                <ndwu-icon [name]="row.icon" />
+              }
+              <span class="ndwu-tree__label">{{ row.label }}</span>
+              @if (row.meta) {
+                <span class="ndwu-tree__meta">{{ row.meta }}</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

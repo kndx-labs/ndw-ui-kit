@@ -1,0 +1,31 @@
+<ndwu-tree
+  ariaLabel="Storage devices"
+  [nodes]="nodes"
+  [nodeAdapter]="nodeAdapter"
+  [(expanded)]="expanded"
+  [(selected)]="selected"
+>
+  <ng-template
+    [ndwuTreeNode]="nodes"
+    let-node
+    let-level="level"
+  >
+    <div
+      class="sb-storage-tree__item"
+      [class.sb-storage-tree__item--device]="level === 1"
+    >
+      <ndwu-icon
+        [name]="node.icon"
+        aria-hidden="true"
+      />
+      <div class="sb-storage-tree__details">
+        <span class="sb-storage-tree__label">{{ node.label }}</span>
+        <span class="sb-storage-tree__size">{{ node.size }}</span>
+      </div>
+      <ndwu-badge
+        size="L"
+        [tone]="node.tone"
+      >{{ node.status }}</ndwu-badge>
+    </div>
+  </ng-template>
+</ndwu-tree>

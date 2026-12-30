@@ -29,21 +29,27 @@ export interface NdwuOptionGroup {
   label: string;
 }
 
+// String keys of T whose property type extends R.
+export type NdwuOptionFieldKey<T, R> = Extract<
+  keyof { [K in keyof T as T[K] extends R ? K : never]: unknown },
+  string
+>;
+
 // For some item type T, a selector can be either:
 export type NdwuOptionFieldSelector<T, R> =
-  // - a string key of T, like 'id' or 'name'
-  | Extract<keyof T, string>
+  // - a key whose property type matches R
+  | NdwuOptionFieldKey<T, R>
   // - a function that computes the value, like (item) => item.id
   | ((item: T) => R);
 
 export interface NdwuOptionAdapter<T> {
   value: NdwuOptionFieldSelector<T, string | number>;
   label: NdwuOptionFieldSelector<T, string>;
-  secondaryText?: NdwuOptionFieldSelector<T, string | undefined>;
-  variant?: NdwuOptionFieldSelector<T, NdwuOptionVariant | undefined>;
-  disabled?: NdwuOptionFieldSelector<T, boolean | undefined>;
-  hidden?: NdwuOptionFieldSelector<T, boolean | undefined>;
-  groupId?: NdwuOptionFieldSelector<T, string | undefined>;
+  secondaryText?: NdwuOptionFieldSelector<T, string | null | undefined>;
+  variant?: NdwuOptionFieldSelector<T, NdwuOptionVariant | null | undefined>;
+  disabled?: NdwuOptionFieldSelector<T, boolean | null | undefined>;
+  hidden?: NdwuOptionFieldSelector<T, boolean | null | undefined>;
+  groupId?: NdwuOptionFieldSelector<T, string | null | undefined>;
 }
 
 export interface NdwuOptionConfig<T = unknown> {

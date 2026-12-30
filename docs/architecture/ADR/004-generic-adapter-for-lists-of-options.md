@@ -190,3 +190,40 @@ option. The `danger` variant applies danger text and a pale red hover fill to
 enabled, unselected options; selected, active, and disabled backgrounds retain
 their standard styles. Both fields also pass `NdwuOption.disabled` through to
 the styled option so disabled options cannot be selected.
+
+## Addendum: string selectors limited by property type
+
+- Date: 2026-12-22
+
+String selectors now name only properties whose type extends the type accepted
+by the corresponding adapter field. The exported key type is:
+
+```ts
+export type NdwuOptionFieldKey<T, R> = Extract<
+  keyof { [K in keyof T as T[K] extends R ? K : never]: unknown },
+  string
+>;
+```
+
+`value` accepts `string | number`; `label` accepts `string`. `secondaryText`
+and `groupId` accept `string | null | undefined`; `variant` accepts
+`NdwuOptionVariant | null | undefined`; `disabled` and `hidden` accept
+`boolean | null | undefined`. Function selectors return the same type as
+their field. `value` and `label` do not accept null or undefined.
+
+Key remapping keeps an adapter for a base item type assignable where an
+adapter for a derived item type is expected. An indexed mapped type with a
+union of matching keys breaks that assignability.
+
+Optional fields may resolve to null through either a key or function selector.
+Normalization omits `secondaryText`, `variant`, and `groupId` when null or
+undefined, and sets `disabled` and `hidden` to false. Empty strings remain
+present.
+
+Full checking of optional and nullable properties needs `strictNullChecks`.
+DI adapters are unchecked unless the config is explicitly typed, for example
+with `satisfies NdwuOptionConfig<Country>`. A string index signature accepts
+any key when its value type fits the adapter field. Code generic over its item
+type needs function selectors because TypeScript cannot prove a generic
+property type matches the selector result. `resolve()` keeps one cast for
+that limitation.

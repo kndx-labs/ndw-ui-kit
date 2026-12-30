@@ -1,0 +1,46 @@
+# Starts the Playwright tests for every push to master.
+name: Playwright tests
+
+on:
+  push:
+    branches:
+      - master
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Create token
+        id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.TESTS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TESTS_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-actions: write
+
+      - name: Start tests
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          TESTS_REPO: ${{ secrets.TESTS_REPO }}
+        run: |
+          if ! gh workflow run test-kit.yml --repo "$TESTS_REPO" --ref master -f kit_ref="$GITHUB_SHA" > /dev/null 2> "$RUNNER_TEMP/start-error"; then
+            echo "::error::Could not start the tests"
+            exit 1
+          fi
+
+      - name: Report a failed start to Slack
+        if: always() && !success()
+        env:
+          TESTS_WEBHOOK_URL: ${{ secrets.TESTS_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          touch "$RUNNER_TEMP/start-error"
+          jq -n --arg text "💥 *Playwright tests did not start* for ndw-ui-kit ${GITHUB_SHA::7}. <$RUN_URL|Open run>" \
+            --rawfile error "$RUNNER_TEMP/start-error" \
+            '{text: ($text + "\n" + ($error[:500] | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;")) | rtrimstr("\n"))}' |
+            curl -sS --fail --max-time 10 -H 'Content-Type: application/json' -d @- "$TESTS_WEBHOOK_URL"

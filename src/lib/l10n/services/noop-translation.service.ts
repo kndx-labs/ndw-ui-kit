@@ -7,7 +7,21 @@ import type {NdwuTranslationService} from './translation.service';
 export class NdwuNoopTranslationService implements NdwuTranslationService {
   public readonly onLangChange$ = NEVER;
 
-  public instant(key: string, _?: Record<string, unknown>): string {
-    return key;
+  public instant(key: string, params?: Record<string, unknown>): string {
+    if (!params) {
+      return key;
+    }
+
+    return this.fill(key, params);
+  }
+
+  private fill(template: string, params: Record<string, unknown>): string {
+    const values = params as Record<string, string | number | boolean | null | undefined>;
+
+    return template.replace(/{{\s?([^{}\s]*)\s?}}/g, (match: string, name: string) => {
+      const value = values[name];
+
+      return value === null || value === undefined ? match : String(value);
+    });
   }
 }

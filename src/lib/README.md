@@ -509,8 +509,8 @@ so cross-origin CDN URLs will not work.
 ### Localization
 
 Without a translation provider, components show texts and translation keys
-as-is (`NdwuNoopTranslationService` is used by default). To localize them,
-use one of the following options:
+as-is, with `{{param}}` placeholders filled in (`NdwuNoopTranslationService` is used by default).
+To localize them, use one of the following options:
 
 - **Ngx-Translate Integration (depends on `@ngx-translate/core`):**
   ```typescript
@@ -529,6 +529,8 @@ use one of the following options:
 
   providers: [{provide: NdwuTranslationService, useClass: MyTranslationService}]
   ```
+  Its `instant` should fill `{{param}}` placeholders from `params` also when it has no translation for the key:
+  the default texts of the file upload header, the paginator and the row drag handle are such templates.
 
 `provideNdwuNoopTranslation()` is optional. Use it to replace another
 translation service in a child injector.

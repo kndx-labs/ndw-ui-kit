@@ -99,8 +99,6 @@ const meta: Meta<HeaderStoryArgs> = {
       control: false,
       description: [
         'Subtitle texts or translation keys; the header passes `{{completed}}`, `{{total}}` and `{{progress}}` to `localize`.',
-        'Known issue: they are filled in only when the translation service finds the key,',
-        'so the English defaults show the raw template.',
         TEXTS_NOTE,
       ].join(' '),
     },

@@ -13,9 +13,8 @@ The library itself only uses a small, well-defined set of icons internally — f
 `eye-on` / `eye-off` for password input fields, or `error_XS` for form validation errors.
 Most of the remaining hundreds of icons exist purely for application-level use.
 
-Shipping one monolithic sprite is problematic for some consumers of the library
-(namely, `ndw3` and `ndw4`), because for of the overall size limitation: the full
-sprite is ~300 kB.
+Shipping one monolithic sprite is problematic for consumers with a strict limit on the
+overall application size: the full sprite is ~300 kB.
 
 ## Considered Options
 

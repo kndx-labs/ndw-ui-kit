@@ -31,11 +31,14 @@ import {SbModalOpenFn} from '@sb/helpers/modal-opener.component';
 import {
   AfterClosedArg,
   afterClosedArgType,
+  changedFields,
+  modalConfig,
   modalOpener,
   modalSource,
   modalSources,
   modalStoryParameters,
   objectSource,
+  openTemplateWith,
   withModalOpener,
 } from '@sb/helpers/story-modal';
 import {withRowLayout} from '@sb/helpers/story-layout';
@@ -72,26 +75,18 @@ const openDialogWith = (content: NdwuModalContentComponent, config: NdwuDialogCo
   return ({modal, injector}) => modal.openDialog(content, {...config, injector});
 };
 
-const dialogConfig = (args: DialogStoryArgs): NdwuDialogConfig => {
-  return Object.fromEntries(
-    Object.entries(args).filter(([key, value]) => key !== 'afterClosed' && value !== '' && value !== undefined),
-  );
-};
-
-const changedConfig = (args: DialogStoryArgs): NdwuDialogConfig => {
-  const defaults = new Map<string, unknown>(Object.entries(NDWU_DIALOG_CONFIG_DEFAULTS));
-
-  return Object.fromEntries(
-    Object.entries(dialogConfig(args)).filter(([key, value]) => defaults.get(key) !== value),
-  );
-};
-
 const meta: Meta<DialogStoryArgs> = {
   title: 'Core/Modal/Dialog',
+  component: NdwuDialogContainerComponent,
   tags: ['autodocs'],
   decorators: [withModalOpener],
   parameters: {
     cssTokens: CSS_TOKEN_GROUPS,
+    angularManifest: {
+      // @dprint-ignore
+      usage: '`this.modalService.openDialog(NdwuDialogContainerComponent, config)` or your own content component, with `modalService = inject(NdwuModalService)`; the container is never placed in a template. A content component reads `inject(NDWU_MODAL_REF)` and `inject(NDWU_MODAL_DATA)`.',
+      services: ['NdwuModalService'],
+    },
     docs: {
       description: {
         // @dprint-ignore
@@ -177,7 +172,7 @@ const meta: Meta<DialogStoryArgs> = {
     return {
       props: {
         afterClosed: args.afterClosed,
-        open: openDialogWith(NdwuDialogContainerComponent, dialogConfig(args)),
+        open: openDialogWith(NdwuDialogContainerComponent, modalConfig(args)),
       },
       template: modalOpener('Open dialog', 'open'),
     };
@@ -192,7 +187,11 @@ export const Default: Story = {
       source: {
         language: 'ts',
         transform: (_code: string, {args}: {args: DialogStoryArgs}) => {
-          return modalSource('openDialog', changedConfig(args), 'NdwuDialogContainerComponent');
+          return modalSource(
+            'openDialog',
+            changedFields(modalConfig(args), NDWU_DIALOG_CONFIG_DEFAULTS),
+            'NdwuDialogContainerComponent',
+          );
         },
       },
     },
@@ -300,23 +299,9 @@ const SCROLLABLE_TEMPLATE_CONFIG: NdwuDialogConfig = {
   height: '80vh',
 };
 
-// Builds the opener's open function: openTemplate() needs the template bound with [template] on sb-modal-opener and its ViewContainerRef
-const openTemplateWith = (config: NdwuDialogConfig): SbModalOpenFn => {
-  return ({modal, injector, viewContainerRef, template}) => {
-    if (template === null) {
-      throw new Error('sb-modal-opener: bind [template] to open a template dialog');
-    }
+const openSlots = openTemplateWith('dialog', SLOTS_CONFIG);
+const openScrollableTemplate = openTemplateWith('dialog', SCROLLABLE_TEMPLATE_CONFIG);
 
-    return modal.openTemplate(template, {type: 'dialog', viewContainerRef, config: {...config, injector}});
-  };
-};
-
-const openSlots = openTemplateWith(SLOTS_CONFIG);
-const openScrollableTemplate = openTemplateWith(SCROLLABLE_TEMPLATE_CONFIG);
-
-// "Show code" of TemplateApi: a component source built from the same templates and configs the story renders.
-// Backticks are escaped because the component `template` is itself a template literal;
-// objectSource(config, 3) prints the config at the indent of `config:`.
 const TEMPLATE_API_SOURCE = `@Component({
   imports: [
     NdwuButtonComponent,

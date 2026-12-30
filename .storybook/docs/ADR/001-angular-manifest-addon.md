@@ -42,7 +42,8 @@ unneeded.
 - Agents get real selectors, kit imports and referenced types.
 - Snippets come from story code, same transform as "Show code".
 - "Required" flag matches `input.required()`.
-- Components without stories get API-only entry.
+- Components without stories and services that story meta names get
+  API-only entry.
 
 ### Cons:
 
@@ -50,7 +51,7 @@ unneeded.
   If whole manifest build fails, `build-storybook` and deployment fail.
 - Static evaluator of story code reads only TypeScript subset: `render`
   outside it gets no snippet; story object it can't compute silently
-  gets snippet from meta.
+  gets snippet from meta; modal fallback to `<sb-modal-opener>` is logged.
 - Some snippets differ from "Show code".
 - Compodoc runs only at start: input changes need Storybook restart.
   Compodoc config change or upgrade can silently change manifest.

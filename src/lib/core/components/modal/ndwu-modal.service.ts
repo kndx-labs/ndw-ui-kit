@@ -1,4 +1,4 @@
-import {DOCUMENT, ErrorHandler, Injectable, Injector, TemplateRef, computed, inject, signal} from '@angular/core';
+import {DOCUMENT, ErrorHandler, Injectable, Injector, Signal, TemplateRef, computed, inject, signal} from '@angular/core';
 import {Overlay, OverlayConfig, OverlayRef} from '@angular/cdk/overlay';
 import {BreakpointObserver} from '@angular/cdk/layout';
 import {ComponentPortal, TemplatePortal} from '@angular/cdk/portal';
@@ -50,7 +50,7 @@ export class NdwuModalService {
   private readonly errorHandler = inject(ErrorHandler);
 
   private readonly openModals = signal<NdwuModalController[]>([]);
-  public readonly openModalCount = computed(() => this.openModals().length);
+  public readonly openModalCount: Signal<number> = computed(() => this.openModals().length);
 
   private readonly transitionManager = new TransitionManager(this.openModals);
 

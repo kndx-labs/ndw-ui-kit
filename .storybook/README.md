@@ -75,7 +75,7 @@ How the Storybook setup of the kit is built, and [how to write stories](#story-r
     ├── story-translations.ts         withTranslations: story-level translation service with a key -> text map
     ├── router-url.component.ts       Wrapper that shows the current Router URL below a story
     ├── modal-opener.component.ts     Button that opens a modal through NdwuModalService and reports its result
-    ├── story-modal.ts                Modal stories: afterClosed argType, opener template, "Show code" source
+    ├── story-modal.ts                Modal stories: afterClosed argType, opener template, config helpers, "Show code" source
     └── story-router.ts               Story-level Router providers, RouterLink import and URL wrapper
 ```
 
@@ -186,7 +186,7 @@ Imported by stories as `@sb/helpers/<file>`.
 | `story-translations.ts` | `withTranslations(map)`: story-level `applicationConfig` that provides `NdwuTranslationService`; `instant` returns the map value or the key. It replaces the service for the whole story, so kit keys in it show the map text or the raw key under every Locale item | A story's own key resolves under no Locale item; a story that shows trusted translated HTML through `localizeHtml` needs a key that resolves ([ADR 008](docs/ADR/008-locale-toolbar.md)) |
 | `router-url.component.ts` | Projects its content and shows the current Router URL in a `sb-note` paragraph | A router story makes navigation visible without changing the Storybook iframe URL |
 | `modal-opener.component.ts` | `sb-modal-opener`: an `ndwu-button` that calls the story's `open` function with `{modal, injector, viewContainerRef, template}` and emits the `afterClosed$` result as `closed`; closes the modals it opened when it is destroyed | Its element injector, passed as `config.injector`, lets the Size toolbar reach the modal ([ADR 005](docs/ADR/005-size-toolbar.md)) |
-| `story-modal.ts` | `afterClosedArgType` (`afterClosed` action, `AfterClosedArg`), `withModalOpener` (imports `sb-modal-opener`), `modalOpener(label, open, template?)` (the `<sb-modal-opener>` template of a story), `modalSources(...items)` (joins snippets with a blank line), `modalStoryParameters(code, story)` (fixed-story parameters: controls off, TS "Show code", story description), `modalSource(method, config, content?)` and `objectSource(value, indent)` (TS literal: single quotes, one entry per line, `undefined` and `''` left out) | The modal API is the service call, so "Show code" prints `this.modalService.<method>(...)` from the config the story opens ([ADR 007](docs/ADR/007-show-code.md)). Dialog and drawer stories share the opener template and the fixed-story parameters instead of copying them |
+| `story-modal.ts` | `afterClosedArgType` (`afterClosed` action, `AfterClosedArg`), `withModalOpener` (imports `sb-modal-opener`), `modalOpener(label, open, template?)` (the `<sb-modal-opener>` template of a story), `modalSources(...items)` (joins snippets with a blank line), `modalStoryParameters(code, story)` (fixed-story parameters: controls off, TS "Show code", story description), `modalSource(method, config, content?)` and `objectSource(value, indent)` (TS literal: single quotes, one entry per line, `undefined` and `''` left out), `modalConfig(args)` (args without `afterClosed`, `''` and `undefined`), `changedFields(config, defaults)` (fields that differ from the kit defaults), `openTemplateWith(type, config)` (opener function for `openTemplate()`; needs `[template]` on the opener) | The modal API is the service call, so "Show code" prints `this.modalService.<method>(...)` from the config the story opens ([ADR 007](docs/ADR/007-show-code.md)). Dialog and drawer stories share the opener template and the fixed-story parameters instead of copying them. `modalConfig`, `changedFields`, `objectSource`, `modalSource`, `modalOpener`, `modalSources` and `modalStoryParameters` are written in the subset the `angular-manifest` static evaluator supports, so modal stories get snippets in `/manifests/components.json` ([ADR 007](docs/ADR/007-show-code.md)); a `typeof` or `.repeat()` there turns them into `<sb-modal-opener>` markup (in `modalOpener`: no snippet), and the build log warns. The function `openTemplateWith` returns runs only in the browser |
 
 ### Demos
 
@@ -211,7 +211,7 @@ Story-only components for wiring a story template can't hold (handlers, state): 
 
 | File | What it does | Why it is built this way |
 |---|---|---|
-| `addons/angular-manifest/*` | Own implementation that serves `/manifests/components.json` through the `experimental_manifests` hook: selectors from Compodoc, story snippets from a static evaluation of `render` / `template` with `argsSourceTransform`, import lines from the entry points, inputs, outputs and referenced types; API-only entries for components without stories; cached by file mtime. `@storybook/addon-mcp` serves it to AI agents. How it works, what the evaluator supports and why a story gets no snippet: `addons/angular-manifest/README.md` | Own implementation instead of `storybook-addon-angular-manifest` ([ADR 001](docs/ADR/001-angular-manifest-addon.md)) |
+| `addons/angular-manifest/*` | Own implementation that serves `/manifests/components.json` through the `experimental_manifests` hook: selectors from Compodoc, story snippets from a static evaluation of `render` / `template` with `argsSourceTransform`, import lines from the entry points, inputs, outputs and referenced types; API-only entries for components without stories and for services a story meta names in `parameters.angularManifest.services` (also listed as `subcomponents` of that story's entry); `parameters.angularManifest.usage` replaces the generated `Usage` line; cached by file mtime. `@storybook/addon-mcp` serves it to AI agents. How it works, what the evaluator supports and why a story gets no snippet: `addons/angular-manifest/README.md` | Own implementation instead of `storybook-addon-angular-manifest` ([ADR 001](docs/ADR/001-angular-manifest-addon.md)) |
 | `addons/css-tokens/*` | "CSS tokens" panel. `panel.ts` keeps overrides per story id in `useAddonState` (until reload) and sends the story's map on change and on mount; `register.ts` re-sends it on `STORY_PREPARED`, also while the panel is hidden; `preview.ts` keeps the last map, writes the shown groups' values into `<style id="sb-css-tokens">` (`:root, .ndwu-theme-light, .ndwu-theme-dark`, `!important`) and reports each token's `:root` text and its computed value on `body`. The tab is hidden by `disabled` when a story has no `cssTokens` or has Controls disabled | Custom panel instead of `storybook-addon-cssprops`; its picker reset fix and implementation constraints ([ADR 002](docs/ADR/002-css-tokens-panel.md)) |
 
 ### Home page
@@ -337,6 +337,11 @@ Dialogs and drawers open from a button: `modalOpener` from `@sb/helpers/story-mo
 [Helpers](#helpers)). Pass its `injector` into the config: the Size toolbar reaches the modal only through it
 ([ADR 005](docs/ADR/005-size-toolbar.md)). Leave it out only to show the root injector, as `Core/Modal/Dialog`
 `CustomInjector` does on its `With default injector` opener.
+
+Set the container as `component` of the meta (`NdwuDialogContainerComponent` / `NdwuDrawerContainerComponent`): the
+manifest skips a story file without `component`, with no warning. Set `parameters.angularManifest.usage` to the service
+call and `parameters.angularManifest.services` to `['NdwuModalService']`, so AI agents see how the modal opens instead
+of the container's selector.
 
 When it is destroyed, the opener closes the modal its `open` function returned. A modal opened from the content or
 from a footer `onClick` needs its own close: `sb-modal-nested` closes its child when it is destroyed, and

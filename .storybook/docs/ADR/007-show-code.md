@@ -118,8 +118,8 @@ template with `?raw` as `docs.source.code`, so one file serves demo
 ### Manifest
 
 Own `angular-manifest` implementation uses same `argsSourceTransform`
-but doesn't run story code. `.html` template stories, modal stories and
-stories outside its static evaluator's subset get no usable snippet.
+and evaluates story code statically in small subset. Stories outside
+that subset get no usable snippet.
 
 ## Consequences
 
@@ -131,7 +131,7 @@ stories outside its static evaluator's subset get no usable snippet.
   changed fields.
 - One `.html` file serves demo and its "Show code".
 - AI agents get snippets built with same transform as "Show code" for
-  stories with `render` template.
+  stories with `render` template, `.html` template and modal stories.
 
 ### Cons:
 
@@ -148,5 +148,5 @@ stories outside its static evaluator's subset get no usable snippet.
 - Not every snippet pastes as is: bindings left as written need app's
   own fields, demo `.html` lacks its class's handlers and state.
 - Manifest and "Show code" differ: no usable manifest snippet for
-  `.html` template, modal and some other stories; manifest keeps
-  `[name]="false"` where meta args set `true` and story args `false`.
+  stories outside evaluator's subset; manifest keeps `[name]="false"`
+  where meta args set `true` and story args `false`.

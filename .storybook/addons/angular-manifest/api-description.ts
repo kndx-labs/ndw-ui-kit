@@ -12,11 +12,17 @@ export interface ApiDescriptionInput {
   typeSources: TypeSources;
   argTypes: unknown;
   importLine: string | null;
+  usage: string | null;
 }
 
 interface TypeReference {
   name: string;
   nested: boolean;
+}
+
+interface ReferencedTypesOptions {
+  limit?: number;
+  nestedRoots?: boolean;
 }
 
 const MAX_REFERENCED_TYPES = 8;
@@ -102,12 +108,18 @@ const typeNames = (code: string): string[] => {
   return code.match(/\b[A-Z]\w*/g) ?? [];
 };
 
-const referencedTypes = ({typeSources, values}: ApiDescriptionInput, roots: string[]): string[] => {
+export const referencedTypes = (
+  input: Pick<ApiDescriptionInput, 'typeSources' | 'values'>,
+  roots: string[],
+  options: ReferencedTypesOptions = {},
+): string[] => {
+  const {typeSources, values} = input;
+  const {limit = MAX_REFERENCED_TYPES, nestedRoots = false} = options;
   const declarations: string[] = [];
   const seen = new Set<string>();
-  const queue: TypeReference[] = roots.flatMap(typeNames).map((name) => ({name, nested: false}));
+  const queue: TypeReference[] = roots.flatMap(typeNames).map((name) => ({name, nested: nestedRoots}));
 
-  for (let next = queue.shift(); next && declarations.length < MAX_REFERENCED_TYPES; next = queue.shift()) {
+  for (let next = queue.shift(); next && declarations.length < limit; next = queue.shift()) {
     const {name, nested} = next;
 
     if (seen.has(name) || !typeSources.has(name)) {
@@ -181,7 +193,7 @@ export const buildApiDescription = (input: ApiDescriptionInput): string => {
   const typeParameters = typeSources.typeParameters(component.file, component.name) ?? '';
   const typeName = typeBaseName(component.name);
   const selector = describeSelector(selectors, hostFallback);
-  const usageLine = usage(input);
+  const usageLine = input.usage === null ? usage(input) : `**Usage:** ${input.usage}`;
   const types = referencedTypes(input, [
     typeParameters,
     ...component.inputs.map((item) => item.type),

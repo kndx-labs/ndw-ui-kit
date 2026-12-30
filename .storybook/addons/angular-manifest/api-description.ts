@@ -20,6 +20,11 @@ interface TypeReference {
   nested: boolean;
 }
 
+interface ReferencedTypesOptions {
+  limit?: number;
+  nestedRoots?: boolean;
+}
+
 const MAX_REFERENCED_TYPES = 8;
 
 const FORM_CONTROL_NOTE = [
@@ -104,10 +109,12 @@ const typeNames = (code: string): string[] => {
 };
 
 export const referencedTypes = (
-  {typeSources, values}: Pick<ApiDescriptionInput, 'typeSources' | 'values'>,
+  input: Pick<ApiDescriptionInput, 'typeSources' | 'values'>,
   roots: string[],
-  {limit = MAX_REFERENCED_TYPES, nestedRoots = false}: {limit?: number; nestedRoots?: boolean} = {},
+  options: ReferencedTypesOptions = {},
 ): string[] => {
+  const {typeSources, values} = input;
+  const {limit = MAX_REFERENCED_TYPES, nestedRoots = false} = options;
   const declarations: string[] = [];
   const seen = new Set<string>();
   const queue: TypeReference[] = roots.flatMap(typeNames).map((name) => ({name, nested: nestedRoots}));

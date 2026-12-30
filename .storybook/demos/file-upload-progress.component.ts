@@ -36,18 +36,21 @@ export class SbFileUploadProgressComponent {
     this.stopUpload(fileId);
     this.upload().updateFileProgress(fileId, {status: 'uploading', progress});
 
-    const timer = setInterval(() => {
-      progress = Math.min(DONE_PERCENT, progress + STEP_PERCENT);
+    const timer = setInterval(
+      () => {
+        progress = Math.min(DONE_PERCENT, progress + STEP_PERCENT);
 
-      if (progress === DONE_PERCENT) {
-        this.stopUpload(fileId);
-        this.upload().updateFileProgress(fileId, {status: 'success', progress});
+        if (progress === DONE_PERCENT) {
+          this.stopUpload(fileId);
+          this.upload().updateFileProgress(fileId, {status: 'success', progress});
 
-        return;
-      }
+          return;
+        }
 
-      this.upload().updateFileProgress(fileId, {status: 'uploading', progress});
-    }, TICK_MS);
+        this.upload().updateFileProgress(fileId, {status: 'uploading', progress});
+      },
+      TICK_MS,
+    );
 
     this.timers.set(fileId, timer);
   }

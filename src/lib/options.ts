@@ -26,7 +26,7 @@ export function ndwuResolveOptionsAdapter<T>(
 ): NdwuOptionAdapter<T> {
   return explicitAdapter
     ?? (diConfig?.optionAdapter as NdwuOptionAdapter<T> | undefined)
-    ?? NDWU_DEFAULT_OPTION_ADAPTER as unknown as NdwuOptionAdapter<T>;
+    ?? NDWU_DEFAULT_OPTION_ADAPTER as NdwuOptionAdapter<T>;
 }
 
 function resolve<T, R>(item: T, selector: NdwuOptionFieldSelector<T, R>): R {
